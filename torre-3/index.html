@@ -1,1 +1,1857 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>TORRE 3 · Vigilância da Reserva</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0c120c; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: monospace;
+    background: radial-gradient(ellipse at 50% 40%, #1c2a1c 0%, #0a100a 70%); }
+  #mon { position: relative; }
+  .bezel { background: linear-gradient(180deg, #5f6b4f 0%, #4f5b41 60%, #414b35 100%); border-radius: 22px;
+    padding: 4.5% 5% 2% 5%; box-shadow: 0 18px 40px rgba(0,0,0,.6), inset 0 2px 0 #7d8a6a, inset 0 -3px 0 #2c3424; }
+  .screen { position: relative; border-radius: 16px / 12px; overflow: hidden; background: #000;
+    box-shadow: 0 0 0 4px #5a5446, 0 0 0 7px #2b2820, inset 0 0 40px rgba(0,0,0,.8); }
+  #scr { display: block; width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges;
+    filter: saturate(1.15) contrast(1.05); touch-action: none; }
+  @media (pointer: fine) { #scr { cursor: none; } }
+  .scan { position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, rgba(0,0,0,.22) 0px, rgba(0,0,0,.22) 1px, transparent 1px, transparent 3px); }
+  .glare { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 30% 15%, rgba(255,255,255,.08) 0%, transparent 45%),
+                radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(0,0,0,.45) 100%);
+    animation: flick 0.12s infinite; }
+  @keyframes flick { 0% { opacity: .97 } 50% { opacity: 1 } 100% { opacity: .98 } }
+  @media (max-width: 600px) {
+    .bezel { padding: 3% 3% 1.5% 3%; border-radius: 14px; }
+    .screen { border-radius: 6px; }
+    .panel { font-size: 9px; letter-spacing: 1px; padding-top: 6px; }
+  }
+  .panel { display: flex; justify-content: space-between; align-items: center; padding: 10px 4px 2px;
+    color: #c8d0a8; font: bold 12px monospace; letter-spacing: 3px; }
+  .led { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #3cf05a; box-shadow: 0 0 6px #3cf05a; margin-left: 8px; }
+  .vents { width: 30%; height: 8px; background: repeating-linear-gradient(90deg, #2c3424 0 3px, transparent 3px 7px); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div id="mon">
+  <div class="bezel">
+    <div class="screen">
+      <canvas id="scr" width="320" height="240"></canvas>
+      <div class="scan"></div>
+      <div class="glare"></div>
+    </div>
+    <div class="panel"><span>SISVIG · TORRE 3</span><span class="vents"></span><span>RÁDIO<span class="led"></span></span></div>
+  </div>
+</div>
+<script>
+(() => {
+'use strict';
+  // =====================================================================
+  // FONTE BITMAP 5x7 (com acentos e descendentes) e utilitários de texto
+  // célula: 5 de largura, 11 de altura (2 de acento, 7 de corpo, 2 de descendente)
+  // =====================================================================
+  const CW = 6, LH = 11;
+  const G = {};
+  const def = (ch, s) => { G[ch] = s.split('/'); };
+  // maiúsculas
+  def('A', '.###./#...#/#...#/#####/#...#/#...#/#...#');
+  def('B', '####./#...#/#...#/####./#...#/#...#/####.');
+  def('C', '.###./#...#/#..../#..../#..../#...#/.###.');
+  def('D', '####./#...#/#...#/#...#/#...#/#...#/####.');
+  def('E', '#####/#..../#..../####./#..../#..../#####');
+  def('F', '#####/#..../#..../####./#..../#..../#....');
+  def('G', '.###./#...#/#..../#.###/#...#/#...#/.####');
+  def('H', '#...#/#...#/#...#/#####/#...#/#...#/#...#');
+  def('I', '.###./..#../..#../..#../..#../..#../.###.');
+  def('J', '..###/...#./...#./...#./...#./#..#./.##..');
+  def('K', '#...#/#..#./#.#../##.../#.#../#..#./#...#');
+  def('L', '#..../#..../#..../#..../#..../#..../#####');
+  def('M', '#...#/##.##/#.#.#/#.#.#/#...#/#...#/#...#');
+  def('N', '#...#/#...#/##..#/#.#.#/#..##/#...#/#...#');
+  def('O', '.###./#...#/#...#/#...#/#...#/#...#/.###.');
+  def('P', '####./#...#/#...#/####./#..../#..../#....');
+  def('Q', '.###./#...#/#...#/#...#/#.#.#/#..#./.##.#');
+  def('R', '####./#...#/#...#/####./#.#../#..#./#...#');
+  def('S', '.####/#..../#..../.###./....#/....#/####.');
+  def('T', '#####/..#../..#../..#../..#../..#../..#..');
+  def('U', '#...#/#...#/#...#/#...#/#...#/#...#/.###.');
+  def('V', '#...#/#...#/#...#/#...#/#...#/.#.#./..#..');
+  def('W', '#...#/#...#/#...#/#.#.#/#.#.#/#.#.#/.#.#.');
+  def('X', '#...#/#...#/.#.#./..#../.#.#./#...#/#...#');
+  def('Y', '#...#/#...#/.#.#./..#../..#../..#../..#..');
+  def('Z', '#####/....#/...#./..#../.#.../#..../#####');
+  // minúsculas (altura-x nas linhas 2 a 6; descendentes nas 7 e 8)
+  def('a', '...../...../.###./....#/.####/#...#/.####');
+  def('b', '#..../#..../####./#...#/#...#/#...#/####.');
+  def('c', '...../...../.###./#..../#..../#...#/.###.');
+  def('d', '....#/....#/.####/#...#/#...#/#...#/.####');
+  def('e', '...../...../.###./#...#/#####/#..../.###.');
+  def('f', '..##./.#..#/.#.../###../.#.../.#.../.#...');
+  def('g', '...../...../.####/#...#/#...#/#...#/.####/....#/.###.');
+  def('h', '#..../#..../#.##./##..#/#...#/#...#/#...#');
+  def('i', '..#../...../.##../..#../..#../..#../.###.');
+  def('ı', '...../...../.##../..#../..#../..#../.###.');
+  def('j', '...#./...../..##./...#./...#./...#./...#./#..#./.##..');
+  def('k', '#..../#..../#..#./#.#../##.../#.#../#..#.');
+  def('l', '.##../..#../..#../..#../..#../..#../.###.');
+  def('m', '...../...../##.#./#.#.#/#.#.#/#.#.#/#.#.#');
+  def('n', '...../...../#.##./##..#/#...#/#...#/#...#');
+  def('o', '...../...../.###./#...#/#...#/#...#/.###.');
+  def('p', '...../...../####./#...#/#...#/#...#/####./#..../#....');
+  def('q', '...../...../.####/#...#/#...#/#...#/.####/....#/....#');
+  def('r', '...../...../#.##./##..#/#..../#..../#....');
+  def('s', '...../...../.####/#..../.###./....#/####.');
+  def('t', '.#.../.#.../###../.#.../.#.../.#..#/..##.');
+  def('u', '...../...../#...#/#...#/#...#/#..##/.##.#');
+  def('v', '...../...../#...#/#...#/#...#/.#.#./..#..');
+  def('w', '...../...../#...#/#...#/#.#.#/#.#.#/.#.#.');
+  def('x', '...../...../#...#/.#.#./..#../.#.#./#...#');
+  def('y', '...../...../#...#/#...#/#...#/#...#/.####/....#/.###.');
+  def('z', '...../...../#####/...#./..#../.#.../#####');
+  // dígitos
+  def('0', '.###./#...#/#..##/#.#.#/##..#/#...#/.###.');
+  def('1', '..#../.##../..#../..#../..#../..#../.###.');
+  def('2', '.###./#...#/....#/...#./..#../.#.../#####');
+  def('3', '#####/...#./..#../...#./....#/#...#/.###.');
+  def('4', '...#./..##./.#.#./#..#./#####/...#./...#.');
+  def('5', '#####/#..../####./....#/....#/#...#/.###.');
+  def('6', '..##./.#.../#..../####./#...#/#...#/.###.');
+  def('7', '#####/....#/...#./..#../.#.../.#.../.#...');
+  def('8', '.###./#...#/#...#/.###./#...#/#...#/.###.');
+  def('9', '.###./#...#/#...#/.####/....#/...#./.##..');
+  // pontuação e símbolos
+  def(' ', '...../...../...../...../...../...../.....');
+  def('.', '...../...../...../...../...../.##../.##..');
+  def(',', '...../...../...../...../...../.##../..#../.#...');
+  def(':', '...../.##../.##../...../.##../.##../.....');
+  def(';', '...../.##../.##../...../.##../..#../.#...');
+  def('!', '..#../..#../..#../..#../..#../...../..#..');
+  def('?', '.###./#...#/....#/...#./..#../...../..#..');
+  def('-', '...../...../...../.###./...../...../.....');
+  def('—', '...../...../...../#####/...../...../.....');
+  def('+', '...../..#../..#../#####/..#../..#../.....');
+  def('(', '...#./..#../.#.../.#.../.#.../..#../...#.');
+  def(')', '.#.../..#../...#./...#./...#./..#../.#...');
+  def('/', '....#/....#/...#./..#../.#.../#..../#....');
+  def("'", '..#../..#../.#.../...../...../...../.....');
+  def('"', '.#.#./.#.#./...../...../...../...../.....');
+  def('%', '##..#/##..#/...#./..#../.#.../#..##/#..##');
+  def('$', '..#../.####/#.#../.###./..#.#/####./..#..');
+  def('#', '.#.#./.#.#./#####/.#.#./#####/.#.#./.#.#.');
+  def('=', '...../...../#####/...../#####/...../.....');
+  def('*', '...../#.#.#/.###./#####/.###./#.#.#/.....');
+  def('<', '...#./..#../.#.../#..../.#.../..#../...#.');
+  def('>', '.#.../..#../...#./....#/...#./..#../.#...');
+  def('[', '.###./.#.../.#.../.#.../.#.../.#.../.###.');
+  def(']', '.###./...#./...#./...#./...#./...#./.###.');
+  def('_', '...../...../...../...../...../...../#####');
+  def('×', '...../#...#/.#.#./..#../.#.#./#...#/.....');
+  def('º', '.##../#..#./.##../...../####./...../.....');
+  def('ª', '.##../..#../###../#.#../.###./...../.....');
+  def('·', '...../...../...../..#../...../...../.....');
+  def('°', '.##../#..#./.##../...../...../...../.....');
+  def('▶', '#..../##.../###../####./###../##.../#....');
+  def('◀', '....#/...##/..###/.####/..###/...##/....#');
+  def('▲', '...../..#../.###./#####/...../...../.....');
+  def('▼', '...../#####/.###./..#../...../...../.....');
+  def('█', '#####/#####/#####/#####/#####/#####/#####');
+  def('✓', '...../....#/...#./#.#../.#.../...../.....');
+  def('✗', '...../#...#/.#.#./..#../.#.#./#...#/.....');
+  def('♂', '..###/....#/.##.#/#..#./#..#./.##../.....');
+  def('♀', '.###./#...#/#...#/.###./..#../.###./..#..');
+  def('…', '...../...../...../...../...../#.#.#/.....');
+  def('µ', '...../...../#...#/#...#/#...#/##.##/#.##./#..../#....');
+  def('²', '.##../...#./..#../.###./...../...../.....');
+  def('³', '.##../...#./..#../...#./.##../...../.....');
+  def('≥', '.#.../..#../...#./..#../.#.../...../#####');
+  def('~', '...../...../.#..#/#.##./...../...../.....');
+  def('&', '.##../#..#./#.#../.#.../#.#.#/#..#./.##.#');
+  def('♪', '..##./..#.#/..#../..#../###../###../.....');
 
+  const ACC = { acute: ['...#.', '..#..'], grave: ['.#...', '..#..'], circ: ['..#..', '.#.#.'], tilde: ['.##.#', '#..#.'], diaer: ['.....', '.#.#.'], ced: ['..#..', '.#...'] };
+  const COMP = {
+    'á': ['a', 'acute'], 'à': ['a', 'grave'], 'â': ['a', 'circ'], 'ã': ['a', 'tilde'], 'é': ['e', 'acute'], 'ê': ['e', 'circ'],
+    'í': ['ı', 'acute'], 'ó': ['o', 'acute'], 'ô': ['o', 'circ'], 'õ': ['o', 'tilde'], 'ú': ['u', 'acute'], 'ü': ['u', 'diaer'], 'ç': ['c', 'ced'],
+    'Á': ['A', 'acute'], 'À': ['A', 'grave'], 'Â': ['A', 'circ'], 'Ã': ['A', 'tilde'], 'É': ['E', 'acute'], 'Ê': ['E', 'circ'],
+    'Í': ['I', 'acute'], 'Ó': ['O', 'acute'], 'Ô': ['O', 'circ'], 'Õ': ['O', 'tilde'], 'Ú': ['U', 'acute'], 'Ç': ['C', 'ced']
+  };
+  // bitmap 5x11 de um caractere
+  const BM = {};
+  function bitmap(ch) {
+    if (BM[ch]) return BM[ch];
+    const grid = Array.from({ length: 11 }, () => '.....'.split(''));
+    const put = (rows, r0) => rows.forEach((row, i) => { for (let x = 0; x < 5; x++) if (row[x] === '#' && r0 + i >= 0 && r0 + i < 11) grid[r0 + i][x] = '#'; });
+    if (COMP[ch]) {
+      const [b, a] = COMP[ch], up = b === b.toUpperCase() && b !== 'ı';
+      put(G[b], 2);
+      if (a === 'ced') put(ACC.ced, 9); else put(ACC[a], up ? 0 : 1);
+    } else put(G[ch] || G['?'], 2);
+    return (BM[ch] = grid.map(r => r.join('')));
+  }
+  // cache de glifos por cor
+  const GC = new Map();
+  function glyph(ch, col) {
+    const k = col + ch;
+    let c = GC.get(k);
+    if (c) return c;
+    c = document.createElement('canvas'); c.width = 5; c.height = 11;
+    const g = c.getContext('2d'); g.fillStyle = col;
+    bitmap(ch).forEach((row, y) => { for (let x = 0; x < 5; x++) if (row[x] === '#') g.fillRect(x, y, 1, 1); });
+    GC.set(k, c);
+    return c;
+  }
+  function text(g, s, x, y, col = '#000', sc = 1) {
+    s = String(s);
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (ch !== ' ') g.drawImage(glyph(ch, col), Math.round(x + i * CW * sc), Math.round(y), 5 * sc, 11 * sc);
+    }
+  }
+  const tw = s => String(s).length * CW;
+  function textC(g, s, cx, y, col, sc = 1) { text(g, s, Math.round(cx - String(s).length * CW * sc / 2 + sc / 2), y, col, sc); }
+  // quebra em linhas de no máximo n caracteres
+  function wrap(s, n) {
+    const out = [];
+    for (const para of String(s).split('\n')) {
+      if (!para.length) { out.push(''); continue; }
+      let line = '';
+      for (const w of para.split(' ')) {
+        if (!line.length) line = w;
+        else if ((line + ' ' + w).length <= n) line += ' ' + w;
+        else { out.push(line); line = w; }
+        while (line.length > n) { out.push(line.slice(0, n)); line = line.slice(n); }
+      }
+      out.push(line);
+    }
+    return out;
+  }
+
+  // =====================================================================
+  // BASE: paleta, desenho, aleatório com semente, glifos extras
+  // =====================================================================
+  const P = {
+    k: '#000000', d: '#3c3c3c', g: '#7c7c7c', l: '#bcbcbc', w: '#f8f8f8',
+    nb: '#0000bc', b: '#0058f8', lb: '#3cbcfc', pc: '#a4e4fc', tl: '#004058', tl2: '#008888',
+    dg: '#005800', gr: '#00a800', lg: '#58d854', lime: '#b8f818',
+    dr: '#a81000', r: '#f83800', or: '#e45c10', lo: '#fca044', y: '#f8b800', py: '#fce0a8',
+    br: '#503000', ol: '#ac7c00', sk: '#f0d0b0', pk: '#f878f8', mg: '#d800cc', pu: '#6844fc', dp: '#940084',
+    // tons noturnos para as câmeras
+    n0: '#06081a', n1: '#0c1430', n2: '#142048', n3: '#1c2c3c', n4: '#0f2418', n5: '#183820', n6: '#24301c', n7: '#2c2416', n8: '#3a3020',
+    cons: '#1d2a1d', cons2: '#2b3d2b', amb: '#f8b800'
+  };
+  const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const dith = (g, x, y, w, h, c) => { g.fillStyle = c; x = Math.round(x); y = Math.round(y); for (let j = 0; j < h; j++) for (let i = (j % 2); i < w; i += 2) g.fillRect(x + i, y + j, 1, 1); };
+  const dith4 = (g, x, y, w, h, c) => { g.fillStyle = c; x = Math.round(x); y = Math.round(y); for (let j = 0; j < h; j += 2) for (let i = (j % 4) ? 2 : 0; i < w; i += 4) g.fillRect(x + i, y + j, 1, 1); };
+
+  function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const rpick = (r, a) => a[Math.floor(r() * a.length)];
+  const rint = (r, a, b) => a + Math.floor(r() * (b - a + 1));
+  const rfl = (r, a, b) => a + r() * (b - a);
+  function rshuffle(r, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  // ruído determinístico (para piscar, cintilar)
+  const hsh = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+
+  // glifos extras
+  def('|', '..#../..#../..#../..#../..#../..#../..#..');
+  def('●', '...../.###./#####/#####/#####/.###./.....');
+  def('→', '...../..#../...#./#####/...#./..#../.....');
+  def('←', '...../..#../.#.../#####/.#.../..#../.....');
+  def('⌛', '#####/#...#/.#.#./..#../.#.#./#.#.#/#####');
+  def('☼', '#.#.#/.###./##.##/#...#/##.##/.###./#.#.#');
+
+  // =====================================================================
+  // DADOS (v2): câmeras, equipes, tipos de ficha, espécies, ocorrências,
+  // noites da temporada, pistas do mistério, armadilhas fotográficas
+  // =====================================================================
+  const TOWER = [55, 50];
+  const ZONES = [
+    { n: 'MIRANTE DA SERRA', art: 'serra', mx: 18, my: 18, fl: 1 },
+    { n: 'BREJO DO SERENO', art: 'brejo', mx: 90, my: 22, fl: 0 },
+    { n: 'TRILHA DA MATA', art: 'mata', mx: 32, my: 54, fl: 1 },
+    { n: 'RIO / MINA VELHA', art: 'rio', mx: 92, my: 58, fl: 0 },
+    { n: 'BORDA DA VILA', art: 'vila', mx: 80, my: 88, fl: 1 },
+    { n: 'CAMPO DO CERRADO', art: 'campo', mx: 22, my: 86, fl: 1 }
+  ];
+  const NEIGH = [[2, 5], [2], [0, 5, 1, 3], [2, 4], [5, 3], [0, 2, 4]];
+  const TRAVEL = ZONES.map(z => Math.round((0.25 + Math.hypot(z.mx - TOWER[0], z.my - TOWER[1]) / 70) * 20) / 20);
+
+  // custo em horas de cada ação do operador (o relógio só anda quando você age)
+  const COST = { zoom: 10 / 60, sens: 5 / 60, audio: 5 / 60, ficha: 10 / 60, radio: 5 / 60, saude: 10 / 60 };
+  const EVN = { zoom: 'ZOOM', sens: 'GRÁFICO', audio: 'ÁUDIO' };
+
+  const ACTS = {
+    BRIG: { b: 'BRIGADA', n: 'Brigada de incêndio', unit: true, work: 0 },
+    PATR: { b: 'PATRULHA', n: 'Patrulha de guarda-parques', unit: true, work: .5 },
+    PAMB: { b: 'POLÍCIA AMB.', n: 'Polícia Ambiental', unit: true, work: 1 },
+    VET: { b: 'RESGATE', n: 'Resgate de fauna (veterinária)', unit: true, work: 1 },
+    AMOS: { b: 'COLETA', n: 'Coleta de amostra para o laboratório', unit: true, work: .5 },
+    SAUDE: { b: 'VIG. SAÚDE', n: 'Ligar para a Vigilância em Saúde', unit: false }
+  };
+  const ACT_ORDER = ['BRIG', 'PATR', 'PAMB', 'VET', 'AMOS', 'SAUDE'];
+  const UNITS0 = [
+    { id: 'B1', act: 'BRIG', n: 'Brigada A', c: 'BR-A' }, { id: 'B2', act: 'BRIG', n: 'Brigada B', c: 'BR-B' },
+    { id: 'PT', act: 'PATR', n: 'Patrulha', c: 'PATR' }, { id: 'PM', act: 'PAMB', n: 'Polícia Ambiental', c: 'PM' },
+    { id: 'VT', act: 'VET', n: 'Resgate', c: 'VET' }, { id: 'CL', act: 'AMOS', n: 'Coleta', c: 'COL' }
+  ];
+
+  // ---------------------------------------------------------------------
+  // a ficha: o que o guarda-parque afirma, e o exame que sustenta cada afirmação
+  // ---------------------------------------------------------------------
+  const TIPOS = [
+    { n: 'Incêndio florestal', key: ['sens'], why: 'o GRÁFICO mostra a temperatura subindo e a umidade caindo' },
+    { n: 'Neblina', key: ['sens'], why: 'o GRÁFICO mostra umidade perto de 100% e temperatura caindo' },
+    { n: 'Fogo-fátuo', key: ['sens'], why: 'o GRÁFICO mostra luz sem calor: a temperatura não muda' },
+    { n: 'Fogueira controlada', key: ['audio', 'zoom'], why: 'o ÁUDIO ou o ZOOM mostram gente cuidando do fogo' },
+    { n: 'Caça ilegal (pessoa armada)', key: ['audio', 'zoom'], why: 'o ÁUDIO (tiro) ou o ZOOM (arma) comprovam' },
+    { n: 'Armadilha de caça', key: ['zoom'], why: 'só o ZOOM mostra o laço e a ceva' },
+    { n: 'Extração ilegal de madeira', key: ['audio', 'zoom'], why: 'o ÁUDIO (motosserra) ou o ZOOM comprovam' },
+    { n: 'Garimpo ilegal', key: ['zoom'], why: 'o ZOOM mostra a balsa e a água barrenta' },
+    { n: 'Animal ferido', key: ['zoom'], sp: 1, why: 'só o ZOOM mostra o ferimento e a espécie' },
+    { n: 'Animal saudável', key: ['zoom'], sp: 1, why: 'só o ZOOM mostra que o animal está bem' },
+    { n: 'Animal morto, sem causa aparente', key: ['zoom'], sp: 1, why: 'só o ZOOM mostra a carcaça sem ferimentos' },
+    { n: 'Rastro de animal', key: ['zoom'], why: 'só o ZOOM mostra as pegadas na lama' },
+    { n: 'Veículo suspeito', key: ['zoom'], why: 'o ZOOM mostra o veículo e a placa' },
+    { n: 'Invasão da Mina Velha', key: ['audio', 'zoom'], why: 'o ÁUDIO ou o ZOOM mostram gente na mina lacrada' }
+  ];
+  const SPECIES = {
+    tamandua: { n: 'Tamanduá-bandeira', g: 'Cauda enorme e peluda, em leque; focinho longo e fino; faixa diagonal preta e branca no ombro. Anda apoiado nos nós dos dedos, e o rastro parece virado para trás. Quase não faz som. Vulnerável.' },
+    loboguara: { n: 'Lobo-guará', g: 'Pernas muito longas e pretas, pelo avermelhado, orelhas grandes, crina preta no pescoço e ponta da cauda branca. Voz: latido rouco e grave. Maior canídeo da América do Sul, típico do Cerrado.' },
+    cachorro: { n: 'Cachorro-do-mato', g: 'Cão pequeno de pernas curtas, pelo cinza-amarronzado, patas e cauda escuras. Anda em casal e é o animal silvestre mais atropelado nas estradas.' },
+    onca: { n: 'Onça-pintada', g: 'Felino grande e robusto, amarelo com rosetas pretas (anéis com pintas dentro). Voz: esturro, um ronco grave em série. Rastro: quatro dedos redondos e almofada larga, sem marca de unha.' },
+    jaguatirica: { n: 'Jaguatirica', g: 'Felino médio, bem menor que a onça, com manchas alongadas em correntes e listras no pescoço. Não confundir com onça jovem nas fotos das armadilhas.' },
+    anta: { n: 'Anta', g: 'Maior mamífero terrestre do Brasil: corpo escuro e arredondado, focinho curto em tromba, orelhas com borda clara. Voz: assobio agudo. Rastro de três dedos.' },
+    capivara: { n: 'Capivara', g: 'Roedor grande em forma de barril, sem cauda, cabeça quadrada. Vive em grupos perto da água e alerta o bando com um latido curto.' },
+    bugio: { n: 'Bugio', g: 'Macaco de pelo avermelhado, cauda preênsil. Os machos roncam alto ao amanhecer, e o som chega a quilômetros. Muito sensível à febre amarela.' },
+    sabia: { n: 'Sabiá-laranjeira (filhote)', g: 'Filhote: penas pintadas, cauda curta, bico amarelado; pula no chão enquanto os pais trazem comida. Adulto com a barriga laranja.' },
+    tatu: { n: 'Tatu-galinha', g: 'Carapaça com cintas, focinho fino, orelhas pequenas. Cava tocas e sai à noite para comer insetos.' }
+  };
+  const SP_ORDER = ['tamandua', 'loboguara', 'cachorro', 'onca', 'jaguatirica', 'anta', 'capivara', 'bugio', 'sabia', 'tatu'];
+
+  // ---------------------------------------------------------------------
+  // ocorrências
+  //  tipo: índice em TIPOS; need: ações necessárias; ok: aceitas; bad: perigosas
+  //  audio: o que o microfone gravou; sens: efeito nos sensores
+  // ---------------------------------------------------------------------
+  const CACA = [['paca', 'Cuniculus paca'], ['cateto', 'Pecari tajacu'], ['tatu-galinha', 'Dasypus novemcinctus'], ['veado-mateiro', 'Mazama americana']];
+  const KINDS = {
+    fogo: { tipo: 0, zones: [0, 2, 5, 4], need: ['BRIG'], alert: [.6, 'Sensor termal da CAM %: pico de calor.'], sens: { dT: 34, dU: -22, lvl: 3, mov: 1 },
+      audio: 'Estalos e chiado de madeira queimando, vento forte.', win: 'Brigada: foco controlado na CAM %.',
+      exp: 'Calor subindo e umidade caindo no gráfico, estalos no áudio: incêndio. A cada hora sem combate o foco cresce e pode pular para a área vizinha. Duas brigadas no mesmo foco apagam bem mais depressa.' },
+    neblina: { tipo: 1, zones: [1, 2, 0, 3], need: [], benign: 1, dur: 3.2, sens: { dT: -3, U: 99, lvl: 0, mov: 0 },
+      audio: 'Grilos e sapos. Nada fora do comum.', wrong: { BRIG: 'Brigada: chefe, é só neblina. Voltando.' },
+      exp: 'Neblina se forma quando o ar úmido esfria à noite até o ponto de orvalho: umidade perto de 100% e temperatura caindo. Fumaça é quente e sobe; neblina é fria e fica deitada no fundo do vale. É o sereno que dá nome ao Vale.' },
+    boitata: { tipo: 2, zones: [1], need: [], ok: ['AMOS'], benign: 1, dur: 1.8, sens: { dT: 0, U: 97, lvl: 1, mov: 1 },
+      radio: [.3, 'Dona Firmina (rádio da vila): "Tô vendo o Boitatá no brejo de novo, moço!"'],
+      audio: 'Sapos coaxando. Nenhum estalo, nenhum som de fogo.', wrong: { BRIG: 'Brigada: não tem fogo nenhum, só umas luzinhas no brejo. Voltando.' },
+      exp: 'Fogo-fátuo: gases da decomposição em áreas alagadas (como metano e fosfina) podem se inflamar em chamas fracas e azuladas, quase sem calor. É a explicação mais citada para a lenda do Boitatá.' },
+    fogueira: { tipo: 3, zones: [4], need: [], ok: ['PATR'], benign: 1, dur: 3, sens: { dT: 7, dU: -6, lvl: 2, mov: 1 },
+      audio: 'Música, risadas e alguém gritando: "Aristides, traz mais lenha!"', wrong: { BRIG: 'Brigada: é a festa do seu Aristides, fogo no tambor. Tudo sob controle.' },
+      exp: 'Nem todo fogo é incêndio florestal. Fogueira contida, com gente cuidando e fora da vegetação, só se registra. Em época seca vale mandar a patrulha conversar com os moradores.' },
+    cacador: { tipo: 4, zones: [2, 0, 5, 1], need: ['PAMB'], bad: { PATR: 'Patrulha: homem armado! Recuamos. Isso é com a polícia.' }, ttl: 2.6,
+      alert: [.25, 'Microfone da CAM % captou um tiro.'], sens: { dT: 0, dU: 0, lvl: 2, mov: 1, shot: 1 },
+      audio: 'Passos no mato, folhas quebrando e um disparo seco de espingarda.',
+      win: 'Polícia Ambiental: detido Valdir Couto, caçador, perto da CAM %. Tinha carne de caça; mandamos para o laboratório.', lose: 'O caçador sumiu na mata perto da CAM %.',
+      lab: [3, v => `Laboratório de Perícia (perita Lia Moura): a carne apreendida é de ${v[0]} (${v[1]}), identificada pelo gene COI.`],
+      exp: 'Caça em unidade de conservação é crime ambiental. Homem armado se aborda com a Polícia Ambiental, nunca com guarda-parque desarmado. A espécie da carne é identificada pelo DNA (gene COI), o mesmo exame do Laudo.' },
+    armadilha: { tipo: 5, zones: [2, 5, 0], need: ['PATR'], ok: ['PAMB'], ttl: 5, sens: { dT: 0, dU: 0, lvl: 0, mov: 0 },
+      audio: 'Nada. Ninguém por perto.', win: 'Patrulha: laço e ceva recolhidos na CAM %.', lose: 'Um animal caiu no laço perto da CAM % antes de alguém chegar.',
+      exp: 'Laço de arame com ceva (milho) é armadilha de caça. Sem ninguém por perto, a patrulha desmonta e recolhe. Uma armadilha esquecida pode mutilar ou matar animais por dias.' },
+    motosserra: { tipo: 6, zones: [2, 0], need: ['PAMB'], bad: { PATR: 'Patrulha: vários homens com motosserra. Recuamos.' }, ttl: 2.6,
+      alert: [.4, 'Microfone da CAM %: ruído de motor dentro da mata.'], sens: { dT: 1, dU: 0, lvl: 3, mov: 1 },
+      audio: 'Motor de dois tempos acelerando (motosserra) e o estrondo de uma árvore caindo.',
+      win: 'Polícia Ambiental: madeireiros detidos na CAM %. Disseram que abriam uma trilha da estrada até a Mina Velha.', lose: 'Os madeireiros sumiram antes de alguém chegar (CAM %).', clueWin: 'c8',
+      exp: 'Derrubar árvores na reserva é crime ambiental, e grupo com motosserra se aborda com a polícia. Uma árvore grande levou décadas para crescer e sustenta ninhos, bromélias, frutos e insetos.' },
+    garimpo: { tipo: 7, zones: [3], need: ['PAMB', 'AMOS'], ttl: 4.2, sens: { dT: 0, dU: 0, lvl: 2, mov: 1 },
+      audio: 'Motor a diesel e uma bomba d\'água funcionando sem parar.',
+      win: 'Polícia Ambiental: balsa apreendida na CAM %. O garimpeiro diz que vende o ouro para "o Gilson, da mineradora".', lose: 'A balsa desceu o rio antes de tudo ser feito (CAM %).', clueWin: 'c7',
+      lab: [2.5, () => 'Laboratório de Perícia: água logo abaixo da Mina Velha com mercúrio acima do limite da resolução CONAMA 357.'], clueLab: 'c6',
+      exp: 'O garimpo revolve o leito e usa mercúrio para separar o ouro. Na água o mercúrio vira metilmercúrio, acumula nos peixes e aumenta a cada nível da cadeia alimentar (biomagnificação). Precisa da polícia para parar a balsa e da coleta de água para provar a contaminação.' },
+    ferido: { tipo: 8, zones: [4, 5, 0], need: ['VET'], ttl: 3, sens: { dT: 0, dU: 0, lvl: 1, mov: 1 },
+      sp: {
+        tamandua: { audio: 'Respiração pesada e um bufo de vez em quando.', alert: [1, 'Motorista no rádio: "Atropelaram um bicho grande perto da CAM %!"'], exp: 'Tamanduá-bandeira atropelado: atropelamento é uma das maiores causas de morte de fauna perto de estradas. Ferido e sem conseguir fugir, precisa de resgate especializado; as garras são perigosas para leigos.' },
+        loboguara: { audio: 'Ganido curto, depois um latido rouco e grave.', exp: 'Lobo-guará com arame de laço na pata. Precisa de resgate veterinário para tirar o arame e tratar. É ameaçado e tem papel importante na dispersão de sementes da fruta-do-lobo.' },
+        cachorro: { audio: 'Ganidos baixos. Um carro passa e some.', exp: 'Cachorro-do-mato atropelado na beira da estrada. É o silvestre mais atropelado do país. Resgate veterinário, e vale pedir redutores de velocidade no trecho.' }
+      },
+      win: 'Resgate: animal estabilizado e levado para o CETAS (CAM %).', lose: 'O animal ferido não resistiu (CAM %).' },
+    saudavel: { tipo: 9, zones: [0, 2, 1], need: [], benign: 1, dur: 1.8, sens: { dT: 0, dU: 0, lvl: 1, mov: 1 },
+      sp: {
+        onca: { audio: 'Esturro: um ronco grave, repetido em série.', wrong: { VET: 'Resgate: a mãe está ótima e não gostou de nós. Saímos devagar.' }, exp: 'Onça-pintada com filhotes, saudável: não se intervém. Registre (é ótimo dado de monitoramento) e mantenha gente longe.' },
+        anta: { audio: 'Um assobio agudo e passos pesados na lama.', exp: 'Anta saudável, atravessando a área. Não se intervém: registre. A anta dispersa sementes grandes e é chamada de "jardineira da floresta".' },
+        capivara: { audio: 'Estalos de dentes e um latido curto de alerta.', exp: 'Grupo de capivaras pastando perto da água. Saudáveis: só registrar. Elas são hospedeiras do carrapato-estrela, que transmite a febre maculosa, por isso a Saúde acompanha as populações perto da vila.' },
+        sabia: { audio: 'Piados insistentes; um adulto responde do galho.', wrong: { VET: 'Resgate: o filhote está bem e os pais estão por perto. Deixamos lá.' }, exp: 'Filhote de sabiá já emplumado fora do ninho é normal: os pais continuam alimentando no chão. Recolher "para salvar" é um erro comum.' }
+      } },
+    morto: { tipo: 10, zones: [2, 0, 1], need: ['SAUDE', 'AMOS'], ok: ['PATR'], ttl: 6, sens: { dT: 0, dU: 0, lvl: 0, mov: 0 },
+      alert: [1.5, 'Seu Joaquim (rádio da vila): "Tem macaco morto caído perto da CAM %..."'],
+      sp: { bugio: { audio: 'Silêncio. Nenhum ronco de bugio esta noite, e eles costumam roncar todo dia.', exp: 'Bugios morrendo sem causa aparente é alerta de febre amarela silvestre: eles adoecem muito com o vírus e funcionam como sentinelas. Quem transmite é o mosquito (Haemagogus e Sabethes), não o macaco. Avise a Vigilância em Saúde e colete amostra. Matar macacos só apaga o alarme.' } },
+      wrong: { VET: 'Resgate: estão mortos, não há o que tratar. Não mexemos sem luvas.' },
+      win: 'Bugios (CAM %): Vigilância avisada e amostra coletada.', lose: 'Urubus e chuva estragaram as carcaças antes da coleta (CAM %).',
+      lab: [3, () => 'Laboratório Central: amostra dos bugios POSITIVA para febre amarela. A Saúde abriu vacinação na Vila Nova.'] },
+    rastro: { tipo: 11, zones: [2, 5], need: [], benign: 1, dur: 4, sens: { dT: 0, dU: 0, lvl: 0, mov: 0 },
+      sp: {
+        tamandua: { audio: 'Nada.', radio: [.4, 'Seu Zé (rádio da vila): "Vi pegada virada pra trás perto da CAM %. É o Curupira!"'], exp: 'O tamanduá-bandeira anda apoiado nos nós dos dedos, com as garras dobradas para dentro, e o rastro pode parecer invertido, como os pés do Curupira. Registre: rastro também é dado de monitoramento.' },
+        onca: { audio: 'Nada.', exp: 'Rastro de onça-pintada: quatro dedos redondos e almofada larga, sem marca de unha (felinos recolhem as garras). Cachorros deixam marca de unha. Registre: rastros ajudam a mapear o território.' }
+      } },
+    caminhonete: { tipo: 12, zones: [4, 3], need: [], benign: 1, dur: 1.2, sens: { dT: 0, dU: 0, lvl: 2, mov: 1 },
+      audio: 'Motor a diesel em marcha lenta. Uma porta bate.', clueZoom: 'c3',
+      exp: 'Veículo de madrugada perto da reserva não é crime por si só, mas merece registro com placa e horário. Neste turno ele virou pista.' },
+    mina: { tipo: 13, zones: [3], need: ['PAMB'], ok: ['PATR'], ttl: 2.5, sens: { dT: 0, dU: 0, lvl: 1, mov: 1 },
+      audio: 'Batidas metálicas dentro da mina e um eco de vozes.',
+      win: 'Polícia Ambiental (CAM %): a pessoa fugiu pelo mato, mas o lacre da mina foi rompido e há ferramentas novas lá dentro.', lose: 'A luz na Mina Velha sumiu (CAM %).',
+      exp: 'A Mina Velha está lacrada desde o caso dos ossos. Gente lá dentro de madrugada é invasão de área interditada: polícia.' },
+    carga: { tipo: 13, zones: [3], need: ['PAMB'], ttl: 3, alert: [.8, 'Dona Firmina (rádio): "Passou um caminhão subindo pra Mina Velha com o farol apagado!"'], sens: { dT: 0, dU: 0, lvl: 3, mov: 1 },
+      audio: 'Motor a diesel, sacos sendo jogados numa caçamba, alguém apressando: "Rápido, enquanto o fogo segura eles!"', clueZoom: 'c9', clueWin: 'c10',
+      win: 'Polícia Ambiental: Gilson Barreto, da Serra Bruma Mineração, preso em flagrante na Mina Velha com sacos de cascalho com ouro.', lose: 'A caminhonete desceu a serra com a carga antes da polícia chegar (CAM %).',
+      exp: 'Enquanto as brigadas corriam atrás dos focos, a caminhonete carregava minério na Mina Velha. Incêndios criminosos também servem para desviar a atenção.' }
+  };
+  const KIND_TIPO = k => KINDS[k].tipo;
+
+  // ---------------------------------------------------------------------
+  // o mistério: pistas e suspeitos
+  // ---------------------------------------------------------------------
+  const CLUES = {
+    c1: 'Luz de lanterna dentro da Mina Velha, lacrada desde o caso dos ossos.',
+    c2: 'O lacre da Mina Velha foi rompido; há ferramentas novas lá dentro.',
+    c3: 'Caminhonete branca com "SB" na porta, placa terminando em 7, rondando a reserva de madrugada.',
+    c4: 'O fogo do Campo começou logo depois de a caminhonete "SB" passar pela Vila.',
+    c5: 'Cascalho fresco amontoado na boca da Mina Velha: alguém está tirando material lá de dentro.',
+    c6: 'Mercúrio no rio, logo abaixo da Mina Velha.',
+    c7: 'O garimpeiro preso vende o ouro para "o Gilson, da mineradora".',
+    c8: 'Os madeireiros abriam uma trilha da estrada até a Mina Velha.',
+    c9: 'A caminhonete "SB" carregava sacos na boca da mina enquanto a reserva queimava.',
+    c10: 'Gilson Barreto, da Serra Bruma Mineração, preso em flagrante na Mina Velha.'
+  };
+  const SUSPECTS = [
+    ['Gilson Barreto', 'gerente da Serra Bruma Mineração ("SB"), que quer reabrir a Mina Velha'],
+    ['Valdir Couto', 'caçador da Vila Nova'],
+    ['Seu Zé', 'morador antigo, que jura ter visto o Curupira'],
+    ['Seu Aristides', 'dono do quintal das fogueiras']
+  ];
+  const PLOTS = ['Garimpo clandestino na Mina Velha, com incêndios para distrair as equipes', 'Caça comercial de onças para vender a pele', 'Extração de madeira para uma serraria da capital'];
+
+  // ---------------------------------------------------------------------
+  // armadilhas fotográficas: 6 onças na reserva, fotografadas em duas sessões
+  // ---------------------------------------------------------------------
+  const ONCAS = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const TRAPS = [
+    [['A', 'Trilha da Mata'], ['B', 'Mirante'], ['jag', 'Trilha da Mata']],
+    [['C', 'Campo'], ['A', 'Mirante'], ['D', 'Trilha da Mata']],
+    [['B', 'Mirante'], ['E', 'Campo'], ['jag', 'Campo']],
+    [['A', 'Trilha da Mata'], ['F', 'Mirante'], ['E', 'Trilha da Mata']]
+  ];
+
+  // ---------------------------------------------------------------------
+  // noites da temporada: [tipo, hora (desde 18:00), câmera, espécie/variante, pista]
+  // ---------------------------------------------------------------------
+  const NIGHTS = [
+    { n: 'Primeira noite', seed: 101,
+      brief: 'Seu primeiro turno na Torre 3. O relógio só anda quando você age: examinar, assinar ficha, chamar equipe ou esperar. Olhe as câmeras, examine o que parecer estranho e preencha a ficha.',
+      list: [['neblina', .3, 1], ['ferido', 1.4, 4, 'tamandua'], ['fogo', 3.2, 5], ['saudavel', 5, 0, 'onca'], ['mina', 7, 3, 'luz', 'c1'], ['neblina', 9.2, 2]],
+      radio: [[0, 'Marta (chefe do parque): Boa noite! Troque de câmera com 1 a 6 ou no mapa. Viu algo? Use EXAMINAR: zoom, gráfico dos sensores ou áudio.'],
+        [0, 'Marta: Depois, na FICHA, diga o que é. Só vale afirmar o que você examinou. Em AÇÃO você chama as equipes.'],
+        [0, 'Marta: Ah, o Gilson, da Serra Bruma Mineração, ligou de novo querendo reabrir a Mina Velha. A resposta continua não.']] },
+    { n: 'Tiros no escuro', seed: 202,
+      brief: 'Denúncias de caça. Homem armado não é serviço para guarda-parque desarmado. E fique de olho em quem circula de madrugada.',
+      list: [['armadilha', .4, 0], ['caminhonete', 1.6, 4, null, 'c3'], ['fogo', 2.1, 5, null, 'c4'], ['cacador', 3.4, 2], ['saudavel', 5, 1, 'sabia'], ['ferido', 6.6, 0, 'loboguara'], ['rastro', 8.2, 2, 'onca'], ['neblina', 10, 1]],
+      radio: [[0, 'Marta: Os microfones avisam tiros e motores, e um quadrado piscando no mapa mostra onde. Use "+1 H" para esperar: ele para quando chega rádio.']] },
+    { n: 'Luzes no brejo', seed: 303,
+      brief: 'Moradores juram que viram o Boitatá. A Secretaria de Saúde pediu atenção a macacos mortos. E a Mina Velha amanheceu com marcas de pneu.',
+      list: [['boitata', .5, 1], ['fogueira', 1.3, 4], ['morto', 2.2, 2, 'bugio'], ['rastro', 3.2, 5, 'tamandua'], ['mina', 4.4, 3, 'cascalho', 'c5'], ['saudavel', 6, 0, 'anta'], ['fogo', 7.6, 5], ['cacador', 9, 0], ['boitata', 10.2, 1]],
+      radio: [[0, 'Marta: Nem tudo que brilha é incêndio. Antes de mandar a brigada, olhe o gráfico de temperatura.']] },
+    { n: 'Rio barrento', seed: 404,
+      brief: 'O rio abaixo da Mina Velha amanheceu turvo. Houve barulho de motor dentro da mata.',
+      list: [['fogo', .4, 5], ['garimpo', 1.4, 3], ['motosserra', 2.8, 2], ['neblina', 4.2, 1], ['ferido', 5.2, 4, 'cachorro'], ['armadilha', 6.4, 0], ['fogo', 8, 2], ['saudavel', 9.5, 1, 'capivara']],
+      radio: [[0, 'Marta: Algumas ocorrências pedem mais de uma ação. Pense no que prova o crime, além de pará-lo.']] },
+    { n: 'Noite seca', seed: 505, dry: 1,
+      brief: 'Quarenta dias sem chuva, umidade baixa e vento. Noite de incêndio. Mas não tire o olho do resto da reserva.',
+      list: [['fogo', .3, 5], ['fogo', .9, 2], ['fogueira', 1.5, 4], ['morto', 2.2, 0, 'bugio'], ['carga', 2.8, 3, null, 'c9'], ['fogo', 4.8, 4], ['cacador', 5, 1], ['ferido', 6.4, 5, 'loboguara'], ['boitata', 8, 1], ['rastro', 9.3, 2, 'onca']],
+      radio: [[0, 'Marta: Tempo seco, o fogo cresce rápido. Se um foco ficar grande, mande as duas brigadas.']] }
+  ];
+
+  const SPV = { ferido: ['tamandua', 'loboguara', 'cachorro'], saudavel: ['onca', 'anta', 'capivara', 'sabia'], morto: ['bugio'], rastro: ['tamandua', 'onca'] };
+  function genTurno(seed) {
+    const r = rng(seed), list = [], busy = ZONES.map(() => []);
+    const n = rint(r, 8, 10), dry = r() < .35 ? 1 : 0;
+    const bag = rshuffle(r, ['fogo', 'fogo', 'neblina', 'cacador', 'armadilha', 'ferido', 'saudavel', 'morto', 'boitata', 'fogueira', 'rastro', 'saudavel', 'ferido', 'motosserra', 'garimpo', dry ? 'fogo' : 'neblina']);
+    let t = rfl(r, .3, .8), tries = 0;
+    for (let i = 0; i < bag.length && list.length < n && t < 10.6 && tries < 80; tries++) {
+      const k = bag[i], K = KINDS[k], len = K.dur || K.ttl || 5;
+      const zs = rshuffle(r, K.zones).filter(z => !busy[z].some(([a, b]) => t < b + .3 && t + len > a - .3));
+      if (!zs.length) { i++; continue; }
+      const z = zs[0]; busy[z].push([t, t + len]);
+      list.push([k, Math.round(t * 20) / 20, z, SPV[k] ? rpick(r, SPV[k]) : null]);
+      i++; t += rfl(r, .7, 1.4);
+    }
+    return { n: 'Plantão P' + (seed % 9000 + 1000), seed, dry, list, free: 1, radio: [], brief: (dry ? 'Tempo seco e quente. ' : 'Noite úmida. ') + 'Turno sorteado: qualquer coisa pode aparecer. Sem armadilhas fotográficas nem mistério, só a reserva.' };
+  }
+
+  // =====================================================================
+  // PIXEL ART: cenários das câmeras (noite), ocorrências, mapa da reserva
+  // =====================================================================
+  const CAMW = 200, CAMH = 112;
+
+  // céu conforme a hora do turno (c = horas desde 18:00)
+  function skyBands(c) {
+    if (c < .5) return ['#3c2c6c', '#6844fc', '#a8507c', '#e45c10'];
+    if (c < 1.1) return ['#141c48', '#2a2c6c', '#4c3c7c', '#8c4c6c'];
+    if (c < 10.9) return [P.n0, P.n0, P.n1, P.n2];
+    if (c < 11.5) return ['#141c48', '#24306c', '#3c4c8c', '#7c6c8c'];
+    return ['#2c4c8c', '#4c6cac', '#8c8cac', '#fca044'];
+  }
+  const skyPhase = c => c < .5 ? 0 : c < 1.1 ? 1 : c < 10.9 ? 2 : c < 11.5 ? 3 : 4;
+  function sky(g, X, Y, h, c) {
+    const b = skyBands(c), bh = Math.ceil(h / 4);
+    b.forEach((col, i) => R(g, X, Y + i * bh, CAMW, bh + 1, col));
+    for (let i = 1; i < 4; i++) dith(g, X, Y + i * bh - 2, CAMW, 2, b[i - 1]);
+  }
+  function blob(g, cx, cy, rx, ry, col) { for (let j = -ry; j <= ry; j++) { const w = Math.round(rx * Math.sqrt(1 - (j * j) / (ry * ry + .01))); R(g, cx - w, cy + j, w * 2 + 1, 1, col); } }
+  function ridge(g, X, Y0, pts, col, bottom, W = CAMW) { for (let x = 0; x < W; x++) { let y = 0; for (let i = 0; i < pts.length - 1; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1]; if (x >= x0 && x <= x1) y = y0 + (y1 - y0) * (x - x0) / Math.max(1, x1 - x0); } R(g, X + x, Y0 + y, 1, bottom - y, col); } }
+  function pine(g, x, y, h, col) { R(g, x, y - h, 2, h, P.n7); for (let i = 0; i < 4; i++) { const w = 4 + i * 3; R(g, x + 1 - w, y - h + i * (h / 5), w * 2, 2, col); } }
+  function tree(g, x, y, h, col, crown) { R(g, x - 2, y - h, 4, h, P.n7); blob(g, x, y - h, crown, Math.round(crown * .6), col); dith4(g, x - crown, y - h - crown * .6, crown * 2, crown, P.n6); }
+
+  // --- cenários fixos (desenhados uma vez por fase do céu e guardados) ---
+  const SCN = {
+    serra(g, X, Y, c) {
+      sky(g, X, Y, 64, c);
+      ridge(g, X, Y, [[0, 34], [30, 18], [52, 30], [80, 12], [112, 32], [150, 20], [176, 34], [200, 26]], P.n2, 112);
+      ridge(g, X, Y, [[0, 50], [40, 42], [90, 54], [140, 44], [200, 52]], P.n4, 112);
+      dith(g, X, Y + 46, CAMW, 6, P.n3);
+      R(g, X, Y + 76, CAMW, 36, P.n6); dith(g, X, Y + 76, CAMW, 36, P.n5);
+      [[12, 80, 18], [30, 78, 14], [160, 80, 20], [184, 79, 16], [146, 78, 12]].forEach(([x, y, h]) => pine(g, X + x, Y + y, h, P.n4));
+      blob(g, X + 70, Y + 100, 22, 8, P.n3); R(g, X + 52, Y + 94, 30, 2, '#3c4858');
+      blob(g, X + 128, Y + 104, 16, 6, P.n3);
+    },
+    brejo(g, X, Y, c) {
+      sky(g, X, Y, 50, c);
+      for (let x = 0; x < CAMW; x += 7) blob(g, X + x + 3, Y + 44 + (x * 7 % 5), 6, 5, P.n4);
+      R(g, X, Y + 46, CAMW, 6, P.n4);
+      R(g, X, Y + 52, CAMW, 60, P.n2); dith(g, X, Y + 52, CAMW, 4, P.n4);
+      for (let j = 0; j < 8; j++) R(g, X + (j * 37) % 180, Y + 60 + j * 6, 14 + (j * 5) % 10, 1, P.n3);
+      [[20, 70], [64, 90], [120, 76], [168, 96]].forEach(([x, y]) => { blob(g, X + x, Y + y, 5, 2, P.n5); });
+      for (let i = 0; i < 40; i++) { const x = i < 20 ? i * 2.4 : 150 + (i - 20) * 2.5, h = 10 + (i * 7) % 14; R(g, X + x, Y + 112 - h, 1, h, i % 3 ? P.n6 : P.n5); if (i % 4 === 0) R(g, X + x - 1, Y + 112 - h, 3, 3, P.n7); }
+    },
+    mata(g, X, Y, c) {
+      sky(g, X, Y, 40, c);
+      R(g, X, Y, CAMW, 26, P.n4); for (let i = 0; i < 18; i++) blob(g, X + i * 12, Y + 24 + (i * 5) % 8, 9, 7, P.n4);
+      for (let i = 0; i < 26; i++) R(g, X + (i * 53) % 200, Y + (i * 29) % 22, 2, 1, skyBands(c)[1]);
+      R(g, X, Y + 30, CAMW, 52, P.n0); dith(g, X, Y + 30, CAMW, 52, P.n4);
+      R(g, X, Y + 82, CAMW, 30, P.n6); dith(g, X, Y + 82, CAMW, 30, P.n5);
+      for (let y = 82; y < 112; y++) { const w = 10 + (y - 82) * 2.2; R(g, X + 100 - w / 2, Y + y, w, 1, P.n8); }
+      [[8, 9], [30, 6], [52, 11], [76, 5], [128, 7], [150, 12], [176, 8], [194, 6]].forEach(([x, w], i) => { R(g, X + x, Y + 20, w, 64 + (i % 3) * 8, P.n7); R(g, X + x, Y + 20, 1, 64, P.n8); });
+      for (let i = 0; i < 12; i++) { const x = (i * 41) % 200, y = 92 + (i * 13) % 18; R(g, X + x, Y + y, 7, 1, P.n4); R(g, X + x + 2, Y + y - 2, 3, 2, P.n4); }
+    },
+    rio(g, X, Y, c) {
+      sky(g, X, Y, 40, c);
+      for (let x = 0; x < CAMW; x += 9) blob(g, X + x + 4, Y + 36, 7, 6, P.n4);
+      R(g, X, Y + 38, CAMW, 74, P.n6); dith(g, X, Y + 38, CAMW, 74, P.n5);
+      for (let y = 40; y < 112; y++) { const cx = 40 + (y - 40) * 1.1, w = 26 + (y - 40) * .8; R(g, X + cx - w / 2, Y + y, w, 1, P.n2); }
+      // margem de pedra e a boca da mina
+      ridge(g, X, Y, [[130, 54], [160, 40], [200, 38]], P.n3, 112);
+      R(g, X + 160, Y + 62, 26, 30, P.k); blob(g, X + 173, Y + 62, 13, 6, P.k);
+      R(g, X + 157, Y + 58, 3, 34, P.br); R(g, X + 186, Y + 58, 3, 34, P.br); R(g, X + 155, Y + 56, 36, 3, P.br);
+      R(g, X + 140, Y + 100, 60, 1, P.g); R(g, X + 140, Y + 104, 60, 1, P.g); for (let x = 142; x < 200; x += 6) R(g, X + x, Y + 99, 2, 7, P.n7);
+    },
+    vila(g, X, Y, c) {
+      sky(g, X, Y, 60, c);
+      for (let x = 0; x < 60; x += 8) blob(g, X + x, Y + 52, 9, 12, P.n4);
+      [[70, 46, 26, 22], [102, 50, 20, 18], [128, 44, 30, 24], [164, 50, 24, 18]].forEach(([x, y, w, h], i) => {
+        R(g, X + x, Y + y, w, h, P.n3); for (let k = 0; k < 6; k++) R(g, X + x - 2 + k, Y + y - 6 + k, w + 4 - k * 2, 1, P.n7);
+        R(g, X + x + 5, Y + y + 6, 5, 5, i % 2 ? '#c89020' : '#806020'); if (w > 22) R(g, X + x + w - 10, Y + y + 6, 5, 5, '#c89020');
+      });
+      R(g, X, Y + 68, CAMW, 22, P.n6); dith(g, X, Y + 68, CAMW, 22, P.n5);
+      for (let x = 0; x < CAMW; x += 10) R(g, X + x, Y + 72, 2, 12, P.n7); R(g, X, Y + 75, CAMW, 1, P.n7); R(g, X, Y + 80, CAMW, 1, P.n7);
+      R(g, X, Y + 90, CAMW, 22, '#2a2a30'); for (let x = 4; x < CAMW; x += 20) R(g, X + x, Y + 100, 10, 2, P.g);
+      R(g, X + 60, Y + 54, 2, 36, P.d); R(g, X + 60, Y + 54, 8, 2, P.d); R(g, X + 66, Y + 56, 3, 2, P.py); g.globalAlpha = .18; for (let k = 0; k < 30; k++) R(g, X + 67 - k * .35, Y + 58 + k, 1 + k * .7, 1, P.py); g.globalAlpha = 1;
+    },
+    campo(g, X, Y, c) {
+      sky(g, X, Y, 58, c);
+      R(g, X, Y + 52, CAMW, 6, P.n4); for (let x = 0; x < CAMW; x += 11) blob(g, X + x, Y + 52, 6, 3, P.n4);
+      R(g, X, Y + 56, CAMW, 56, P.n6); dith(g, X, Y + 56, CAMW, 56, P.n7);
+      for (let i = 0; i < 60; i++) { const x = (i * 37) % 200, y = 64 + (i * 23) % 46; R(g, X + x, Y + y, 1, 3, P.n8); R(g, X + x + 2, Y + y + 1, 1, 2, P.n5); }
+      [[30, 84, 22], [150, 80, 26], [182, 86, 16]].forEach(([x, y, h]) => {
+        for (let k = 0; k < h; k++) R(g, X + x + Math.round(Math.sin(k * .35) * 3), Y + y - k, 3, 1, P.n7);
+        blob(g, X + x - 6, Y + y - h, 9, 4, P.n5); blob(g, X + x + 7, Y + y - h + 3, 7, 3, P.n5);
+      });
+      blob(g, X + 100, Y + 92, 8, 10, P.n8); R(g, X + 92, Y + 92, 17, 10, P.n8); dith(g, X + 94, Y + 84, 12, 16, P.n7);
+    }
+  };
+  const SCN_CACHE = new Map();
+  function baseScene(g, z, X, Y, c) {
+    const k = z + '|' + skyPhase(c);
+    let cv = SCN_CACHE.get(k);
+    if (!cv) { cv = document.createElement('canvas'); cv.width = CAMW; cv.height = CAMH; const gg = cv.getContext('2d'); SCN[ZONES[z].art](gg, 0, 0, c); SCN_CACHE.set(k, cv); }
+    g.drawImage(cv, X, Y);
+  }
+  function stars(g, X, Y, c, t, maxY) {
+    if (skyPhase(c) !== 2) return;
+    for (let i = 0; i < 30; i++) { const x = (i * 67) % CAMW, y = (i * 23) % maxY; if (hsh(i, Math.floor(t * 2 + i)) > .2) R(g, X + x, Y + y, 1, 1, i % 4 ? P.g : P.l); }
+  }
+  // onde no quadro cada câmera tem chão para as ocorrências
+  const SPOTS = [[[96, 92], [140, 96], [56, 98]], [[96, 72], [60, 66], [140, 80]], [[100, 96], [64, 98], [138, 94]], [[60, 70], [118, 92], [70, 96]], [[110, 104], [40, 104], [150, 100]], [[70, 94], [124, 98], [100, 104]]];
+
+  // ---------------- desenho das ocorrências ----------------
+  function person(g, x, y, col, o = {}) {
+    R(g, x - 1, y - 14, 3, 3, o.head || col); R(g, x - 2, y - 11, 5, 6, col); R(g, x - 2, y - 5, 2, 5, col); R(g, x + 1, y - 5, 2, 5, col);
+    if (o.vest) R(g, x - 2, y - 10, 5, 3, o.vest);
+  }
+  function smoke(g, X, Y, x, y, s, t, seed) {
+    const n = 8 + Math.round(s * 6), top = 26 + s * 14;
+    for (let j = 0; j < n; j++) {
+      const ph = ((t * (7 + s) + j * (top / n)) % top), yy = y - 6 - ph, k = ph / top;
+      const xx = x + Math.sin(j * 1.7 + seed) * (3 + s) + k * 14 + Math.sin(t + j) * 2, r = 2 + k * (4 + s * 1.4);
+      if (yy < 2) continue;
+      g.globalAlpha = .85 - k * .5; blob(g, X + xx, Y + yy, r, Math.max(1, r * .8), j % 3 ? '#4a4a52' : '#6a6a70'); g.globalAlpha = 1;
+    }
+  }
+  function flames(g, X, Y, x, y, s, t) {
+    const n = 2 + Math.round(s * 2);
+    dith(g, X + x - 10 - s * 5, Y + y - 2, 20 + s * 10, 6, P.dr);
+    for (let i = 0; i < n; i++) {
+      const fx = x - n * 2.2 + i * 4.4 + Math.sin(t * 9 + i) * 1, h = 5 + s * 2.6 + Math.sin(t * 13 + i * 2.1) * 2 + (i % 2) * 2;
+      R(g, X + fx - 2, Y + y - h, 5, h, P.r); R(g, X + fx - 1, Y + y - h * .75, 3, h * .75, P.or); R(g, X + fx, Y + y - h * .45, 1, h * .45, P.y);
+    }
+    for (let i = 0; i < 4; i++) { const e = (t * 20 + i * 9) % 30; R(g, X + x + Math.sin(i * 3 + t) * 8, Y + y - 10 - e - s * 3, 1, 1, P.y); }
+  }
+  function bug(g, X, Y, x, y, t, flip) {
+    const d = flip ? -1 : 1, bc = '#6a2a10';
+    blob(g, X + x, Y + y, 6, 3, bc); R(g, X + x + d * 6, Y + y - 2, 4, 4, bc); R(g, X + x + d * 8, Y + y - 1, 2, 2, P.k);
+    for (let k = 0; k < 8; k++) R(g, X + x - d * (6 + k), Y + y + Math.round(Math.sin(k * .8) * 2), 1, 1, bc);
+    R(g, X + x - 3, Y + y + 2, 2, 3, bc); R(g, X + x + 2, Y + y + 2, 2, 3, bc);
+  }
+  const OVL = {
+    fogo(g, X, Y, I, t) {
+      const [x, y] = I.p, s = Math.max(0, I.size);
+      if (I.st !== 'pend') { dith(g, X + x - 18, Y + y - 4, 36, 8, P.k); if (I.st === 'ok' && I.endAt && S.clock - I.endAt < 1.2) smoke(g, X, Y, x, y, .3, t, I.id); return; }
+      dith(g, X + x - 20 - s * 6, Y + y - 3, 40 + s * 12, 7, P.k);
+      smoke(g, X, Y, x, y, s, t, I.id); flames(g, X, Y, x, y, s, t);
+    },
+    neblina(g, X, Y, I, t) {
+      for (let j = 0; j < 6; j++) { const yy = 40 + j * 9, off = Math.round(t * 3 + j * 17) % 40; g.globalAlpha = .55 - j * .04; for (let x = -40; x < CAMW; x += 40) { blob(g, X + x + off + 20, Y + yy + 8, 26, 4, '#9ca8b0'); } g.globalAlpha = 1; }
+      dith(g, X, Y + 60, CAMW, 52, '#8c98a0');
+    },
+    boitata(g, X, Y, I, t) {
+      const [x, y] = I.p;
+      for (let i = 0; i < 5; i++) {
+        if (hsh(i, Math.floor(t * 2.4 + i * .7)) < .35) continue;
+        const lx = x + Math.sin(t * .6 + i * 1.9) * 34, ly = y - 6 + Math.sin(t * 1.4 + i * 2.3) * 3;
+        g.globalAlpha = .45; blob(g, X + lx, Y + ly, 4, 3, P.lb); g.globalAlpha = 1;
+        R(g, X + lx - 1, Y + ly - 1, 3, 3, P.pc); R(g, X + lx, Y + ly, 1, 1, P.w);
+        dith(g, X + lx - 1, Y + ly + 6, 3, 4, P.lb);
+      }
+    },
+    fogueira(g, X, Y, I, t) {
+      const [x] = I.p, y = 82;
+      g.globalAlpha = .35; blob(g, X + x, Y + y - 6, 18, 10, P.or); g.globalAlpha = 1;
+      R(g, X + x - 4, Y + y - 6, 8, 6, P.d); flames(g, X, Y, x, y - 6, .2, t);
+      person(g, X + x - 12, Y + y + 1, P.k); person(g, X + x + 11 + Math.round(Math.sin(t * 3) * 1), Y + y + 1, P.k); person(g, X + x + 20, Y + y, P.k);
+      for (let x2 = 0; x2 < CAMW; x2 += 10) R(g, X + x2, Y + 72, 2, 12, P.n7);
+    },
+    cacador(g, X, Y, I, t) {
+      const [x0, y] = I.p, x = x0 + Math.sin(t * .35) * 30, dir = Math.cos(t * .35) > 0 ? 1 : -1;
+      g.globalAlpha = .28; for (let k = 0; k < 40; k++) R(g, X + x + dir * (6 + k), Y + y - 12 - k * .15, 1, 2 + k * .5, P.py); g.globalAlpha = 1;
+      person(g, X + x, Y + y, '#141414', { head: '#1c1c1c' }); R(g, X + x + dir * 2, Y + y - 10, 1, 1, P.y);
+      R(g, X + x - dir * 3, Y + y - 16, 1, 9, P.d); R(g, X + x - dir * 4, Y + y - 17, 1, 2, P.d);
+      if (I.shot != null && S.clock - I.shot < .06) { blob(g, X + x - dir * 3, Y + y - 18, 3, 3, P.y); R(g, X + x - dir * 3, Y + y - 18, 1, 1, P.w); }
+    },
+    armadilha(g, X, Y, I, t) {
+      const [x, y] = I.p;
+      R(g, X + x - 18, Y + y - 23, 32, 3, P.n8); R(g, X + x - 2, Y + y - 20, 1, 8, P.w);
+      for (let a = 0; a < 12; a++) R(g, X + x - 1 + Math.round(Math.cos(a / 12 * 6.28) * 4), Y + y - 8 + Math.round(Math.sin(a / 12 * 6.28) * 4), 1, 1, P.w);
+      for (let i = 0; i < 14; i++) R(g, X + x + 8 + (i * 3) % 9, Y + y - 1 - (i % 3), 2, 1, i % 2 ? P.y : P.ol);
+    },
+    motosserra(g, X, Y, I, t) {
+      const [x, y] = I.p;
+      R(g, X + x - 50, Y + y - 6, 46, 7, P.n8); blob(g, X + x - 52, Y + y - 3, 6, 5, P.n5); R(g, X + x - 6, Y + y - 6, 3, 7, P.py);
+      R(g, X + x + 26, Y + y - 4, 7, 5, P.n8); R(g, X + x + 26, Y + y - 5, 7, 1, P.py);
+      person(g, X + x + 6, Y + y, '#141414', { vest: P.or }); person(g, X + x + 18, Y + y, '#141414');
+      R(g, X + x + 9, Y + y - 9, 7, 3, P.or); R(g, X + x + 15, Y + y - 8, 6, 1, P.l);
+      for (let i = 0; i < 5; i++) R(g, X + x + 20 + ((t * 40 + i * 5) % 12), Y + y - 9 + (i % 3), 1, 1, P.py);
+    },
+    garimpo(g, X, Y, I, t) {
+      const [x, y] = I.p;
+      for (let k = 0; k < 9; k++) { const yy = y + 4 + k * 4, off = ((t * 6 + k * 3) % 8); dith(g, X + x - 6 + k * 3 + off, Y + yy, 16 + k * 2, 3, P.ol); }
+      R(g, X + x - 16, Y + y - 2, 32, 5, P.br); R(g, X + x - 16, Y + y + 3, 32, 1, P.n7);
+      R(g, X + x - 6, Y + y - 10, 12, 8, P.d); R(g, X + x - 4, Y + y - 14, 2, 4, P.g); dith(g, X + x - 6, Y + y - 18 - (t * 8 % 4), 6, 4, P.g);
+      R(g, X + x - 14, Y + y - 6, 1, 1, P.y); if (Math.floor(t * 2) % 2) R(g, X + x + 14, Y + y - 6, 1, 1, P.r);
+      for (let k = 0; k < 14; k++) R(g, X + x + 16 + k, Y + y + 1 + k * .5, 1, 1, P.k);
+      person(g, X + x + 10, Y + y - 2, '#141414');
+    },
+    tamandua(g, X, Y, I, t) {
+      const [x0, y] = I.p, bc = '#6a5a48';
+      if (!I.hurt) {   // em pé, andando devagar
+        const x = x0 + Math.sin(t * .2) * 10, st = Math.floor(t * 2) % 2;
+        for (let k = 0; k < 12; k++) R(g, X + x - 13 - k * .4, Y + y - 14 + k * .5, 9, 1, k % 2 ? '#8a7a68' : bc);
+        blob(g, X + x, Y + y - 9, 10, 4, bc);
+        for (let k = 0; k < 8; k++) R(g, X + x - 6 + k, Y + y - 12 + Math.round(k * .5), 1, 2, k < 4 ? P.k : P.l);
+        R(g, X + x + 8, Y + y - 10, 4, 3, bc); R(g, X + x + 11, Y + y - 9, 8, 2, bc);
+        [-7, -3, 3, 7].forEach((o, i) => R(g, X + x + o, Y + y - 5 + ((i + st) % 2), 2, 5 - ((i + st) % 2), P.k));
+        return;
+      }
+      // caído de lado, respirando com dificuldade, poça de sangue e rastro de gotas na estrada
+      const x = x0, lift = Math.sin(t * 1.3) > .75 ? 2 : 0, br = Math.sin(t * 2.2) > 0 ? 1 : 0;
+      blob(g, X + x + 2, Y + y + 2, 14, 3, P.dr); dith(g, X + x - 10, Y + y + 1, 24, 3, P.r);
+      for (let k = 0; k < 6; k++) R(g, X + x + 20 + k * 6, Y + y + 1 + (k % 2), 2, 1, P.dr);
+      for (let k = 0; k < 14; k++) R(g, X + x - 14 - k * .3, Y + y - 8 + k * .6, 10, 1, k % 2 ? '#8a7a68' : bc);
+      blob(g, X + x, Y + y - 3 - br, 10, 4 + br, bc);
+      for (let k = 0; k < 8; k++) R(g, X + x - 6 + k, Y + y - 6 + Math.round(k * .5), 1, 2, k < 4 ? P.k : P.l);
+      R(g, X + x + 8, Y + y - 4 - lift, 4, 3, bc); R(g, X + x + 11, Y + y - 3 - lift, 7, 2, bc);
+      R(g, X + x - 4, Y + y - 1, 4, 1, P.k); R(g, X + x + 4, Y + y - 1, 4, 1, P.k);
+      R(g, X + x - 2, Y + y - 4, 3, 2, P.r); R(g, X + x + 3, Y + y - 2, 2, 2, P.r);
+    },
+    loboguara(g, X, Y, I, t) {
+      const [x0, y] = I.p, hurt = I.hurt, bc = '#c0581c';
+      // ferido: anda aos trancos e para; saudável: trote contínuo
+      const ph = t * (hurt ? .18 : .25), x = x0 + (hurt ? Math.round(Math.sin(ph) * 16 / 3) * 3 : Math.sin(ph) * 22), d = Math.cos(ph) > 0 ? 1 : -1;
+      const bob = hurt ? (Math.floor(t * 2) % 2) : Math.floor(t * 3) % 2;
+      R(g, X + x - 7, Y + y - 16 + (hurt ? bob : 0), 14, 6, bc); R(g, X + x - 4, Y + y - 17 + (hurt ? bob : 0), 6, 2, P.k);
+      R(g, X + x + d * 6, Y + y - 20 + (hurt ? 2 : 0), 5, 5, bc); R(g, X + x + d * 10, Y + y - 18 + (hurt ? 2 : 0), 3, 2, P.k);
+      R(g, X + x + d * 6, Y + y - 24 + (hurt ? 2 : 0), 1, 4, P.k); R(g, X + x + d * 9, Y + y - 24 + (hurt ? 2 : 0), 1, 4, P.k);
+      R(g, X + x - d * 8, Y + y - 15, 1, 8, '#e8e0d0');
+      R(g, X + x - 6, Y + y - 10, 2, 10, P.k); R(g, X + x - 3, Y + y - 10, 2, 10, P.k); R(g, X + x + 5, Y + y - 10, 2, 10, P.k);
+      if (!hurt) { R(g, X + x + 2, Y + y - 10 + bob * 2, 2, 10 - bob * 2, P.k); return; }
+      // pata dianteira erguida, com arame enrolado e sangue
+      const fx = X + x + (d > 0 ? 2 : -1);
+      R(g, fx, Y + y - 10, 2, 5, P.k); R(g, fx + d, Y + y - 6, 2, 2, P.k);
+      R(g, fx - 1, Y + y - 8, 4, 1, P.w); R(g, fx - 1, Y + y - 6, 4, 1, P.w); R(g, fx + 2, Y + y - 7, 3, 1, P.l);
+      R(g, fx, Y + y - 7, 2, 1, P.r); R(g, fx + d * 2, Y + y - 4, 1, 1, P.r);
+      for (let k = 0; k < 4; k++) R(g, X + x0 - 14 + k * 9, Y + y + 1, 1, 1, P.dr);
+    },
+    onca(g, X, Y, I, t) {
+      const [x, y] = I.p, bc = '#c88a20';
+      blob(g, X + x, Y + y - 5, 14, 5, bc); R(g, X + x + 12, Y + y - 11, 7, 6, bc); R(g, X + x + 13, Y + y - 13, 2, 2, bc); R(g, X + x + 17, Y + y - 13, 2, 2, bc);
+      R(g, X + x + 17, Y + y - 9, 1, 1, P.k);
+      for (let k = 0; k < 10; k++) R(g, X + x - 14 - k, Y + y - 4 + Math.round(Math.sin(k * .5 + t) * 1), 1, 2, k > 7 ? P.k : bc);
+      [[-8, -7], [-3, -4], [2, -8], [6, -5], [-10, -3], [10, -7], [-5, -9], [0, -3]].forEach(([a, b]) => { R(g, X + x + a, Y + y + b, 2, 1, P.k); R(g, X + x + a - 1, Y + y + b + 1, 1, 1, P.k); });
+      R(g, X + x - 10, Y + y - 1, 18, 1, '#e8d8b0');
+      for (let c2 = 0; c2 < 2; c2++) { const cx = x - 26 + c2 * 50 + Math.sin(t * 2 + c2 * 3) * 5, hop = Math.abs(Math.sin(t * 4 + c2)) * 2; blob(g, X + cx, Y + y - 3 - hop, 5, 2, bc); R(g, X + cx + 4, Y + y - 7 - hop, 3, 3, bc); R(g, X + cx - 2, Y + y - 4 - hop, 1, 1, P.k); R(g, X + cx + 1, Y + y - 3 - hop, 1, 1, P.k); }
+    },
+    filhote(g, X, Y, I, t) {
+      const [x, y] = I.p, hop = Math.max(0, Math.sin(t * 5)) * 3;
+      blob(g, X + x, Y + y - 3 - hop, 3, 3, '#7a5a3a'); R(g, X + x + 3, Y + y - 5 - hop, 2, 1, P.lo); R(g, X + x + 1, Y + y - 5 - hop, 1, 1, P.k);
+      R(g, X + x - 1, Y + y - hop, 1, 2, P.lo); R(g, X + x + 1, Y + y - hop, 1, 2, P.lo);
+      R(g, X + x - 30, Y + y - 40, 60, 2, P.n7);
+      blob(g, X + x + 10, Y + y - 45, 4, 4, '#8a6a4a'); R(g, X + x + 14, Y + y - 47, 3, 1, P.lo); R(g, X + x + 5, Y + y - 43, 4, 2, '#5a3a2a');
+    },
+    bugio(g, X, Y, I, t) {
+      const [x, y] = I.p;
+      bug(g, X, Y, x - 10, y - 2, t, 0); bug(g, X, Y, x + 14, y, t, 1);
+      for (let i = 0; i < 6; i++) R(g, X + x + Math.sin(t * 7 + i * 2) * 14, Y + y - 6 + Math.cos(t * 9 + i) * 4, 1, 1, P.k);
+    },
+    pegadas(g, X, Y, I, t) {
+      const [x, y] = I.p;
+      blob(g, X + x - 2, Y + y + 1, 48, 6, '#4a3c24'); dith(g, X + x - 40, Y + y - 4, 80, 10, '#5a4a2c');
+      for (let i = 0; i < 6; i++) {
+        const px = x - 40 + i * 15, py = y + (i % 2 ? 4 : -2);
+        blob(g, X + px, Y + py, 3, 2, '#1a1008'); for (let k = 0; k < 3; k++) R(g, X + px - 5 + k, Y + py - 1 + k, 1, 1, '#1a1008');
+      }
+    }
+  };
+  // equipe trabalhando no local
+  function crew(g, X, Y, I, units, t) {
+    const [x, y] = I.p;
+    units.forEach((u, i) => {
+      const vest = { BRIG: P.y, PATR: P.gr, PAMB: P.b, VET: P.w, AMOS: P.lb }[u.act] || P.y;
+      const cx = x + 26 + i * 10 + Math.sin(t * 2 + i) * 2;
+      person(g, X + cx, Y + Math.min(110, y + 6), '#202020', { vest });
+      if (Math.floor(t * 4 + i) % 2) R(g, X + cx - 4, Y + Math.min(110, y + 6) - 11, 2, 1, P.py);
+    });
+  }
+
+  // ---------------- mapa da reserva ----------------
+  const MAPW = 110, MAPH = 100;
+  let MAPC = null;
+  function mapBase(g, X, Y) {
+    if (!MAPC) {
+      MAPC = document.createElement('canvas'); MAPC.width = MAPW; MAPC.height = MAPH;
+      const m = MAPC.getContext('2d');
+      R(m, 0, 0, MAPW, MAPH, P.dg); dith(m, 0, 0, MAPW, MAPH, '#00400c');
+      [[2, 2, 40, 34]].forEach(([x, y, w, h]) => { R(m, x, y, w, h, '#3a4a3a'); for (let i = 0; i < 7; i++) { const tx = x + 4 + i * 5, ty = y + 10 + (i % 3) * 7; for (let k = 0; k < 4; k++) R(m, tx - k, ty + k, 1 + k * 2, 1, P.g); } });
+      R(m, 74, 10, 34, 24, '#004848'); dith(m, 74, 10, 34, 24, P.tl2);
+      R(m, 2, 70, 42, 28, '#5a5000'); dith(m, 2, 70, 42, 28, P.ol);
+      for (let y = 0; y < MAPH; y++) { const x = 70 + Math.sin(y / 14) * 6 + (y > 60 ? (y - 60) * .2 : 0); R(m, x, y, 3, 1, P.b); }
+      R(m, 64, 80, 46, 20, '#4a4030'); [[70, 84], [80, 88], [92, 84], [100, 92], [86, 94]].forEach(([x, y]) => R(m, x, y, 4, 3, P.l));
+      R(m, 0, 76, 110, 1, P.d);
+      R(m, 0, 0, MAPW, 1, P.k); R(m, 0, MAPH - 1, MAPW, 1, P.k); R(m, 0, 0, 1, MAPH, P.k); R(m, MAPW - 1, 0, 1, MAPH, P.k);
+    }
+    g.drawImage(MAPC, X, Y);
+    const [tx, ty] = TOWER;
+    R(g, X + tx - 1, Y + ty - 6, 3, 6, P.w); R(g, X + tx - 3, Y + ty - 8, 7, 2, P.y);
+  }
+
+  // =====================================================================
+  // v2: espécies, ocorrências da história, fotos das armadilhas
+  // =====================================================================
+  const SPR = {
+    tamandua: (g, X, Y, I, t) => OVL.tamandua(g, X, Y, I, t),
+    loboguara: (g, X, Y, I, t) => OVL.loboguara(g, X, Y, I, t),
+    onca: (g, X, Y, I, t) => OVL.onca(g, X, Y, I, t),
+    sabia: (g, X, Y, I, t) => OVL.filhote(g, X, Y, I, t),
+    bugio: (g, X, Y, I, t) => OVL.bugio(g, X, Y, I, t),
+    cachorro(g, X, Y, I, t) {
+      const [x0, y] = I.p, bc = '#5c5048', dk = '#2a2420';
+      if (!I.hurt) {
+        const x = x0 + Math.sin(t * .3) * 12, st = Math.floor(t * 3) % 2;
+        R(g, X + x - 8, Y + y - 9, 16, 5, bc); R(g, X + x + 7, Y + y - 12, 5, 4, bc); R(g, X + x + 11, Y + y - 11, 3, 2, dk); R(g, X + x + 8, Y + y - 14, 2, 2, bc);
+        for (let k = 0; k < 6; k++) R(g, X + x - 9 - k, Y + y - 8 + Math.round(k * .4), 2, 2, dk);
+        [-6, -3, 3, 6].forEach((o, i) => R(g, X + x + o, Y + y - 4 + ((i + st) % 2), 2, 4 - ((i + st) % 2), dk));
+        return;
+      }
+      const x = x0, br = Math.sin(t * 2) > .6 ? 1 : 0;
+      blob(g, X + x + 1, Y + y + 2, 13, 3, P.dr); dith(g, X + x - 8, Y + y + 1, 20, 3, P.r);
+      blob(g, X + x, Y + y - 3, 9, 3, bc); R(g, X + x + 8, Y + y - 6 - br, 5, 4, bc); R(g, X + x + 12, Y + y - 5 - br, 3, 2, dk);
+      R(g, X + x + 9, Y + y - 8 - br, 2, 2, bc);
+      for (let k = 0; k < 7; k++) R(g, X + x - 9 - k, Y + y - 3 + Math.round(k * .3), 2, 2, dk);
+      R(g, X + x - 5, Y + y, 4, 2, dk); R(g, X + x + 3, Y + y, 4, 2, dk);
+      R(g, X + x - 2, Y + y - 4, 3, 2, P.r);
+    },
+    anta(g, X, Y, I, t) {
+      const [x0, y] = I.p, x = x0 + Math.sin(t * .2) * 16, d = Math.cos(t * .2) > 0 ? 1 : -1, bc = '#3a3434', step = Math.floor(t * 2) % 2;
+      blob(g, X + x, Y + y - 10, 16, 7, bc); R(g, X + x + d * 14, Y + y - 14, 8, 7, bc); R(g, X + x + d * 21, Y + y - 11, 3, 4, bc);
+      R(g, X + x + d * 14, Y + y - 17, 2, 3, bc); R(g, X + x + d * 14, Y + y - 18, 2, 1, P.l);
+      R(g, X + x + d * 18, Y + y - 13, 1, 1, P.k);
+      [-10, -5, 5, 10].forEach((o, i) => R(g, X + x + o, Y + y - 4 + ((i + step) % 2), 3, 4 - ((i + step) % 2), bc));
+    },
+    capivara(g, X, Y, I, t) {
+      const [x, y] = I.p, bc = '#7a5a34';
+      [[0, 0, 1], [-22, 3, .8], [18, 4, .7]].forEach(([ox, oy, s], i) => {
+        const cx = x + ox + Math.sin(t * .4 + i) * 2, cy = y + oy, w = Math.round(11 * s), h = Math.round(5 * s);
+        blob(g, X + cx, Y + cy - h - 1, w, h, bc); R(g, X + cx + w - 2, Y + cy - h * 2 - 1, Math.round(6 * s) + 1, Math.round(5 * s), bc);
+        R(g, X + cx + w + Math.round(4 * s), Y + cy - h * 2, 1, 1, P.k); R(g, X + cx + w - 1, Y + cy - h * 2 - 2, 2, 1, bc);
+        R(g, X + cx - w + 2, Y + cy - 2, 2, 2, bc); R(g, X + cx + w - 4, Y + cy - 2, 2, 2, bc);
+      });
+    },
+    jaguatirica(g, X, Y, I, t) {
+      const [x, y] = I.p, bc = '#c89a48';
+      blob(g, X + x, Y + y - 6, 10, 4, bc); R(g, X + x + 9, Y + y - 11, 6, 5, bc); R(g, X + x + 10, Y + y - 13, 2, 2, bc); R(g, X + x + 13, Y + y - 13, 2, 2, bc);
+      for (let k = 0; k < 7; k++) R(g, X + x - 10 - k, Y + y - 6 + Math.round(k * .4), 1, 1, k % 2 ? P.k : bc);
+      [[-7, -8], [-2, -9], [3, -8], [-5, -5], [1, -5], [6, -6]].forEach(([a, b]) => R(g, X + x + a, Y + y + b, 3, 1, P.k));
+      R(g, X + x + 9, Y + y - 9, 1, 3, P.k); R(g, X + x + 11, Y + y - 9, 1, 3, P.k);
+      [-7, -3, 4, 8].forEach(o => R(g, X + x + o, Y + y - 3, 2, 3, bc));
+    },
+    tatu(g, X, Y, I, t) {
+      const [x, y] = I.p, bc = '#8a7a64';
+      blob(g, X + x, Y + y - 4, 8, 4, bc); for (let k = -6; k <= 6; k += 3) R(g, X + x + k, Y + y - 8, 1, 7, '#5a4a38');
+      R(g, X + x + 8, Y + y - 4, 4, 2, bc); R(g, X + x + 8, Y + y - 6, 1, 2, bc); R(g, X + x - 12, Y + y - 2, 5, 1, bc);
+      R(g, X + x - 5, Y + y, 2, 1, bc); R(g, X + x + 4, Y + y, 2, 1, bc);
+    }
+  };
+  const isHurt = new Set(['tamandua', 'loboguara', 'cachorro']);
+  Object.assign(OVL, {
+    ferido: (g, X, Y, I, t) => SPR[I.sp](g, X, Y, Object.assign({}, I, { hurt: true }), t),
+    saudavel: (g, X, Y, I, t) => SPR[I.sp](g, X, Y, I, t),
+    morto: (g, X, Y, I, t) => SPR.bugio(g, X, Y, I, t),
+    rastro(g, X, Y, I, t) {
+      if (I.sp === 'tamandua') return OVL.pegadas(g, X, Y, I, t);
+      const [x, y] = I.p;
+      blob(g, X + x - 2, Y + y + 1, 48, 6, '#4a3c24'); dith(g, X + x - 40, Y + y - 4, 80, 10, '#5a4a2c');
+      for (let i = 0; i < 5; i++) {
+        const px = x - 34 + i * 17, py = y + (i % 2 ? 3 : -2), c = '#1a1008';
+        blob(g, X + px, Y + py + 1, 3, 2, c); [[-3, -3], [-1, -4], [1, -4], [3, -3]].forEach(([a, b]) => R(g, X + px + a, Y + py + b, 1, 1, c));
+      }
+    },
+    caminhonete(g, X, Y, I, t) {
+      const [x0, y] = I.p, x = x0 + Math.round(Math.sin(t * .15) * 6);
+      R(g, X + x - 22, Y + y - 12, 44, 8, '#d8d8d0'); R(g, X + x - 4, Y + y - 20, 18, 8, '#d8d8d0'); R(g, X + x - 2, Y + y - 19, 7, 6, '#2a3a4a'); R(g, X + x + 7, Y + y - 19, 6, 6, '#2a3a4a');
+      R(g, X + x - 22, Y + y - 14, 18, 2, '#b8b8b0');
+      text(g, 'SB', X + x - 1, Y + y - 15, P.dr);
+      R(g, X + x - 16, Y + y - 4, 7, 5, P.k); R(g, X + x + 10, Y + y - 4, 7, 5, P.k); R(g, X + x - 14, Y + y - 2, 3, 2, P.d); R(g, X + x + 12, Y + y - 2, 3, 2, P.d);
+      R(g, X + x - 24, Y + y - 9, 6, 3, P.w); text(g, '7', X + x - 23, Y + y - 13, P.k);
+      R(g, X + x + 21, Y + y - 11, 2, 2, P.y); g.globalAlpha = .18; for (let k = 0; k < 20; k++) R(g, X + x + 23 + k * 2, Y + y - 11 - k * .2, 2, 2 + k * .6, P.py); g.globalAlpha = 1;
+    },
+    mina(g, X, Y, I, t) {
+      if (I.v === 'cascalho') { for (let i = 0; i < 18; i++) blob(g, X + 150 + (i * 7) % 26, Y + 92 - (i % 4) * 2, 3, 2, i % 3 ? '#6a6a6a' : '#9a8a6a'); }
+      const fl = .6 + .4 * Math.sin(t * 9) * Math.sin(t * 3.7);
+      g.globalAlpha = .35 * fl; blob(g, X + 173, Y + 78, 11, 10, P.py); g.globalAlpha = 1;
+      R(g, X + 172, Y + 77, 2, 2, P.y);
+      person(g, X + 168 + Math.round(Math.sin(t * .7) * 3), Y + 91, '#0c0c0c');
+    },
+    carga(g, X, Y, I, t) {
+      OVL.caminhonete(g, X, Y, { p: [128, 96] }, 0);
+      for (let i = 0; i < 6; i++) blob(g, X + 100 + i * 5, Y + 84 - (i % 2) * 2, 3, 2, '#8a7a5a');
+      person(g, X + 150, Y + 94, '#0c0c0c'); person(g, X + 160 + Math.round(Math.sin(t * 2) * 4), Y + 94, '#0c0c0c');
+      R(g, X + 156 + Math.round(Math.sin(t * 2) * 4), Y + 84, 5, 4, '#8a7a5a');
+      g.globalAlpha = .3; blob(g, X + 173, Y + 78, 10, 9, P.py); g.globalAlpha = 1;
+    }
+  });
+
+  // ------- fotos das armadilhas (infravermelho, em tons de cinza) -------
+  const PH_W = 150, PH_H = 84;
+  function rosettes(id) {
+    const r = rng(id.charCodeAt(0) * 977 + 31), out = [];
+    for (let i = 0; i < 15; i++) out.push([rint(r, 26, 112), rint(r, 30, 56), rint(r, 3, 5), r() < .6]);
+    return out;
+  }
+  const ROS = {}; ONCAS.forEach(id => ROS[id] = rosettes(id));
+  function photo(g, X, Y, who, seed) {
+    const r = rng(seed), dx = rint(r, -4, 4), dy = rint(r, -2, 2), br = r() < .5;
+    R(g, X, Y, PH_W, PH_H, '#2a2a2a'); dith(g, X, Y, PH_W, PH_H, '#363636');
+    R(g, X, Y + 66, PH_W, 18, '#3c3c3c'); for (let i = 0; i < 40; i++) R(g, X + rint(r, 0, PH_W - 2), Y + rint(r, 62, PH_H - 2), 2, 1, '#505050');
+    for (let i = 0; i < 4; i++) R(g, X + rint(r, 0, PH_W - 6), Y, rint(r, 3, 6), 64, '#222');
+    const body = br ? '#a8a8a8' : '#989898', dark = '#1c1c1c';
+    if (who === 'jag') {
+      const bx = X + 50 + dx, by = Y + 46 + dy;
+      blob(g, bx, by, 28, 10, body); R(g, bx + 24, by - 14, 14, 12, body); R(g, bx + 26, by - 18, 4, 4, body); R(g, bx + 33, by - 18, 4, 4, body);
+      for (let k = 0; k < 18; k++) R(g, bx - 28 - k, by - 2 + Math.round(k * .4), 3, 3, k % 3 ? body : dark);
+      [-16, -8, 8, 16].forEach(o => R(g, bx + o, by + 6, 4, 14, body));
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) R(g, bx - 22 + i * 8 + (j % 2) * 3, by - 7 + j * 4, 6, 1, dark);
+      for (let i = 0; i < 4; i++) R(g, bx + 22, by - 10 + i * 3, 8, 1, dark);
+      R(g, bx + 34, by - 9, 2, 1, P.w);
+      return;
+    }
+    const bx = X + 18 + dx, by = Y + 16 + dy;
+    blob(g, bx + 66, by + 30, 50, 16, body); R(g, bx + 110, by + 8, 22, 18, body); R(g, bx + 112, by + 4, 5, 5, body); R(g, bx + 124, by + 4, 5, 5, body);
+    R(g, bx + 126, by + 16, 3, 2, P.w);
+    for (let k = 0; k < 22; k++) R(g, bx + 16 - k, by + 30 + Math.round(Math.sin(k * .25) * 4), 4, 4, k > 18 ? dark : body);
+    [24, 40, 92, 104].forEach(o => R(g, bx + o, by + 42, 7, 18, body));
+    for (const [x, y, s, c] of ROS[who]) {
+      for (let a = 0; a < 8; a++) { const ang = a / 8 * 6.283; if (a === 3) continue; R(g, bx + x + Math.round(Math.cos(ang) * s), by + y - 14 + Math.round(Math.sin(ang) * s * .8), 2, 2, dark); }
+      if (c) R(g, bx + x, by + y - 14, 2, 2, dark);
+    }
+    for (let i = 0; i < 6; i++) R(g, bx + 112 + (i * 5) % 18, by + 10 + (i * 3) % 12, 2, 2, dark);
+  }
+
+  // =====================================================================
+  // MOTOR: console da torre, som, entrada, simulação do turno, telas
+  // =====================================================================
+  const VW = 320, VH = 240;
+  const cv = document.getElementById('scr');
+  const g = cv.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  const HOUR = 24;              // segundos reais por hora de jogo, na velocidade 1x
+  const SPEEDS = [0, 1, 3];
+  const SHIFT = 12;             // 18:00 às 06:00
+
+  let S = { scene: 'title', t: 0, boot: 0, sc: {}, scMax: {}, clock: 0 };
+  const newCamp = () => ({ night: 0, clues: {}, cat: [], traps: [], tot: { ha: 0, resg: 0, det: 0 }, grades: [], over: false, verdict: null });
+  let PROG = { camp: null, best: {}, all: false, plantao: { n: 0, best: '' } };
+  try { const s = JSON.parse(localStorage.getItem('torre3-v2') || 'null'); if (s) PROG = Object.assign(PROG, s); } catch (e) {}
+  const saveProg = () => { try { localStorage.setItem('torre3-v2', JSON.stringify(PROG)); } catch (e) {} };
+
+  // ---------------- som ----------------
+  let AC = null, mute = false;
+  try { mute = localStorage.getItem('torre3-mudo') === '1'; } catch (e) {}
+  function ensureAC() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} return AC; }
+  function beep(f, d = .06, type = 'square', v = .045, t0 = 0) {
+    if (mute) return;
+    try {
+      ensureAC();
+      const t = AC.currentTime + t0, o = AC.createOscillator(), gn = AC.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(gn); gn.connect(AC.destination); o.start(t); o.stop(t + d + .02);
+    } catch (e) {}
+  }
+  function noise(d = .12, f = 1800, v = .05, t0 = 0) {
+    if (mute) return;
+    try {
+      ensureAC();
+      const len = Math.ceil(AC.sampleRate * d), buf = AC.createBuffer(1, len, AC.sampleRate), dd = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) dd[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = AC.createBufferSource(); src.buffer = buf;
+      const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 1.2;
+      const gn = AC.createGain(); gn.gain.value = v; src.connect(bp); bp.connect(gn); gn.connect(AC.destination); src.start(AC.currentTime + t0);
+    } catch (e) {}
+  }
+  const sfx = {
+    click: () => beep(1400, .025, 'square', .03),
+    cam: () => noise(.09, 2600, .035),
+    radio: () => { noise(.14, 1500, .05); beep(1760, .05, 'square', .025, .15); },
+    alert: () => { [880, 660, 880, 660].forEach((f, i) => beep(f, .09, 'square', .04, i * .1)); },
+    send: () => { beep(660, .05); beep(990, .07, 'square', .04, .05); },
+    err: () => beep(140, .2, 'sawtooth', .05),
+    good: () => { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => beep(f, .1, 'square', .04, i * .09)); },
+    bad: () => { [392, 330, 262, 196].forEach((f, i) => beep(f, .16, 'square', .04, i * .14)); },
+    boot: () => { [262, 330, 392, 523].forEach((f, i) => beep(f, .5, 'triangle', .05, i * .05)); },
+    open: () => { beep(660, .05); beep(990, .07, 'square', .04, .05); }
+  };
+
+  // ---------------- música: "Sereno da Torre" (viola e flauta, mi dórico) ----------------
+  const midiF = n => 440 * Math.pow(2, (n - 69) / 12);
+  const MUS = (() => {
+    let X = null, B = null, step = 0, next = 0, live = null;
+    function reverb(ctx, secs = 3.2, dec = 2.6) {
+      const len = Math.floor(ctx.sampleRate * secs), buf = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, dec); }
+      const c = ctx.createConvolver(); c.buffer = buf; return c;
+    }
+    function mkBus(ctx, dest, vol) {
+      const bus = ctx.createGain(); bus.gain.value = vol;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 40;
+      const dry = ctx.createGain(); dry.gain.value = .7; const wet = ctx.createGain(); wet.gain.value = .5;
+      const rv = reverb(ctx), comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
+      bus.connect(hp); hp.connect(dry); hp.connect(rv); rv.connect(wet); dry.connect(comp); wet.connect(comp); comp.connect(dest);
+      return bus;
+    }
+    function v(f, t, d, o = {}) {
+      const a = o.a ?? .02, r = o.r ?? .4, vol = o.vol ?? .1, end = t + d + r;
+      const gn = X.createGain();
+      gn.gain.setValueAtTime(.0001, t); gn.gain.linearRampToValueAtTime(vol, t + a);
+      if (o.decay) gn.gain.exponentialRampToValueAtTime(Math.max(.0001, vol * .002), t + o.decay); else gn.gain.setValueAtTime(vol, t + Math.max(a, d));
+      gn.gain.exponentialRampToValueAtTime(.0001, end);
+      let out = gn;
+      if (o.lp) { const f2 = X.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = o.lp; gn.connect(f2); out = f2; }
+      if (X.createStereoPanner && o.pan) { const p = X.createStereoPanner(); p.pan.value = o.pan; out.connect(p); out = p; }
+      out.connect(B);
+      let lg = null;
+      if (o.vib) { const l = X.createOscillator(); l.frequency.value = o.vib[0]; lg = X.createGain(); lg.gain.value = f * (Math.pow(2, o.vib[1] / 1200) - 1); l.connect(lg); l.start(t + (o.vd || 0)); l.stop(end + .05); }
+      for (const det of (o.det || [0])) { const os = X.createOscillator(); os.type = o.w || 'sine'; os.frequency.value = f; os.detune.value = det; if (lg) lg.connect(os.frequency); os.connect(gn); os.start(t); os.stop(end + .05); }
+    }
+    function chirp(t, vol) {
+      for (let k = 0; k < 3; k++) {
+        const len = Math.ceil(X.sampleRate * .018), buf = X.createBuffer(1, len, X.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.sin(i / X.sampleRate * 2 * Math.PI * 4700) * Math.sin(Math.PI * i / len);
+        const src = X.createBufferSource(); src.buffer = buf; const gn = X.createGain(); gn.gain.value = vol;
+        let out = gn; if (X.createStereoPanner) { const p = X.createStereoPanner(); p.pan.value = .6; gn.connect(p); out = p; }
+        src.connect(gn); out.connect(B); src.start(t + k * .045);
+      }
+    }
+    const I = {
+      viola: (n, t, vol = .07, pan = 0) => v(midiF(n), t, .3, { w: 'triangle', det: [-9, 9], a: .004, decay: 1.1, r: .5, vol, pan, lp: 2600 }),
+      bass: (n, t, d) => v(midiF(n), t, d, { w: 'sine', a: .06, r: 1, vol: .17 }),
+      pad: (ns, t, d) => ns.forEach((n, i) => v(midiF(n), t, d, { w: 'triangle', det: [-5, 6], a: 1.4, r: 1.8, vol: .018, lp: 900, pan: i % 2 ? .35 : -.35 })),
+      flute: (n, t, d) => { v(midiF(n), t, d, { w: 'sine', a: .09, r: .6, vol: .1, vib: [5, 14], vd: .2 }); v(midiF(n + 12), t, d, { w: 'sine', a: .1, r: .4, vol: .01 }); }
+    };
+    // mi dórico: Em A Em D | C G Am B7 ...
+    const CH = [[40, 52, 55, 59, 64], [45, 52, 57, 61, 64], [40, 52, 55, 59, 64], [38, 50, 54, 57, 62], [36, 48, 52, 55, 60], [43, 50, 55, 59, 62], [45, 52, 57, 60, 64], [47, 51, 54, 57, 59]];
+    const PAT = [[0, 1], [2, 2], [3, 3], [4, 4], [5, 2], [6, 3], [7, 1]];
+    const MEL = [null, null, null, null,
+      [[0, 71, 3], [3, 69, 1], [4, 67, 4]], [[0, 69, 6], [6, 66, 2]], [[0, 64, 3], [3, 67, 1], [4, 69, 2], [6, 71, 2]], [[0, 66, 8]],
+      [[0, 76, 3], [3, 74, 1], [4, 71, 4]], [[0, 73, 3], [3, 71, 1], [4, 69, 4]], [[0, 71, 2], [2, 69, 2], [4, 67, 2], [6, 66, 2]], [[0, 64, 6], [6, 66, 2]],
+      [[0, 67, 3], [3, 71, 1], [4, 74, 4]], [[0, 74, 3], [3, 71, 1], [4, 67, 4]], [[0, 69, 2], [2, 67, 2], [4, 69, 4]], [[0, 63, 4], [4, 66, 4]]];
+    const song = { bpm: 66, play(st, t, d) {
+      const bar = Math.floor(st / 8) % 16, s = st % 8, ch = CH[bar % 8];
+      if (s === 0) { I.bass(ch[0], t, d * 3.5); I.pad(ch.slice(1, 4), t, d * 8); }
+      if (s === 4) I.bass(ch[0] + 7, t, d * 3);
+      for (const [ss, k] of PAT) if (ss === s) I.viola(ch[k] + 12, t, s === 0 ? .08 : .055, (s % 2 ? .25 : -.2));
+      const m = MEL[bar]; if (m) for (const [ss, n, len] of m) if (ss === s) I.flute(n, t, d * len * .92);
+      if ((s === 3 || s === 7) && ((bar * 3 + s) % 5) < 3) chirp(t + d * .3, .012);
+    } };
+    function schedule() {
+      if (!live) return;
+      const sd = 60 / song.bpm / 2;
+      if (next < X.currentTime - .5) next = X.currentTime + .05;
+      while (next < X.currentTime + .3) { song.play(step, next, sd); step++; next += sd; }
+    }
+    // ---- música pré-gravada: arquivo de áudio em loop; sem arquivo, renderiza o ciclo uma vez; sem isso, ao vivo ----
+    const LOOP_STEPS = 128, LOOP_FILE = 'musica-torre-3.mp3', LOOP_VOL = .34;
+    async function renderCycle(sr) {
+      const sd = 60 / song.bpm / 2, L = LOOP_STEPS * sd, n = Math.round(L * sr);
+      const oc = new OfflineAudioContext(2, n + Math.ceil(sr * 4), sr), pX = X, pB = B;
+      X = oc; B = mkBus(oc, oc.destination, LOOP_VOL);
+      try { for (let st = 0; st < LOOP_STEPS; st++) song.play(st, .02 + st * sd, sd); } finally { X = pX; B = pB; }
+      const buf = await oc.startRendering();
+      for (let c = 0; c < 2; c++) { const x = buf.getChannelData(c); for (let i = n; i < x.length; i++) x[i - n] += x[i]; }
+      return { buf, n, start: 0 };
+    }
+    async function loadCycle(ctx) {
+      const res = await fetch(LOOP_FILE); if (!res.ok) throw new Error('sem arquivo');
+      const ab = await res.arrayBuffer(), buf = await new Promise((ok, no) => ctx.decodeAudioData(ab, ok, no));
+      return { buf, n: Math.round(LOOP_STEPS * 60 / song.bpm / 2 * buf.sampleRate), start: .5 };
+    }
+    async function start(ctx) {
+      if (live || !ctx) return;
+      const out = ctx.createGain(); out.gain.value = mute ? 0 : 1; out.connect(ctx.destination); live = out;
+      let r = null;
+      try { r = await loadCycle(ctx); } catch (e) { try { r = await renderCycle(22050); } catch (e2) { r = null; } }
+      if (!r) { X = ctx; B = mkBus(ctx, out, LOOP_VOL); step = 0; next = ctx.currentTime + .1; setInterval(schedule, 50); return; }
+      const src = ctx.createBufferSource(); src.buffer = r.buf; src.loop = true; src.loopStart = r.start; src.loopEnd = r.start + r.n / r.buf.sampleRate;
+      const fade = ctx.createGain(); fade.gain.setValueAtTime(.0001, ctx.currentTime); fade.gain.exponentialRampToValueAtTime(1, ctx.currentTime + 1.2);
+      src.connect(fade); fade.connect(out); src.start(0, r.start);
+      window.__musica = { arquivo: r.start > 0, segundos: +(r.n / r.buf.sampleRate).toFixed(2) };
+    }
+    function setMute(m) { if (live) live.gain.value = m ? 0 : 1; }
+    // grava o ciclo em WAV com meio segundo de folga de cada lado (para gerar o arquivo)
+    async function exportCycle() {
+      const r = await renderCycle(44100), sr = 44100, pad = Math.round(.5 * sr), n = r.n, len = n + 2 * pad, ch = [0, 1].map(c => r.buf.getChannelData(c));
+      const dv = new DataView(new ArrayBuffer(44 + len * 4)), ws = (o, t) => { for (let i = 0; i < t.length; i++) dv.setUint8(o + i, t.charCodeAt(i)); };
+      ws(0, 'RIFF'); dv.setUint32(4, 36 + len * 4, true); ws(8, 'WAVEfmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 2, true);
+      dv.setUint32(24, sr, true); dv.setUint32(28, sr * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); ws(36, 'data'); dv.setUint32(40, len * 4, true);
+      let peak = 0; for (const x of ch) for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(x[i]));
+      const k = peak > .98 ? .98 / peak : 1;
+      for (let i = 0; i < len; i++) { const j = ((i - pad) % n + n) % n; for (let c = 0; c < 2; c++) dv.setInt16(44 + i * 4 + c * 2, Math.max(-1, Math.min(1, ch[c][j] * k)) * 32767, true); }
+      const by = new Uint8Array(dv.buffer); let bin = ''; for (let i = 0; i < by.length; i += 32768) bin += String.fromCharCode.apply(null, by.subarray(i, i + 32768));
+      return { wav: btoa(bin), secs: n / sr, peak };
+    }
+    async function render(secs) {
+      const oc = new OfflineAudioContext(2, Math.ceil(44100 * secs), 44100);
+      const pX = X, pB = B; X = oc; B = mkBus(oc, oc.destination, .55);
+      const sd = 60 / song.bpm / 2; let tt = .1, st = 0;
+      while (tt < secs - 2) { song.play(st, tt, sd); st++; tt += sd; }
+      const buf = await oc.startRendering(); X = pX; B = pB; return buf;
+    }
+    return { start, setMute, render, exportCycle };
+  })();
+
+  // ---------------- entrada e interface imediata ----------------
+  const M = { x: -50, y: -50, down: false, sx: 0, sy: 0, drag: false, area: null, lastY: 0 };
+  let HITS = [], AREAS = [], OFF = 0, CLIP = null, DRAWING_MODAL = false;
+  function toLocal(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * VW, (e.clientY - r.top) / r.height * VH]; }
+  const inR = (x, y, r) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
+  cv.addEventListener('pointermove', e => { [M.x, M.y] = toLocal(e); if (M.down && M.area) { if (Math.abs(M.y - M.sy) > 4) M.drag = true; if (M.drag) { scrollBy(M.area, M.lastY - M.y); M.lastY = M.y; } } });
+  cv.addEventListener('pointerdown', e => { [M.x, M.y] = toLocal(e); M.down = true; M.sx = M.x; M.sy = M.y; M.lastY = M.y; M.drag = false; M.area = (AREAS.find(a => inR(M.x, M.y, a)) || {}).id || null; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
+  cv.addEventListener('pointerup', e => { [M.x, M.y] = toLocal(e); const was = M.drag; M.down = false; M.area = null; M.drag = false; if (!was) click(M.x, M.y); });
+  cv.addEventListener('wheel', e => { const a = AREAS.find(a => inR(M.x, M.y, a)); if (a) { scrollBy(a.id, e.deltaY > 0 ? 22 : -22); e.preventDefault(); } }, { passive: false });
+  window.addEventListener('keydown', e => {
+    if (S.scene !== 'play' || S.trans) return;
+    if (S.modal) { if (e.key === 'Escape' && S.modal.esc) S.modal = null; return; }
+    if (S.over) { if (e.key === 'Escape') S.over = null; return; }
+    if (e.key >= '1' && e.key <= '6') setCam(+e.key - 1);
+    else if (e.key === 'Escape') askQuit();
+  });
+  function scrollBy(id, d) { S.sc[id] = Math.max(0, Math.min(S.scMax[id] || 0, (S.sc[id] || 0) + d)); }
+  function click(x, y) {
+    if (S.scene === 'title') { S.scene = 'boot'; S.boot = 0; MUS.start(ensureAC()); sfx.boot(); return; }
+    MUS.start(ensureAC());
+    if (S.scene === 'boot') { S.boot = 99; return; }
+    if (S.trans) return;
+    for (let i = HITS.length - 1; i >= 0; i--) { const h = HITS[i]; if (inR(x, y, h)) { sfx.click(); h.fn(); return; } }
+  }
+  function hit(x, y, w, h, fn) {
+    let r = { x, y: y - OFF, w, h, fn };
+    if (CLIP) { const x0 = Math.max(r.x, CLIP.x), y0 = Math.max(r.y, CLIP.y), x1 = Math.min(r.x + r.w, CLIP.x + CLIP.w), y1 = Math.min(r.y + r.h, CLIP.y + CLIP.h); if (x1 <= x0 || y1 <= y0) return; r = { x: x0, y: y0, w: x1 - x0, h: y1 - y0, fn }; }
+    HITS.push(r);
+  }
+  function hov(x, y, w, h) { if (S.modal && !DRAWING_MODAL) return false; if (CLIP && !inR(M.x, M.y, CLIP)) return false; const my = M.y + OFF; return M.x >= x && M.x < x + w && my >= y && my < y + h; }
+  function btn(x, y, w, h, label, fn, o = {}) {
+    const dis = o.dis, on = !dis && hov(x, y, w, h);
+    const bg = dis ? (o.dbg || '#4a564a') : (o.bg || (on ? P.lb : P.w)), fg = dis ? (o.dfg || '#8a968a') : (o.fg || P.k);
+    R(g, x, y, w, h, P.k); R(g, x + 1, y + 1, w - 2, h - 2, on && o.bg ? P.lb : bg);
+    if (!dis) { R(g, x + 1, y + h - 2, w - 2, 1, P.g); R(g, x + w - 2, y + 1, 1, h - 2, P.g); }
+    const ty = y + Math.round((h - 11) / 2);
+    if (o.left) text(g, label, x + 4, ty, fg); else textC(g, label, x + w / 2, ty, fg);
+    if (!dis && fn) hit(x, y, w, h, fn);
+  }
+  function scrollArea(id, x, y, w, h, draw) {
+    AREAS.push({ id, x, y, w, h });
+    const s = S.sc[id] || 0;
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(0, -s);
+    const oO = OFF, oC = CLIP; OFF = s; CLIP = { x, y, w, h };
+    const ch = draw(y);
+    OFF = oO; CLIP = oC; g.restore();
+    S.scMax[id] = Math.max(0, ch - h);
+    if ((S.sc[id] || 0) > S.scMax[id]) S.sc[id] = S.scMax[id];
+    if (ch > h) {
+      const bx = x + w - 7;
+      R(g, bx, y, 7, h, '#4a564a');
+      const th = Math.max(12, h * h / ch), ty = y + 8 + (h - 16 - th) * ((S.sc[id] || 0) / Math.max(1, S.scMax[id]));
+      R(g, bx + 1, ty, 5, th, P.l);
+      btn(bx, y, 7, 8, '', () => scrollBy(id, -22)); text(g, '▲', bx + 1, y - 2, P.k);
+      btn(bx, y + h - 8, 7, 8, '', () => scrollBy(id, 22)); text(g, '▼', bx + 1, y + h - 10, P.k);
+    }
+  }
+  const lines = (s, x, y, n, col, lh = LH) => { const ls = wrap(s, n); ls.forEach((l, i) => text(g, l, x, y + i * lh, col)); return ls.length * lh; };
+  function modal(t, btns, o = {}) { S.modal = { text: t, btns, ...o }; }
+  const hhmm = c => { const m = Math.round((18 * 60 + c * 60)) % (24 * 60); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+
+
+  // =====================================================================
+  // v2: a noite (o relógio só anda quando o operador age)
+  // =====================================================================
+  let N = null;          // definição da noite
+  const KN = I => KINDS[I.k];
+  const KS = I => (KINDS[I.k].sp && I.sp) ? KINDS[I.k].sp[I.sp] : {};
+  const kAudio = I => KS(I).audio || KN(I).audio;
+  const kExp = I => KS(I).exp || KN(I).exp;
+  const kAlert = I => KS(I).alert || KN(I).alert;
+  const kRadio = I => KS(I).radio || KN(I).radio;
+  const kWrong = I => Object.assign({}, KN(I).wrong || {}, KS(I).wrong || {});
+  const started = I => S.clock >= I.t0;
+  const open = I => started(I) && I.st === 'pend';
+  const listed = I => started(I) && (I.st === 'pend' || (KN(I).benign && S.clock < I.t0 + KN(I).dur)) && !(I.st === 'lost');
+  const showsOverlay = I => started(I) && (I.st === 'pend' || I.k === 'fogo' || (KN(I).benign && S.clock < I.t0 + KN(I).dur));
+  const known = I => open(I) && (I.seen || I.alerted);
+  const camLabel = z => 'CAM ' + (z + 1);
+  const fill = (s, I) => s.replace('%', String(I.z + 1));
+  const AMB = ['Vento nas pedras. Um curiango canta longe.', 'Sapos e grilos.', 'Grilos e uma coruja.', 'A correnteza do rio.', 'Cães latindo longe e um rádio ligado numa casa.', 'Grilos e o vento no capim.'];
+  KINDS.mina.clueWin = 'c2';
+
+  function mkInc(k, t0, z, sp, clue, extra = {}) {
+    const id = S.incs.length + 1, K = KINDS[k];
+    let p = SPOTS[z][(id * 7) % SPOTS[z].length];
+    if (k === 'fogo' || k === 'garimpo') p = SPOTS[z][0];
+    if (z === 1 && (k === 'saudavel' || k === 'ferido' || k === 'morto')) p = [48, 104];
+    if (k === 'caminhonete') p = z === 4 ? [104, 102] : [120, 96];
+    if (k === 'mina' || k === 'carga') p = [160, 88];
+    const I = { id, k, z, t0, p: p.slice(), st: 'pend', size: k === 'fogo' ? 1 : 0, acts: new Set(), done: new Set(), seen: false, alerted: false, notes: [], burned: 0,
+      ev: {}, f: { tipo: -1, sp: -1, signed: false }, clue: clue || null, ...extra };
+    if (k === 'mina') { I.v = sp || 'luz'; I.sp = null; } else I.sp = K.sp ? (sp || Object.keys(K.sp)[0]) : null;
+    if (k === 'cacador') I.v = rpick(rng(N.seed + id), CACA);
+    S.incs.push(I);
+    return I;
+  }
+  function radio(text, o = {}) {
+    const m = { t: S.clock, text, col: o.col || P.l };
+    S.radio.unshift(m); S.toast = { m, t: S.t }; S.rc++;
+    if (S.tab !== 'ra') S.unread++;
+    if (!o.quiet) (o.alert ? sfx.alert : sfx.radio)();
+  }
+  function later(dt, text, o = {}) { S.q.push({ at: S.clock + dt, text, o }); }
+  function addClue(c) { if (!c || S.clues[c]) return; S.clues[c] = N.idx + 1; if (S.mode !== 'free') { S.toastClue = { c, t: S.t }; sfx.good(); } }
+
+  function startNight(def, mode) {
+    N = def; S.mode = mode;
+    Object.assign(S, { scene: 'play', clock: 0, cam: 2, tab: 'ex', incs: [], radio: [], q: [], unread: 0, rc: 0, pen: [], toast: null, toastClue: null, camSw: S.t, selI: 0,
+      sc: {}, scMax: {}, modal: null, ended: false, zoom: false, exres: null, over: null, hist: ZONES.map(() => []), lastH: -1,
+      clues: mode === 'camp' ? Object.assign({}, PROG.camp.clues) : {} });
+    S.units = UNITS0.map(u => ({ ...u, st: 'base', inc: null, z: null }));
+    def.list.forEach(([k, t0, z, sp, clue]) => mkInc(k, t0, z, sp, clue));
+    (def.radio || []).forEach(([dt, tx]) => S.q.push({ at: dt, text: tx, o: { col: P.y } }));
+    sample();
+    const title = def.free ? def.n.toUpperCase() : 'NOITE ' + (def.idx + 1) + ': ' + def.n.toUpperCase();
+    S.trans = { t: 0, text: title, after: () => modal(def.brief + '\n\nTurno das 18:00 às 06:00.', [['COMEÇAR', () => { S.modal = null; step(.001); }]]) };
+  }
+  NIGHTS.forEach((n, i) => n.idx = i);
+  function setCam(z) { if (z === S.cam) return; S.cam = z; S.camSw = S.t; S.selI = 0; S.zoom = false; S.exres = null; sfx.cam(); }
+  function freeUnit(act) { return S.units.find(u => u.act === act && u.st === 'base'); }
+  function classify(I, act) { const K = KN(I); return K.need.includes(act) ? 'need' : (K.ok || []).includes(act) ? 'ok' : (K.bad && K.bad[act]) ? 'bad' : 'wrong'; }
+  function penal(n, why, I) { S.pen.push({ n, why, id: I ? I.id : 0 }); if (I) I.notes.push(why); }
+
+  // ---------- passar o tempo ----------
+  function adv(h, stopOnRadio) {
+    const rc0 = S.rc; let k = h;
+    while (k > 1e-6 && !S.ended) { const d = Math.min(k, .02); step(d); k -= d; if (stopOnRadio && S.rc !== rc0) break; }
+  }
+  function sensors(z) {
+    const s = { T: 23 - S.clock * .75 + (N.dry ? 4 : 0), U: Math.min(94, 62 + S.clock * 2.6 - (N.dry ? 26 : 0)), L: z === 4 ? 1 : 0, mov: 0 };
+    for (const I of S.incs) {
+      if (I.z !== z || !showsOverlay(I)) continue;
+      const k = KN(I).sens;
+      if (I.k === 'fogo') { if (I.st !== 'pend') continue; s.T += 8 + I.size * 9; s.U = Math.max(12, s.U - 22 - I.size * 3); s.L = 3; s.mov = 1; continue; }
+      if (I.st !== 'pend' && !KN(I).benign) continue;
+      s.T += k.dT || 0; if (k.U) s.U = k.U - (k.U - s.U) * .1; else s.U += k.dU || 0;
+      s.L = Math.max(s.L, k.lvl || 0); if (k.mov) s.mov = 1;
+      if (I.k === 'cacador' && I.shot != null && S.clock - I.shot < .08) s.L = 3;
+    }
+    s.T = Math.round(s.T * 10) / 10; s.U = Math.round(Math.max(5, Math.min(100, s.U)));
+    return s;
+  }
+  function sample() { ZONES.forEach((_, z) => { const s = sensors(z); S.hist[z].push({ c: S.clock, T: s.T, U: s.U }); if (S.hist[z].length > 200) S.hist[z].shift(); }); }
+  function step(dt) {
+    S.clock += dt;
+    const hb = Math.floor(S.clock * 12); if (hb !== S.lastH) { S.lastH = hb; sample(); }
+    for (let i = S.q.length - 1; i >= 0; i--) if (S.clock >= S.q[i].at) { const m = S.q.splice(i, 1)[0]; radio(m.text, m.o); if (m.o.clue) addClue(m.o.clue); }
+    for (const I of S.incs) {
+      if (!started(I)) continue;
+      const K = KN(I), al = kAlert(I), rd = kRadio(I);
+      if (I.st === 'pend' && al && !I.alerted && S.clock >= I.t0 + al[0]) { I.alerted = true; if (I.k === 'cacador') I.shot = S.clock; radio(fill(al[1], I), { col: P.y, alert: true }); }
+      if (I.st === 'pend' && rd && !I.flav && S.clock >= I.t0 + rd[0]) { I.flav = true; I.alerted = true; radio(fill(rd[1], I), { col: P.py }); }
+      if (I.k === 'cacador' && I.st === 'pend' && hsh(I.id, Math.floor(S.clock * 3)) > .93 && (!I.shot || S.clock - I.shot > .4)) I.shot = S.clock;
+      if (I.k === 'fogo' && I.st === 'pend') {
+        const nB = S.units.filter(u => u.act === 'BRIG' && u.st === 'campo' && u.inc === I.id).length;
+        const grow = .42 * (N.dry ? 1.55 : 1) * (I.z === 5 ? 1.3 : 1);
+        I.size = Math.min(6, I.size + (grow - 1.4 * nB) * dt);
+        I.burned += Math.max(0, I.size) * dt * 2.2;
+        if (I.size >= 4 && !I.spread) spread(I);
+        if (I.size <= 0) { I.size = 0; I.st = 'ok'; I.endAt = S.clock; radio(fill(K.win, I) + ` Área queimada: ${Math.round(I.burned)} ha.`, { col: P.lg }); S.units.filter(u => u.inc === I.id && u.st === 'campo').forEach(goBack); }
+      }
+      if (I.st === 'pend' && K.benign && S.clock >= I.t0 + K.dur) I.st = I.f.signed ? 'ok' : 'gone';
+      if (I.st === 'pend' && K.ttl && S.clock >= I.t0 + K.ttl) { I.st = 'lost'; I.endAt = S.clock; if (K.lose) radio(fill(K.lose, I), { col: P.r }); }
+    }
+    for (const u of S.units) {
+      if (u.st === 'ida' && S.clock >= u.ta) arrive(u);
+      else if (u.st === 'campo' && u.tw != null && S.clock >= u.tw) { u.tw = null; goBack(u); }
+      else if (u.st === 'volta' && S.clock >= u.tb) { u.st = 'base'; u.inc = null; u.tw = null; }
+    }
+    if (S.clock >= SHIFT && !S.ended) finishNight();
+  }
+  function spread(F) {
+    F.spread = true;
+    const cand = NEIGH[F.z].filter(n => ZONES[n].fl && !S.incs.some(J => J.z === n && open(J)));
+    if (!cand.length) return;
+    const z = cand[Math.floor(hsh(F.id, S.clock) * cand.length)];
+    const X = mkInc('fogo', S.clock, z, null, null, { from: F.z }); X.alerted = true;
+    radio(`ALERTA: o fogo da ${camLabel(F.z)} passou para a ${camLabel(z)}!`, { col: P.r, alert: true });
+  }
+
+  // ---------- examinar ----------
+  function camIncs(z) { return S.incs.filter(I => I.z === z && listed(I)); }
+  function examine(kind) {
+    const z = S.cam, list = S.incs.filter(I => I.z === z && showsOverlay(I) && listed(I));
+    if (kind === 'zoom' && S.zoom) { S.zoom = false; return; }
+    list.forEach(I => { I.ev[kind] = true; I.seen = true; if (kind === 'zoom' && I.clue && I.k !== 'fogo') addClue(I.clue); });
+    if (kind === 'zoom') { S.zoom = true; const sel = list[S.selI] || list[0]; S.zc = sel ? sel.p.slice() : [100, 76]; S.exres = { kind: 'zoom', z }; }
+    if (kind === 'sens') S.exres = { kind: 'sens', z };
+    if (kind === 'audio') S.exres = { kind: 'audio', z, text: list.length ? [...new Set(list.map(kAudio))].join(' ') : AMB[z] };
+    sfx.click(); adv(COST[kind]);
+  }
+  // ---------- ficha ----------
+  function hasBase(I, tipo) { return TIPOS[tipo].key.some(e => I.ev[e]); }
+  function signFicha(I) {
+    const f = I.f; if (f.signed || f.tipo < 0) return;
+    f.signed = true; f.at = S.clock; I.seen = true;
+    if (KN(I).benign && I.st === 'pend') I.st = 'ok';
+    if (I.clue && I.k === 'fogo' && f.tipo === 0 && hasBase(I, 0)) { addClue(I.clue); radio('Marta: anotado. Repare na hora em que esse fogo começou... e em quem passou antes pela Vila.', { col: P.y }); }
+    sfx.send(); adv(COST.ficha);
+  }
+  // ---------- equipes ----------
+  function doAct(I, act) {
+    const A = ACTS[act], K = KN(I), cls = classify(I, act);
+    I.acts.add(act); I.seen = true;
+    if (act === 'SAUDE') {
+      if (cls === 'need') { I.done.add('SAUDE'); radio('Vigilância em Saúde: notificação recebida. Vamos investigar e preparar vacinação se preciso.', { col: P.lb }); checkDone(I); }
+      else { penal(1, 'Ligação desnecessária para a Vigilância em Saúde', I); radio('Vigilância em Saúde: não há indício de doença nisso. Ligação registrada.', { col: P.lo }); }
+      adv(COST.saude); return;
+    }
+    const u = freeUnit(act); if (!u) { sfx.err(); return; }
+    Object.assign(u, { st: 'ida', inc: I.id, z: I.z, t0: S.clock, ta: S.clock + TRAVEL[I.z], cls });
+    radio(`${u.n} a caminho da ${camLabel(I.z)} (chega ${hhmm(u.ta)}).`, { col: P.l, quiet: true }); sfx.send();
+    adv(COST.radio);
+  }
+  function goBack(u) { u.st = 'volta'; u.tb = S.clock + TRAVEL[u.z]; }
+  function arrive(u) {
+    const I = S.incs.find(J => J.id === u.inc), K = KN(I), A = ACTS[u.act];
+    if (u.cls === 'bad') { penal(4, `${A.n} exposta a risco`, I); radio(K.bad[u.act], { col: P.r }); goBack(u); return; }
+    if (u.cls === 'wrong') { penal(2, `${A.n} mandada sem necessidade`, I); radio(kWrong(I)[u.act] || `${u.n}: não há nada para nós aqui (${camLabel(I.z)}). Voltando.`, { col: P.lo }); goBack(u); return; }
+    if (I.st !== 'pend' && !(KN(I).benign)) { radio(`${u.n}: chegamos à ${camLabel(I.z)} e não há mais nada a fazer. Voltando.`, { col: P.g }); goBack(u); return; }
+    if (u.cls === 'ok') { radio(`${u.n}: tudo sob controle na ${camLabel(I.z)}. Voltando.`, { col: P.l }); u.st = 'campo'; u.tw = S.clock + .3; return; }
+    I.done.add(u.act);
+    if (u.act === 'AMOS' && K.lab && I.k !== 'cacador') { const [d, f] = K.lab; later(d, f(I.v), { col: P.pk, clue: K.clueLab }); }
+    if (u.act === 'BRIG' && I.k === 'fogo') { radio(`${u.n} combatendo o fogo na ${camLabel(I.z)}.`, { col: P.y }); u.st = 'campo'; return; }
+    u.st = 'campo'; u.tw = S.clock + (A.work || .5);
+    if (!checkDone(I)) radio(`${u.n} no local (${camLabel(I.z)}).`, { col: P.l });
+  }
+  function checkDone(I) {
+    const K = KN(I);
+    if (I.st !== 'pend' || !K.need.length || !K.need.every(a => I.done.has(a))) return false;
+    I.st = 'ok'; I.endAt = S.clock;
+    if (K.win) radio(fill(K.win, I), { col: P.lg });
+    if (K.clueWin) addClue(K.clueWin);
+    if (I.k === 'cacador') { const [d, f] = K.lab; later(d, f(I.v), { col: P.pk }); }
+    return true;
+  }
+
+  // ---------- fim da noite ----------
+  function scoreInc(I) {
+    const K = KN(I), T0 = TIPOS[K.tipo], f = I.f, act = K.need.length > 0;
+    const r = { max: 3 + (T0.sp ? 2 : 0) + (act ? 4 : 0), got: 0, fic: '', actR: '', ok: true };
+    if (!f.signed) { r.fic = I.seen ? 'Sem ficha (foi vista)' : 'Sem ficha: ninguém viu'; r.ok = false; }
+    else {
+      const tOk = f.tipo === K.tipo, base = hasBase(I, f.tipo), spOk = !T0.sp || SP_ORDER[f.sp] === I.sp;
+      r.got += tOk ? (base ? 3 : 1) : 0; if (tOk && T0.sp && spOk) r.got += 2;
+      r.fic = `Sua ficha: ${TIPOS[f.tipo].n}${TIPOS[f.tipo].sp && f.sp >= 0 ? ' (' + SPECIES[SP_ORDER[f.sp]].n + ')' : ''}` + (tOk ? (spOk ? ' ✓' : ' (espécie errada)') : ' ✗') + (base ? '' : ' · sem exame que sustente');
+      r.ok = tOk && spOk && base;
+    }
+    if (act) {
+      if (I.k === 'fogo') { const ha = Math.round(I.burned); if (I.st === 'ok') { r.got += Math.max(1, 4 - Math.floor(ha / 6)); r.actR = `fogo controlado, ${ha} ha queimados`; } else { r.actR = `ainda queimava às 06:00, ${ha} ha queimados`; r.ok = false; } }
+      else if (I.st === 'ok') { r.got += 4; r.actR = 'resolvido'; }
+      else { const miss = K.need.filter(a => !I.done.has(a)).map(a => ACTS[a].b).join(' + '); r.got += I.done.size ? 1 : 0; r.actR = (I.st === 'lost' ? 'perdido' : 'em aberto às 06:00') + ` (faltou ${miss})`; r.ok = false; }
+    }
+    return r;
+  }
+  function finishNight() {
+    S.ended = true; S.zoom = false; S.over = null;
+    for (const I of S.incs) { if (!started(I)) continue; if (I.st === 'pend' && KN(I).benign) I.st = I.f.signed ? 'ok' : 'gone'; }
+    const lab = S.q.filter(m => m.o && m.o.col === P.pk); S.q = [];
+    lab.forEach(m => { if (m.o.clue) addClue(m.o.clue); });
+    const rows = S.incs.filter(started).sort((a, b) => a.t0 - b.t0).map(I => ({ I, ...scoreInc(I) }));
+    const max = rows.reduce((s, r) => s + r.max, 0), got = rows.reduce((s, r) => s + r.got, 0), pen = S.pen.reduce((s, p) => s + p.n, 0);
+    const ratio = max ? Math.max(0, got - pen) / max : 0;
+    const grade = ratio >= .85 ? 'A' : ratio >= .65 ? 'B' : ratio >= .4 ? 'C' : 'D';
+    const ha = Math.round(S.incs.filter(I => I.k === 'fogo').reduce((s, I) => s + I.burned, 0));
+    const resg = S.incs.filter(I => I.k === 'ferido' && I.st === 'ok').length, det = S.incs.filter(I => ['cacador', 'motosserra', 'garimpo', 'carga'].includes(I.k) && I.st === 'ok').length;
+    S.rep = { rows, max, got, pen, ratio, grade, ha, resg, det, lab: lab.map(m => m.text), ok: rows.filter(r => r.ok).length };
+    if (N.free) { PROG.plantao.n++; if (!PROG.plantao.best || grade < PROG.plantao.best) PROG.plantao.best = grade; saveProg(); }
+    // a manhã: relatório, depois armadilhas fotográficas e, no fim, a estimativa e o relatório final
+    S.steps = ['rep'];
+    if (S.mode === 'camp' && N.idx < 4) S.steps.push('trap');
+    if (S.mode === 'camp' && N.idx === 4) S.steps.push('pop', 'acc');
+    S.stepI = 0;
+    S.trans = { t: 0, text: '06:00 · FIM DO TURNO', after: () => { S.scene = 'morning'; S.sc = {}; (grade <= 'B' ? sfx.good : sfx.bad)(); initStep(); } };
+  }
+  function askQuit() { modal('Sair do turno? O progresso desta noite será perdido.', [['CONTINUAR', () => { S.modal = null; }], ['SAIR', () => { S.modal = null; S.scene = 'menu'; S.sc = {}; }]], { esc: 1 }); }
+
+  // =====================================================================
+  // v2: desenho do console
+  // =====================================================================
+  const CAMC = document.createElement('canvas'); CAMC.width = CAMW; CAMC.height = CAMH;
+  const CC = CAMC.getContext('2d'); CC.imageSmoothingEnabled = false;
+  const toggleMute = () => { mute = !mute; MUS.setMute(mute); try { localStorage.setItem('torre3-mudo', mute ? '1' : '0'); } catch (e) {} };
+
+  function topBar() {
+    R(g, 0, 0, VW, 12, P.cons); R(g, 0, 11, VW, 1, P.k);
+    text(g, N.free ? 'PLANTÃO' : 'NOITE ' + (N.idx + 1), 3, 0, P.y);
+    text(g, hhmm(S.clock), 50, 0, P.w);
+    R(g, 82, 4, 16, 3, P.k); R(g, 82, 4, Math.round(16 * Math.min(1, S.clock / SHIFT)), 3, P.y);
+    btn(101, 1, 40, 10, '+15MIN', () => adv(.25, false));
+    btn(143, 1, 32, 10, '+1 H', () => adv(1, true));
+    btn(184, 1, 34, 10, 'GUIA', () => { S.over = S.over === 'guia' ? null : 'guia'; S.sc = {}; }, S.over === 'guia' ? { bg: P.y } : {});
+    btn(220, 1, 44, 10, 'DOSSIÊ', () => { S.over = S.over === 'dos' ? null : 'dos'; S.sc = {}; }, S.over === 'dos' ? { bg: P.y } : (S.toastClue && S.t - S.toastClue.t < 8 && Math.floor(S.t * 3) % 2 ? { bg: P.pk } : {}));
+    btn(266, 1, 34, 10, 'SAIR', askQuit);
+    btn(302, 1, 16, 10, mute ? '×' : '♪', toggleMute);
+  }
+  function camView() {
+    const X = 4, Y = 14, z = S.cam;
+    R(g, 2, 12, 204, 116, P.k);
+    baseScene(CC, z, 0, 0, S.clock);
+    stars(CC, 0, 0, S.clock, S.t, [40, 40, 0, 32, 44, 46][z]);
+    for (const I of S.incs) if (I.z === z && showsOverlay(I)) {
+      OVL[I.k](CC, 0, 0, I, S.t);
+      const us = S.units.filter(u => u.inc === I.id && u.st === 'campo');
+      if (us.length) crew(CC, 0, 0, I, us, S.t);
+      if (listed(I)) I.seen = true;
+    }
+    if (S.zoom) {
+      const cx = Math.max(50, Math.min(150, S.zc[0])), cy = Math.max(28, Math.min(84, S.zc[1] - 8));
+      g.drawImage(CAMC, cx - 50, cy - 28, 100, 56, X, Y, CAMW, CAMH);
+    } else g.drawImage(CAMC, X, Y);
+    g.save(); g.beginPath(); g.rect(X, Y, CAMW, CAMH); g.clip();
+    for (let i = 0; i < 3; i++) { const yy = Math.floor(hsh(i, Math.floor(S.t * 8)) * CAMH); g.globalAlpha = .12; R(g, X, Y + yy, CAMW, 1, P.w); g.globalAlpha = 1; }
+    if (S.t - S.camSw < .2) for (let y = 0; y < CAMH; y += 2) R(g, X, Y + y, CAMW, 1, hsh(y, Math.floor(S.t * 30)) > .5 ? P.g : P.d);
+    g.restore();
+    const cap = `${camLabel(z)} ${ZONES[z].n}${S.zoom ? '  ZOOM 2×' : ''}`;
+    R(g, X, Y, tw(cap) + 4, 10, 'rgba(0,0,0,.55)'); text(g, cap, X + 2, Y - 1, S.zoom ? P.y : P.w);
+    if (Math.floor(S.t * 1.5) % 2) text(g, '●', X + 172, Y - 1, P.r); text(g, 'REC', X + 179, Y - 1, P.w);
+    if (S.toast && S.t - S.toast.t < 6) {
+      const ls = wrap(S.toast.m.text, 32).slice(0, 3);
+      R(g, X, Y + 10, CAMW, ls.length * 10 + 2, 'rgba(0,0,0,.72)');
+      ls.forEach((l, i) => text(g, l, X + 2, Y + 10 + i * 10, S.toast.m.col));
+    }
+    if (S.toastClue && S.t - S.toastClue.t < 5) { R(g, X, Y + CAMH - 12, CAMW, 12, 'rgba(60,0,60,.85)'); text(g, 'NOVA PISTA NO DOSSIÊ', X + 4, Y + CAMH - 12, P.pk); }
+    // faixa de sensores: só movimento e nível de som; temperatura e umidade, no GRÁFICO
+    const s = sensors(z);
+    R(g, 2, 128, 204, 12, '#0a120a');
+    text(g, 'SOM', 5, 128, P.g); for (let i = 0; i < 3; i++) R(g, 26 + i * 6, 136 - i * 2, 4, 3 + i * 2, i < s.L ? (s.L === 3 ? P.r : P.lg) : '#203020');
+    text(g, 'MOV', 52, 128, P.g); R(g, 72, 132, 4, 4, s.mov ? P.r : '#203020');
+    const nAl = S.incs.filter(I => open(I) && I.alerted && !I.seen).length;
+    text(g, nAl ? `${nAl} alerta(s) no mapa` : 'T e U: use o GRÁFICO', 84, 128, nAl ? P.y : P.g);
+  }
+  function mapView() {
+    const X = 208, Y = 13;
+    mapBase(g, X, Y);
+    ZONES.forEach((Z, z) => {
+      const x = X + Z.mx, y = Y + Z.my, sel = z === S.cam;
+      const al = S.incs.filter(I => I.z === z && open(I) && I.alerted);
+      const fire = al.some(I => I.k === 'fogo'), blink = Math.floor(S.t * 3) % 2;
+      R(g, x - 6, y - 6, 13, 13, sel ? P.y : P.k); R(g, x - 5, y - 5, 11, 11, fire ? (blink ? P.r : P.or) : al.length ? (blink ? P.y : P.lo) : P.cons2);
+      text(g, String(z + 1), x - 2, y - 5, fire || al.length ? P.k : P.w);
+      hit(x - 7, y - 7, 15, 15, () => setCam(z));
+    });
+    for (const u of S.units) {
+      if (u.st === 'base') continue;
+      const Z = ZONES[u.z];
+      let k = 1; if (u.st === 'ida') k = (S.clock - u.t0) / Math.max(.01, u.ta - u.t0); else if (u.st === 'volta') k = 1 - (S.clock - (u.tb - TRAVEL[u.z])) / TRAVEL[u.z];
+      k = Math.max(0, Math.min(1, k));
+      const x = X + TOWER[0] + (Z.mx - TOWER[0]) * k + (u.id.charCodeAt(1) % 3 - 1) * 2, y = Y + TOWER[1] + (Z.my - TOWER[1]) * k + 6;
+      R(g, x - 1, y - 1, 3, 3, P.k); R(g, x, y, 1, 1, { BRIG: P.y, PATR: P.lg, PAMB: P.lb, VET: P.w, AMOS: P.pk }[u.act]);
+    }
+    S.units.forEach((u, i) => {
+      const x = 208 + (i % 3) * 37, y = 115 + Math.floor(i / 3) * 12, free = u.st === 'base';
+      R(g, x, y, 36, 11, P.k); R(g, x + 1, y + 1, 34, 9, free ? P.dg : '#5a3a10');
+      text(g, u.c, x + 3, y, free ? P.lg : P.lo);
+      R(g, x + 30, y + 4, 3, 3, free ? P.lg : u.st === 'campo' ? P.y : P.or);
+    });
+  }
+  function bottomPanel() {
+    R(g, 0, 141, VW, 99, P.cons); R(g, 0, 141, VW, 1, P.k);
+    const tabs = [['ex', 'EXAMINAR'], ['fi', 'FICHA'], ['ac', 'AÇÃO'], ['ra', 'RÁDIO' + (S.unread ? '(' + S.unread + ')' : '')]];
+    tabs.forEach(([k, l], i) => btn(3 + i * 64, 143, 62, 11, l, () => { S.tab = k; if (k === 'ra') S.unread = 0; S.sc = {}; }, S.tab === k ? { bg: P.y } : (k === 'ra' && S.unread && Math.floor(S.t * 2) % 2 ? { bg: P.lo } : {})));
+    const n = camIncs(S.cam).filter(I => I.seen).length;
+    text(g, n ? `${n} aqui` : '', 266, 143, P.lo);
+    ({ ex: panelEx, fi: panelFi, ac: panelAc, ra: panelRadio })[S.tab]();
+  }
+  function panelEx() {
+    btn(4, 157, 102, 13, S.zoom ? 'SAIR DO ZOOM' : 'ZOOM (10 min)', () => examine('zoom'), S.zoom ? { bg: P.y } : {});
+    btn(109, 157, 102, 13, 'GRÁFICO (5 min)', () => examine('sens'));
+    btn(214, 157, 102, 13, 'ÁUDIO (5 min)', () => examine('audio'));
+    const r = S.exres;
+    if (!r || r.z !== S.cam) { lines('Examine a câmera atual. Cada exame gasta minutos do turno, e só o que você examinar pode ser afirmado na ficha.', 4, 176, 52, P.g); return; }
+    if (r.kind === 'zoom') { lines('Zoom 2× na câmera. Compare com o GUIA DE CAMPO (botão GUIA, no alto).', 4, 176, 52, P.lg); return; }
+    if (r.kind === 'audio') {
+      for (let i = 0; i < 52; i++) { const a = 2 + Math.abs(Math.sin(i * 1.7 + r.text.length) * Math.sin(i * .3)) * 9; R(g, 6 + i * 6, 184 - a, 3, a * 2, P.dg); }
+      text(g, 'MICROFONE, ÚLTIMOS MINUTOS:', 4, 196, P.g); lines('"' + r.text + '"', 4, 207, 52, P.py); return;
+    }
+    // gráfico de temperatura e umidade das últimas 3 horas
+    const H = S.hist[S.cam].filter(h => h.c >= S.clock - 3), gx = 30, gy = 174, gw = 200, gh = 58;
+    R(g, gx, gy, gw, gh, '#08140a'); for (let i = 1; i < 4; i++) R(g, gx, gy + i * gh / 4, gw, 1, '#123018');
+    for (let h = 0; h <= 3; h++) { const x = gx + gw - h * gw / 3; R(g, x, gy + gh, 1, 2, P.g); text(g, hhmm(S.clock - h).slice(0, 5), Math.min(x - 12, gx + gw - 30), gy + gh + 1, P.g); }
+    text(g, '60°', 4, gy - 3, P.r); text(g, '10°', 4, gy + gh - 9, P.r); text(g, '100%', gx + gw + 3, gy - 3, P.lb); text(g, '0%', gx + gw + 3, gy + gh - 9, P.lb);
+    const px = c => gx + gw - (S.clock - c) / 3 * gw;
+    let pT = null, pU = null;
+    for (const h of H) {
+      const x = px(h.c), yT = gy + gh - Math.max(0, Math.min(1, (h.T - 10) / 50)) * gh, yU = gy + gh - h.U / 100 * gh;
+      if (pT) { line2(pT[0], pT[1], x, yT, P.r); line2(pU[0], pU[1], x, yU, P.lb); }
+      pT = [x, yT]; pU = [x, yU];
+    }
+    const s = sensors(S.cam);
+    text(g, `T ${s.T.toFixed(0)}°C`, gx + gw + 3, gy + 14, P.r); text(g, `U ${s.U}%`, gx + gw + 3, gy + 26, P.lb);
+  }
+  function line2(x0, y0, x1, y1, c) { const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))); for (let i = 0; i <= n; i++) R(g, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, 1, 1, c); }
+  function selInc() {
+    const list = camIncs(S.cam).filter(I => I.seen);
+    if (!list.length) return [null, list];
+    if (S.selI >= list.length) S.selI = 0;
+    if (list.length > 1) btn(250, 156, 66, 11, `${S.selI + 1}/${list.length} ▶`, () => { S.selI = (S.selI + 1) % list.length; });
+    return [list[S.selI], list];
+  }
+  function panelFi() {
+    const [I] = selInc();
+    if (!I) { lines('Nenhuma ocorrência vista nesta câmera. Fichas são para o que aparece nas imagens.', 4, 160, 52, P.g); return; }
+    const f = I.f, lock = f.signed;
+    text(g, `OCORRÊNCIA ${hhmm(I.t0)} · ${camLabel(I.z)}`, 4, 156, P.w);
+    text(g, 'TIPO', 4, 170, P.g);
+    btn(48, 169, 12, 12, '◀', () => { f.tipo = f.tipo <= -1 ? TIPOS.length - 1 : f.tipo - 1; }, lock ? { dis: 1 } : {});
+    R(g, 62, 169, 230, 12, '#0a120a'); text(g, f.tipo < 0 ? '? escolha' : TIPOS[f.tipo].n, 65, 169, f.tipo < 0 ? P.g : P.py);
+    btn(294, 169, 12, 12, '▶', () => { f.tipo = f.tipo + 1 >= TIPOS.length ? -1 : f.tipo + 1; }, lock ? { dis: 1 } : {});
+    const needSp = f.tipo >= 0 && TIPOS[f.tipo].sp;
+    text(g, 'ESPÉCIE', 4, 184, needSp ? P.g : '#3a4a3a');
+    if (needSp) {
+      btn(48, 183, 12, 12, '◀', () => { f.sp = f.sp <= 0 ? SP_ORDER.length - 1 : f.sp - 1; }, lock ? { dis: 1 } : {});
+      R(g, 62, 183, 230, 12, '#0a120a'); text(g, f.sp < 0 ? '? escolha (veja o GUIA)' : SPECIES[SP_ORDER[f.sp]].n, 65, 183, f.sp < 0 ? P.g : P.py);
+      btn(294, 183, 12, 12, '▶', () => { f.sp = (f.sp + 1) % SP_ORDER.length; }, lock ? { dis: 1 } : {});
+    }
+    let x = 4; text(g, 'BASE:', x, 198, P.g); x += 34;
+    for (const e of ['zoom', 'sens', 'audio']) { const ok = I.ev[e]; text(g, EVN[e] + (ok ? '✓' : '·'), x, 198, ok ? P.lg : '#5a6a5a'); x += tw(EVN[e]) + 14; }
+    if (f.tipo >= 0 && !hasBase(I, f.tipo)) lines('Sem base: ' + TIPOS[f.tipo].why + '.', 4, 209, 52, P.lo, 10);
+    if (lock) { text(g, `Ficha assinada às ${hhmm(f.at)}.`, 4, 226, P.lg); return; }
+    const can = f.tipo >= 0 && (!needSp || f.sp >= 0);
+    btn(196, 223, 120, 14, 'ASSINAR (10 min)', () => signFicha(I), can ? { bg: P.y } : { dis: 1 });
+  }
+  function panelAc() {
+    const [I] = selInc();
+    if (!I) { lines('Nenhuma ocorrência vista nesta câmera.', 4, 160, 52, P.g); return; }
+    text(g, `OCORRÊNCIA ${hhmm(I.t0)} · ${camLabel(I.z)}` + (I.f.signed ? ' · ficha ✓' : ''), 4, 156, P.w);
+    const sent = [...I.acts].map(a => ACTS[a].b + (I.done.has(a) ? ' ✓' : (S.units.some(u => u.inc === I.id && u.act === a && u.st === 'ida') ? ' →' : '')));
+    lines(sent.length ? 'Enviado: ' + sent.join(', ') : 'Nada enviado. Chamar equipe gasta 5 min de rádio; fenômeno natural e bicho saudável não pedem equipe.', 4, 167, 52, sent.length ? P.lb : P.g, 10);
+    ACT_ORDER.forEach((a, i) => {
+      const A = ACTS[a], x = 4 + (i % 3) * 105, y = 196 + Math.floor(i / 3) * 18;
+      let dis = I.acts.has(a), lab = A.b;
+      if (A.unit && !dis && !freeUnit(a)) { dis = true; lab = A.b + ' ⌛'; }
+      btn(x, y, 102, 15, lab, () => doAct(I, a), dis ? { dis: 1 } : {});
+    });
+  }
+  function panelRadio() {
+    scrollArea('radio', 3, 156, 314, 82, y0 => {
+      let y = y0;
+      if (!S.radio.length) { text(g, 'Rádio em silêncio.', 4, y, P.g); return 12; }
+      for (const m of S.radio) { text(g, hhmm(m.t), 4, y, P.g); y += lines(m.text, 40, y, 45, m.col) + 2; }
+      return y - y0;
+    });
+  }
+
+  // ---------- guia de campo e dossiê (sobre a tela, o relógio não anda) ----------
+  const GUIA_SIG = 'O QUE CADA EXAME MOSTRA';
+  const GCV = document.createElement('canvas'); GCV.width = 102; GCV.height = 39; const GCX = GCV.getContext('2d');
+  function drawGuia() {
+    R(g, 0, 12, VW, 228, '#e8e0c8'); R(g, 0, 12, VW, 12, '#5a4a2c'); text(g, 'GUIA DE CAMPO DA RESERVA DO SERENO', 4, 12, P.py);
+    btn(290, 13, 28, 10, 'X', () => { S.over = null; });
+    const keys = [...SP_ORDER, GUIA_SIG]; S.gsel = S.gsel || 'tamandua';
+    keys.forEach((k, i) => btn(2, 27 + i * 19, 106, 17, k === GUIA_SIG ? 'EXAMES' : SPECIES[k].n.replace(' (filhote)', ''), () => { S.gsel = k; S.sc = {}; }, S.gsel === k ? { bg: P.y, left: 1 } : { left: 1 }));
+    if (S.gsel === GUIA_SIG) {
+      scrollArea('gsig', 110, 28, 206, 208, y0 => {
+        let y = y0;
+        TIPOS.forEach(T => { text(g, T.n, 112, y, P.dr); y += LH; y += lines('Base: ' + T.why + '.', 112, y, 32, P.k) + 4; });
+        return y - y0;
+      });
+      return;
+    }
+    const sp = S.gsel;
+    R(g, 110, 28, 206, 80, P.k); R(g, 111, 29, 204, 78, '#24301c'); dith(g, 111, 80, 204, 27, P.n6);
+    GCX.clearRect(0, 0, 102, 39); R(GCX, 0, 0, 102, 39, '#24301c'); dith(GCX, 0, 26, 102, 13, P.n6);
+    const I = { p: [sp === 'sabia' ? 46 : 51, 36], sp, id: 1, t0: 0 };
+    if (SPR[sp]) SPR[sp](GCX, 0, 0, I, S.t);
+    g.drawImage(GCV, 0, 0, 102, 39, 111, 29, 204, 78);
+    text(g, SPECIES[sp].n, 112, 112, P.dr);
+    lines(SPECIES[sp].g, 112, 124, 33, P.k);
+  }
+  function drawDossie() {
+    R(g, 0, 12, VW, 228, '#efe6c8'); R(g, 0, 12, VW, 12, '#6a1a1a'); text(g, 'DOSSIÊ · O QUE ESTÁ ACONTECENDO NA RESERVA?', 4, 12, P.py);
+    btn(290, 13, 28, 10, 'X', () => { S.over = null; });
+    scrollArea('dos', 4, 28, 312, 208, y0 => {
+      let y = y0;
+      if (S.mode === 'free') return lines('O plantão livre não tem mistério: só a reserva e as fichas.', 6, y, 50, P.k);
+      const ks = Object.keys(CLUES).filter(c => S.clues[c]);
+      text(g, `PISTAS: ${ks.length} de ${Object.keys(CLUES).length}`, 6, y, P.dr); y += LH + 2;
+      if (!ks.length) y += lines('Nenhuma pista ainda. Examine com ZOOM o que parecer estranho, e veja o que as equipes contam pelo rádio.', 6, y, 50, P.d) + 4;
+      ks.forEach(c => { text(g, 'N' + S.clues[c], 6, y, P.dr); y += lines(CLUES[c], 26, y, 46, P.k) + 4; });
+      y += 4; text(g, 'PESSOAS', 6, y, P.dr); y += LH;
+      SUSPECTS.forEach(([n, d]) => { y += lines(`${n}: ${d}.`, 6, y, 50, P.d) + 2; });
+      return y - y0 + 4;
+    });
+  }
+
+  // =====================================================================
+  // v2: a manhã (relatório, armadilhas fotográficas, estimativa, desfecho)
+  // =====================================================================
+  function initStep() {
+    const st = S.steps[S.stepI];
+    S.sc = {};
+    if (st === 'trap') S.trap = { i: 0, view: 0, fb: null, photos: TRAPS[N.idx] };
+    if (st === 'pop') S.pop = { M: 0, C: 0, R: 0, done: false };
+    if (st === 'acc') S.acc = { s: -1, p: -1, done: false };
+  }
+  function nextStep() {
+    S.stepI++;
+    if (S.stepI < S.steps.length) { initStep(); return; }
+    if (S.mode === 'camp') {
+      const C = PROG.camp;
+      C.clues = Object.assign({}, S.clues);
+      C.tot.ha += S.rep.ha; C.tot.resg += S.rep.resg; C.tot.det += S.rep.det; C.grades[N.idx] = S.rep.grade;
+      C.night = Math.max(C.night, N.idx + 1);
+      if (N.idx === 4) { C.over = true; }
+      saveProg();
+      if (N.idx === 4) { S.scene = 'epi'; S.sc = {}; return; }
+      startNight(NIGHTS[N.idx + 1], 'camp');
+      return;
+    }
+    if (!N.free) { const old = PROG.best[N.idx]; if (!old || S.rep.grade < old) PROG.best[N.idx] = S.rep.grade; saveProg(); }
+    S.scene = 'menu'; S.sc = {};
+  }
+  function drawMorning() {
+    const st = S.steps[S.stepI];
+    if (st === 'rep') drawRep(); else if (st === 'trap') drawTrap(); else if (st === 'pop') drawPop(); else if (st === 'acc') drawAcc();
+  }
+  function drawRep() {
+    R(g, 0, 0, VW, VH, P.cons);
+    const r = S.rep;
+    R(g, 4, 4, 312, 40, P.k); R(g, 5, 5, 310, 38, '#0a140a');
+    text(g, 'RELATÓRIO DA NOITE', 10, 6, P.y);
+    text(g, N.free ? N.n : 'Noite ' + (N.idx + 1) + ': ' + N.n, 10, 17, P.l);
+    text(g, `${r.ok}/${r.rows.length} certas · ${r.ha} ha queimados`, 10, 28, P.lg);
+    const gc = { A: P.lg, B: P.lb, C: P.y, D: P.r }[r.grade];
+    text(g, 'NOTA', 280, 6, P.g); text(g, r.grade, 286, 17, gc, 2);
+    scrollArea('rep', 4, 48, 312, 168, y0 => {
+      let y = y0;
+      for (const row of r.rows) {
+        const I = row.I, K = KN(I), T0 = TIPOS[K.tipo];
+        text(g, `${hhmm(I.t0)} ${camLabel(I.z)}`, 6, y, P.g);
+        text(g, row.ok ? '✓' : '✗', 84, y, row.ok ? P.lg : P.r);
+        y += lines('Era: ' + T0.n + (I.sp && T0.sp ? ' (' + SPECIES[I.sp].n + ')' : '') + (I.from != null ? `, vindo da ${camLabel(I.from)}` : ''), 94, y, 34, P.w);
+        y += lines(row.fic, 94, y, 34, row.ok ? P.lg : P.lo);
+        if (row.actR) y += lines('Equipes: ' + row.actR, 94, y, 34, row.actR.startsWith('resolvido') || row.actR.startsWith('fogo controlado') ? P.lg : P.lo);
+        if (I.notes.length) y += lines('Atenção: ' + [...new Set(I.notes)].join('; ') + '.', 94, y, 34, P.r);
+        y += lines(kExp(I), 12, y, 49, P.l) + 6;
+      }
+      if (r.lab.length) { text(g, 'CHEGOU DE MANHÃ', 6, y, P.y); y += LH; for (const m of r.lab) y += lines(m, 12, y, 49, P.pk) + 4; }
+      if (r.pen) y += lines(`Equipes mal usadas custaram ${r.pen} pontos.`, 6, y, 50, P.lo) + 4;
+      return y - y0;
+    });
+    const nxt = S.steps.length > 1 ? 'ARMADILHAS ▶' : S.mode === 'camp' ? 'PRÓXIMA NOITE' : 'MENU';
+    btn(4, 222, 120, 15, S.steps[1] === 'pop' ? 'CONTAGEM ▶' : nxt, nextStep, { bg: P.y });
+    btn(128, 222, 90, 15, 'REPETIR', () => startNight(N, S.mode === 'camp' ? 'camp' : S.mode));
+    if (N.free) btn(222, 222, 94, 15, 'NOVO PLANTÃO', () => startNight(genTurno((Math.random() * 1e9) >>> 0), 'free'));
+  }
+
+  // ---------- armadilhas fotográficas ----------
+  function catOf(who) { return PROG.camp.cat.findIndex(c => c.who === who); }
+  function choosePhoto(ch) {
+    const T = S.trap, [who] = T.photos[T.i], cat = PROG.camp.cat, ex = catOf(who);
+    let ok, msg;
+    if (who === 'jag') { ok = ch === 'jag'; msg = ok ? 'Isso: jaguatirica. Menor, com manchas alongadas em correntes e listras no pescoço.' : 'Não é onça-pintada: é uma jaguatirica (menor, manchas em correntes, listras no pescoço).'; }
+    else if (ch === 'jag') { ok = false; msg = 'É onça-pintada: rosetas (anéis com pintas dentro) e corpo robusto.'; }
+    else if (ch === 'nova') { ok = ex < 0; msg = ok ? `Nova no catálogo: ONÇA ${cat.length + 1}.` : `Ela já estava no catálogo como ONÇA ${ex + 1}. Compare as rosetas perto do ombro.`; }
+    else { ok = cat[ch] && cat[ch].who === who; msg = ok ? `Isso: é a ONÇA ${ch + 1}. Mesmas rosetas, mesma onça.` : (ex >= 0 ? `Não. É a ONÇA ${ex + 1}; compare de novo as rosetas.` : 'Não. Essa onça ainda não estava no catálogo: era uma nova.'); }
+    if (who !== 'jag' && ex < 0) cat.push({ who, n: N.idx + 1 });
+    PROG.camp.traps[N.idx] = PROG.camp.traps[N.idx] || []; PROG.camp.traps[N.idx][T.i] = ok ? 1 : 0;
+    T.fb = { ok, msg }; (ok ? sfx.good : sfx.err)();
+    if (ex >= 0 || (who !== 'jag')) T.view = Math.max(0, catOf(who));
+  }
+  function drawTrap() {
+    R(g, 0, 0, VW, VH, P.cons);
+    const T = S.trap, [who, place] = T.photos[T.i], cat = PROG.camp.cat;
+    R(g, 0, 0, VW, 12, P.k); text(g, `ARMADILHAS FOTOGRÁFICAS · FOTO ${T.i + 1}/${T.photos.length}`, 4, 0, P.y);
+    text(g, 'FOTO NOVA', 6, 14, P.w); text(g, place.toUpperCase(), 80, 14, P.g);
+    R(g, 4, 25, PH_W + 2, PH_H + 2, P.k); photo(g, 5, 26, who, N.idx * 50 + T.i * 7 + 3);
+    text(g, 'CATÁLOGO', 164, 14, P.w);
+    R(g, 164, 25, PH_W + 2, PH_H + 2, P.k);
+    if (!cat.length) { R(g, 165, 26, PH_W, PH_H, '#1a1a1a'); textC(g, 'catálogo vazio', 240, 60, P.g); }
+    else {
+      T.view = Math.min(T.view, cat.length - 1);
+      photo(g, 165, 26, cat[T.view].who, cat[T.view].who.charCodeAt(0) * 3 + 1);
+      R(g, 165, 26, 52, 11, 'rgba(0,0,0,.7)'); text(g, `ONÇA ${T.view + 1}`, 167, 25, P.y);
+      if (cat.length > 1) { btn(222, 113, 44, 12, '◀', () => { T.view = (T.view + cat.length - 1) % cat.length; }); btn(270, 113, 44, 12, '▶', () => { T.view = (T.view + 1) % cat.length; }); }
+      text(g, `${T.view + 1} de ${cat.length}`, 166, 114, P.g);
+    }
+    if (!T.fb) {
+      lines('Cada onça tem um padrão de rosetas único, como uma impressão digital. Compare a foto nova com o catálogo (mesmo lado do corpo).', 6, 130, 52, P.l);
+      if (cat.length) btn(4, 176, 150, 16, `É A ONÇA ${T.view + 1}`, () => choosePhoto(T.view), { bg: P.y });
+      btn(cat.length ? 160 : 4, 176, cat.length ? 156 : 312, 16, 'É UMA ONÇA NOVA', () => choosePhoto('nova'));
+      btn(4, 196, 312, 16, 'NÃO É ONÇA-PINTADA', () => choosePhoto('jag'));
+    } else {
+      text(g, T.fb.ok ? '✓' : '✗', 6, 132, T.fb.ok ? P.lg : P.r, 2);
+      lines(T.fb.msg, 22, 132, 49, T.fb.ok ? P.lg : P.lo);
+      const last = T.i >= T.photos.length - 1;
+      btn(4, 222, 160, 15, last ? 'CONTINUAR ▶' : 'PRÓXIMA FOTO ▶', () => { if (last) nextStep(); else { T.i++; T.fb = null; } }, { bg: P.y });
+    }
+  }
+
+  // ---------- estimativa da população (Lincoln-Petersen) ----------
+  function sess(who) { const a = TRAPS[0].concat(TRAPS[1]).some(([w]) => w === who), b = TRAPS[2].concat(TRAPS[3]).some(([w]) => w === who); return [a, b]; }
+  function drawPop() {
+    R(g, 0, 0, VW, VH, P.cons);
+    const Pp = S.pop, cat = PROG.camp.cat;
+    R(g, 0, 0, VW, 12, P.k); text(g, 'QUANTAS ONÇAS HÁ NA RESERVA?', 4, 0, P.y);
+    lines('Sessão 1 = noites 1 e 2; sessão 2 = noites 3 e 4. Conte no catálogo:', 6, 14, 52, P.l);
+    text(g, 'ONÇA', 10, 36, P.g); text(g, 'SESSÃO 1', 70, 36, P.g); text(g, 'SESSÃO 2', 130, 36, P.g);
+    cat.forEach((c, i) => { const [a, b] = sess(c.who); const y = 47 + i * 10; text(g, String(i + 1), 18, y, P.w); text(g, a ? '●' : '·', 90, y, a ? P.y : P.g); text(g, b ? '●' : '·', 150, y, b ? P.y : P.g); });
+    const rows = [['M', 'marcadas na S1'], ['C', 'fotografadas na S2'], ['R', 'recapturadas: S1 e S2']];
+    rows.forEach(([k, d], i) => {
+      const y = 40 + i * 24;
+      text(g, k + ' =', 186, y + 2, P.y); text(g, String(Pp[k]), 230, y + 2, P.w);
+      btn(250, y + 2, 14, 12, '-', () => { if (!Pp.done) Pp[k] = Math.max(0, Pp[k] - 1); }); btn(266, y + 2, 14, 12, '+', () => { if (!Pp.done) Pp[k] = Math.min(9, Pp[k] + 1); });
+      text(g, d, 186, y + 14, P.g);
+    });
+    const est = Pp.R ? Math.round(Pp.M * Pp.C / Pp.R) : 0;
+    text(g, `N ~ M × C / R = ${Pp.R ? est : '?'}`, 6, 122, P.lb);
+    lines('Lincoln-Petersen: a fração de recapturadas na sessão 2 (R/C) estima a fração marcada da população (M/N).', 6, 134, 52, P.l);
+    if (!Pp.done) { btn(4, 222, 150, 15, 'CALCULAR', () => { Pp.done = true; Pp.ok = Pp.M === 4 && Pp.C === 4 && Pp.R === 2; (Pp.ok ? sfx.good : sfx.err)(); }, Pp.R ? { bg: P.y } : { dis: 1 }); return; }
+    lines((Pp.ok ? '✓ Certo: M = 4, C = 4, R = 2, então N ~ 8.' : '✗ O certo era M = 4, C = 4, R = 2, então N ~ 8.') + ' As câmeras fotografaram 6 onças diferentes; a estimativa inclui as que nunca passaram por elas. Com tão poucas recapturas o erro é grande: por isso os estudos usam muitas armadilhas e várias sessões.', 6, 160, 52, Pp.ok ? P.lg : P.lo);
+    PROG.camp.pop = Pp.ok ? 1 : 0;
+    btn(4, 222, 150, 15, 'RELATÓRIO FINAL ▶', nextStep, { bg: P.y });
+  }
+
+  // ---------- relatório final do mistério ----------
+  function drawAcc() {
+    R(g, 0, 0, VW, VH, '#efe6c8');
+    const A = S.acc, nCl = Object.keys(S.clues).length;
+    R(g, 0, 0, VW, 12, '#6a1a1a'); text(g, 'RELATÓRIO À CHEFIA E AO MINISTÉRIO PÚBLICO', 4, 0, P.py);
+    text(g, `Pistas no dossiê: ${nCl} de ${Object.keys(CLUES).length}`, 6, 14, P.dr);
+    btn(230, 14, 86, 11, 'VER DOSSIÊ', () => { S.over = 'dos'; S.sc = {}; });
+    text(g, '1. Quem está por trás?', 6, 30, P.k);
+    SUSPECTS.forEach(([n], i) => btn(6 + (i % 2) * 156, 42 + Math.floor(i / 2) * 16, 152, 14, n, () => { if (!A.done) A.s = i; }, A.s === i ? { bg: P.y } : {}));
+    text(g, '2. O que estava acontecendo?', 6, 78, P.k);
+    PLOTS.forEach((p, i) => { const y = 90 + i * 26; btn(6, y, 308, 24, '', () => { if (!A.done) A.p = i; }, A.p === i ? { bg: P.y } : {}); wrap(p, 50).slice(0, 2).forEach((l, j) => text(g, l, 10, y + 1 + j * 10, P.k)); });
+    if (!A.done) { btn(6, 222, 200, 15, 'ASSINAR E ENTREGAR', () => { A.done = true; PROG.camp.verdict = { s: A.s, p: A.p, n: nCl }; saveProg(); nextStep(); }, A.s >= 0 && A.p >= 0 ? { bg: P.y } : { dis: 1 }); }
+  }
+  function drawEpi() {
+    R(g, 0, 0, VW, VH, P.n0);
+    for (let i = 0; i < 40; i++) R(g, (i * 97) % VW, (i * 61) % 90, 1, 1, P.g);
+    const C = PROG.camp, v = C.verdict || { s: -1, p: -1, n: 0 }, right = v.s === 0 && v.p === 0, caught = !!C.clues.c10;
+    const full = right && v.n >= 5;
+    textC(g, full ? 'CASO ENCERRADO' : right ? 'FALTARAM PROVAS' : 'O CASO SEGUE ABERTO', 160, 8, full ? P.lg : right ? P.y : P.r, 2);
+    let t;
+    if (full) t = `Com ${v.n} pistas no dossiê, o Ministério Público denuncia Gilson Barreto e a Serra Bruma Mineração por garimpo ilegal, incêndio criminoso e poluição do rio. ${caught ? 'O flagrante na Mina Velha fecha o caso. ' : ''}A perita Lia Moura assina o laudo do mercúrio, e a Mina Velha é lacrada de novo, agora com uma câmera da Torre 3 apontada para a entrada.`;
+    else if (right) t = `Você acertou, mas o dossiê tem só ${v.n} pistas. O Ministério Público abre inquérito, porém a mineradora contrata bons advogados e o processo se arrasta. Na próxima temporada, examine mais de perto: ZOOM nas coisas estranhas e polícia onde há crime.`;
+    else t = 'O relatório aponta na direção errada. Enquanto isso, a caminhonete "SB" continua subindo a serra de madrugada. Releia o dossiê: quem tinha motivo, quem foi visto na Mina Velha e o que estava no rio?';
+    lines(t, 14, 36, 48, P.l);
+    text(g, 'A TEMPORADA EM NÚMEROS', 14, 140, P.y);
+    const cat = C.cat.length, trapOk = C.traps.flat().filter(Boolean).length, trapN = C.traps.flat().length;
+    [`Área queimada: ${C.tot.ha} ha`, `Animais resgatados: ${C.tot.resg}`, `Infratores detidos: ${C.tot.det}`, `Onças catalogadas: ${cat} (fotos certas: ${trapOk}/${trapN})`, `Notas das noites: ${C.grades.filter(Boolean).join(' ')}`].forEach((s, i) => text(g, s, 14, 152 + i * 11, P.l));
+    btn(14, 220, 140, 15, 'MENU', () => { S.scene = 'menu'; S.sc = {}; }, { bg: P.y });
+  }
+
+  // ---------- menu, título, boot ----------
+  function drawMenu() {
+    R(g, 0, 0, VW, VH, P.cons);
+    R(g, 0, 0, VW, 12, P.k); text(g, 'TORRE 3 · ESCALA DE TURNOS', 4, 0, P.y);
+    btn(302, 1, 16, 10, mute ? '×' : '♪', toggleMute);
+    const C = PROG.camp;
+    scrollArea('menu', 4, 16, 312, 220, y0 => {
+      let y = y0;
+      y += lines('Você é guarda-parque na Torre 3, a torre de vigia da Reserva do Sereno. Seis câmeras, um rádio, poucas equipes, e alguma coisa estranha acontecendo na Mina Velha.', 6, y, 50, P.l) + 6;
+      if (C && !C.over && C.night < 5) {
+        btn(6, y, 232, 16, `CONTINUAR · Noite ${C.night + 1}: ${NIGHTS[C.night].n}`, () => startNight(NIGHTS[C.night], 'camp'), { bg: P.y, left: 1 });
+        text(g, `${Object.keys(C.clues).length} pistas`, 246, y + 2, P.pk); y += 20;
+      }
+      btn(6, y, 232, 16, C ? 'NOVA TEMPORADA (apaga a atual)' : 'NOVA TEMPORADA (5 noites)', () => {
+        const go = () => { PROG.camp = newCamp(); saveProg(); S.modal = null; startNight(NIGHTS[0], 'camp'); };
+        if (C && !C.over && C.night > 0) modal('Começar uma temporada nova apaga as pistas e o catálogo de onças da atual. Continuar?', [['NOVA', go], ['CANCELAR', () => { S.modal = null; }]], { esc: 1 }); else go();
+      }, C && !C.over ? { left: 1 } : { bg: P.y, left: 1 }); y += 22;
+      btn(6, y, 232, 16, 'PLANTÃO LIVRE (sorteado)', () => startNight(genTurno((Math.random() * 1e9) >>> 0), 'free'), { left: 1 });
+      if (PROG.plantao.n) text(g, `${PROG.plantao.n}× · ${PROG.plantao.best}`, 246, y + 2, P.lg);
+      y += 26;
+      text(g, 'TREINAR UMA NOITE (sem mexer na temporada)', 6, y, P.g); y += LH + 2;
+      NIGHTS.forEach((n, i) => {
+        const un = PROG.all || (C && C.night > i) || i === 0;
+        btn(6, y, 232, 14, `${i + 1}. ${n.n}`, () => startNight(n, 'prac'), un ? { left: 1 } : { dis: 1, left: 1 });
+        text(g, PROG.best[i] ? 'nota ' + PROG.best[i] : un ? '' : 'trancada', 246, y + 1, PROG.best[i] ? P.lg : P.g); y += 16;
+      });
+      if (!PROG.all) { btn(6, y + 2, 150, 13, 'Liberar todas', () => { PROG.all = true; saveProg(); }); y += 18; }
+      y += 6;
+      y += lines('Como jogar: o relógio só anda quando você age. Examine (zoom, gráfico, áudio), preencha a ficha só com o que examinou, chame as equipes certas. De manhã, identifique as onças das armadilhas fotográficas.', 6, y, 50, P.g) + 4;
+      y += lines('As amostras vão para o Laboratório de Perícia do Vale, o mesmo do jogo Laudo.', 6, y, 50, P.lb);
+      return y - y0 + 6;
+    });
+  }
+  function drawTitle() {
+    R(g, 0, 0, VW, VH, P.n0);
+    for (let i = 0; i < 60; i++) { const x = (i * 97) % VW, y = (i * 61) % 150; if (hsh(i, Math.floor(S.t * 2 + i)) > .25) R(g, x, y, 1, 1, i % 3 ? P.g : P.l); }
+    ridge(g, 0, 0, [[0, 170], [60, 140], [110, 160], [170, 128], [230, 156], [320, 138]], P.n2, 240, VW);
+    R(g, 0, 190, VW, 50, P.n4); dith(g, 0, 182, VW, 10, P.n4);
+    const tx = 236; R(g, tx - 12, 150, 2, 50, P.n7); R(g, tx + 10, 150, 2, 50, P.n7); for (let y = 158; y < 200; y += 10) R(g, tx - 12, y, 24, 1, P.n7);
+    R(g, tx - 16, 136, 32, 14, P.n3); R(g, tx - 18, 132, 36, 4, P.n7); R(g, tx - 12, 140, 24, 6, Math.floor(S.t * 1.2) % 2 ? '#c89020' : '#a87010');
+    g.globalAlpha = .13; const sw = Math.sin(S.t * .5) * .25; for (let k = 0; k < 60; k++) R(g, tx - 8 - k * 2.4, 143 + k * (.55 + sw), 2, 1 + k * .3, P.py); g.globalAlpha = 1;
+    textC(g, 'TORRE 3', 120, 40, P.y, 4);
+    textC(g, 'VIGILÂNCIA DA RESERVA', 120, 92, P.w);
+    textC(g, 'VALE DO SERENO', 120, 110, P.lb);
+    if (Math.floor(S.t * 2) % 2) textC(g, 'CLIQUE PARA ASSUMIR O TURNO', 160, 214, P.w);
+  }
+  const BOOT = ['SISVIG v3.0  RESERVA DO SERENO', '', 'CÂMERAS 1-6 ........ OK', 'ZOOM ÓPTICO 2× ..... OK', 'SENSORES T/U ....... OK', 'MICROFONES ......... OK', 'RÁDIO VHF .......... OK', 'ARMADILHAS FOTO .... 3', '', 'OPERADOR: GUARDA-PARQUE DE PLANTÃO', '', 'TORRE 3 EM SERVIÇO.'];
+  function drawBoot(dt) {
+    S.boot += dt * 6;
+    R(g, 0, 0, VW, VH, P.k);
+    const n = Math.min(BOOT.length, Math.floor(S.boot));
+    for (let i = 0; i < n; i++) text(g, BOOT[i], 10, 10 + i * LH, i === 0 ? P.lg : P.l);
+    if (Math.floor(S.t * 3) % 2) R(g, 10 + (n < BOOT.length ? 0 : tw(BOOT[n - 1] || '') + 2), 10 + n * LH, 5, 8, P.lg);
+    if (S.boot > BOOT.length + 4) { S.scene = 'menu'; S.sc = {}; sfx.radio(); }
+  }
+
+  // ---------- laço ----------
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(.1, (now - last) / 1000); last = now; S.t += dt;
+    HITS = []; AREAS = [];
+    try {
+      if (S.scene === 'title') drawTitle();
+      else if (S.scene === 'boot') drawBoot(dt);
+      else if (S.scene === 'menu') drawMenu();
+      else if (S.scene === 'morning') { drawMorning(); if (S.over === 'dos') { HITS = []; AREAS = []; drawDossie(); } }
+      else if (S.scene === 'epi') drawEpi();
+      else if (S.scene === 'play') {
+        R(g, 0, 0, VW, VH, P.cons);
+        topBar();
+        if (S.over) (S.over === 'guia' ? drawGuia : drawDossie)();
+        else { camView(); mapView(); bottomPanel(); }
+      }
+      if (S.modal) {
+        HITS = []; DRAWING_MODAL = true;
+        for (let y = 0; y < VH; y++) for (let x = (y % 2); x < VW; x += 2) if ((x + y) % 4 === 0) R(g, x, y, 1, 1, P.k);
+        const ls = wrap(S.modal.text, 40), h = ls.length * LH + 34, y0 = Math.round(120 - h / 2);
+        R(g, 34, y0, 252, h, P.k); R(g, 35, y0 + 1, 250, h - 2, '#e8f0e0'); R(g, 35, y0 + 1, 250, 3, P.dg);
+        ls.forEach((l, i) => text(g, l, 40, y0 + 7 + i * LH, P.k));
+        const bw = 80, n = S.modal.btns.length, bx = 160 - (n * bw + (n - 1) * 8) / 2;
+        S.modal.btns.forEach(([l, fn], i) => btn(bx + i * (bw + 8), y0 + h - 20, bw, 14, l, fn, i === 0 ? { bg: P.y } : {}));
+        DRAWING_MODAL = false;
+      }
+      if (S.trans) {
+        S.trans.t += dt;
+        R(g, 0, 0, VW, VH, P.k);
+        textC(g, S.trans.text.slice(0, Math.floor(S.trans.t * 24)), 160, 112, P.lg);
+        if (S.trans.t > 1.6) { const a = S.trans.after; S.trans = null; if (a) a(); }
+      }
+    } catch (err) { console.error(err); R(g, 0, 0, VW, 12, P.r); text(g, 'ERRO: ' + String(err.message).slice(0, 48), 2, 0, P.w); }
+    if (M.x >= 0 && M.y >= 0 && M.x < VW && M.y < VH && matchMedia('(pointer:fine)').matches) {
+      const cx = Math.round(M.x), cy = Math.round(M.y);
+      ['k.........', 'kk........', 'kwk.......', 'kwwk......', 'kwwwk.....', 'kwwwwk....', 'kwwwwwk...', 'kwwwkkkk..', 'kwkwk.....', 'kk.kwk....', 'k...kk....'].forEach((row, j) => { for (let i = 0; i < 10; i++) if (row[i] !== '.') R(g, cx + i, cy + j, 1, 1, row[i] === 'k' ? P.k : P.w); });
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  function fit() {
+    const W = window.innerWidth, H = window.innerHeight;
+    document.getElementById('mon').style.width = Math.max(280, Math.floor(Math.min(W - 12, (H - 60) / 0.775, 1100))) + 'px';
+  }
+  window.addEventListener('resize', fit); fit();
+
+  window.__T = { exportCycle: () => MUS.exportCycle(),
+    get S() { return S; }, get N() { return N; }, get PROG() { return PROG; }, NIGHTS, KINDS, TIPOS, SP_ORDER, TRAPS, genTurno, startNight, doAct, setCam, step, adv, examine, signFicha, choosePhoto, nextStep, newCamp, click,
+    tap(x, y) { M.x = x; M.y = y; click(x, y); },
+    skip() { if (S.trans) { const a = S.trans.after; S.trans = null; if (a) a(); } },
+    async renderWav(secs) {
+      const buf = await MUS.render(secs), n = buf.length, L = buf.getChannelData(0), Rr = buf.getChannelData(1);
+      const out = new DataView(new ArrayBuffer(44 + n * 4)), ws = (o, s2) => { for (let i = 0; i < s2.length; i++) out.setUint8(o + i, s2.charCodeAt(i)); };
+      ws(0, 'RIFF'); out.setUint32(4, 36 + n * 4, true); ws(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 2, true);
+      out.setUint32(24, 44100, true); out.setUint32(28, 44100 * 4, true); out.setUint16(32, 4, true); out.setUint16(34, 16, true); ws(36, 'data'); out.setUint32(40, n * 4, true);
+      let peak = 0; for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(Rr[i]));
+      const k = peak > 0 ? .89 / peak : 1;
+      for (let i = 0; i < n; i++) { out.setInt16(44 + i * 4, Math.max(-1, Math.min(1, L[i] * k)) * 32767, true); out.setInt16(46 + i * 4, Math.max(-1, Math.min(1, Rr[i] * k)) * 32767, true); }
+      const bytes = new Uint8Array(out.buffer); let bin = ''; for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+      return btoa(bin);
+    }
+  };
+
+
+})();
+</script>
+</body>
+</html>
