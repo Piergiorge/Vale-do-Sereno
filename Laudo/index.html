@@ -409,7 +409,7 @@
     { t: 'STR e eletroferograma', b: 'STRs são trechos do DNA em que um motivo curto se repete (GATA GATA GATA...). O número de repetições varia de pessoa para pessoa.\n\nCada pessoa tem dois alelos por loco, um herdado da mãe e outro do pai. No eletroferograma cada pico é um alelo, nomeado pelo número de repetições (31.2 = 31 repetições e mais 2 bases). Um pico só no loco = os dois alelos são iguais (homozigoto).\n\nPicos abaixo da linha tracejada (limiar de 50 RFU) não são confiáveis e não entram no perfil.\n\nAMEL indica o sexo: só X = mulher; X e Y = homem.' },
     { t: 'DNA degradado', b: 'Sol, calor, umidade e tempo quebram o DNA em pedaços pequenos. Como cada loco tem um tamanho, os maiores (à direita de cada linha do gráfico, como FGA e D18S51) são os primeiros a sumir.\n\nO resultado é um perfil parcial: menos locos para comparar, e menos poder para distinguir pessoas.' },
     { t: 'Inclusão e exclusão', b: 'Uma única diferença confiável entre um vestígio de uma só pessoa e um suspeito exclui o suspeito como fonte.\n\nUma coincidência em todos os locos só inclui: diz que ele pode ser a fonte. A força dessa inclusão depende de quão raro é o perfil.\n\nCuidado com parentes: irmãos herdam dos mesmos pais e podem coincidir em muitos locos.' },
-    { t: 'Misturas', b: 'Se um vestígio tem DNA de mais de uma pessoa, aparecem mais de dois picos em alguns locos.\n\nNúmero mínimo de pessoas = o maior número de alelos num loco, dividido por 2 e arredondado para cima (5 alelos = pelo menos 3 pessoas).\n\nQuando se sabe de quem é parte da mistura (por exemplo, da vítima), os alelos que sobram pertencem ao outro contribuinte. Um suspeito está "incluído" se todos os alelos dele aparecem na mistura.\n\nNa tabela de comparação, amarelo-claro = todos os alelos da pessoa estão dentro da mistura.' },
+    { t: 'Misturas', b: 'Mais de dois alelos num mesmo loco só é possível com mais de uma pessoa: uma pessoa tem no máximo dois.\n\nNúmero MÍNIMO de pessoas = o maior número de alelos num loco, dividido por 2 e arredondado para cima (5 alelos = pelo menos 3 pessoas). É um piso, não a contagem real: quatro pessoas que compartilham alelos podem mostrar só quatro alelos.\n\nO contrário não vale. Um ou dois alelos em todos os locos NÃO provam fonte única: dois contribuintes podem compartilhar alelos loco a loco, ainda mais se forem parentes ou se os alelos forem comuns na população, e um contribuinte minoritário pode ficar abaixo do limiar e nem aparecer.\n\nPor isso o laudo escreve "compatível com fonte única", e não "é de uma pessoa só". Alturas de pico equilibradas reforçam a hipótese de uma fonte; picos baixos e desbalanceados sugerem um segundo contribuinte em proporção pequena.\n\nQuando se sabe de quem é parte da mistura (por exemplo, da vítima), os alelos que sobram pertencem ao outro contribuinte. Um suspeito está "incluído" se todos os alelos dele aparecem na mistura.\n\nNa tabela de comparação, amarelo-claro = todos os alelos da pessoa estão dentro da mistura.' },
     { t: 'Y-STR', b: 'Os marcadores do cromossomo Y passam de pai para filho quase sem mudança.\n\nSó homens têm Y: numa mistura de homem com mulher, o Y-STR mostra só o homem, mesmo que o DNA dele seja pouco.\n\nMas pai, filhos, irmãos, tios e primos por parte de pai têm o mesmo haplótipo. Um Y-STR igual aponta uma linhagem, não uma pessoa.' },
     { t: 'DNA mitocondrial', b: 'A mitocôndria tem seu próprio DNA, herdado só da mãe. Mãe, filhos, irmãos e primos por parte de mãe têm o mesmo mtDNA.\n\nHá centenas de cópias por célula: funciona em ossos velhos, dentes e fios de cabelo sem raiz, quando o DNA do núcleo já se perdeu.\n\nO resultado lista as posições em que a pessoa difere da sequência de referência. Como o Y, aponta uma linhagem, e algumas linhagens são muito comuns numa população fundadora.' },
     { t: 'Frequência e população', b: 'A raridade de um perfil se estima multiplicando as frequências dos genótipos de cada loco: 2pq para heterozigotos e p² para homozigotos.\n\nO resultado depende da população usada. Numa população fundadora, como o Vale do Sereno, alguns alelos são muito mais comuns que no resto do país, e muita gente é aparentada.\n\nUsar o banco nacional para gente do Vale faz o perfil parecer mais raro do que é e exagera a força da prova.' },
@@ -2063,7 +2063,7 @@
     });
   });
 
-  const resTitle = r => r.ex === 'ref' ? 'Perfis de referência' : `${r.v} · ${EXAMS[r.ex].n}`;
+  const resTitle = r => r.ex === 'ref' ? 'Perfis de referência' : `${r.v} ${C.items[r.v] ? C.items[r.v].short : ''} · ${EXAMS[r.ex].n}`;
   APPS.result = () => win('RESULTADOS', () => {
     if (S.sub === 'cmp') return drawCompare();
     if (typeof S.sub === 'string' && S.sub.startsWith('p:')) return drawPerson(S.sub.slice(2));
@@ -2199,9 +2199,11 @@
     modes.forEach(([m, l]) => { const w = tw(l) + 10; btn(bx, BY, w, 13, l, () => { S.cmpMode = m; S.cmpRef = null; }, sel(S.cmpMode === m)); bx += w + 2; });
     const mode = S.cmpMode, cols = profiles(mode).slice(0, 7);
     const y0 = BY + 18;
-    text(g, 'Clique numa coluna para comparar com ela.', BX + 2, y0, P.g);
+    // V1, V2... sozinhos não dizem nada: o nome curto do vestígio fica no topo
+    const legs = wrap(cols.filter(c => c.ev && C.items[c.k]).map(c => `${c.lab} ${C.items[c.k].short}`).join(' · '), 48).slice(0, 2);
+    (legs.length ? legs : ['Clique numa coluna para comparar com ela.']).forEach((l, i) => text(g, l, BX + 2, y0 + i * 11, P.g));
     const rowsDef = mode === 'str' ? LOCI : mode === 'y' ? YLOCI : MTPOS.map(p => p[0]);
-    const cw = 34, tx = BX + 58, hy = y0 + 14;
+    const cw = 34, tx = BX + 58, hy = y0 + 14 + (Math.max(1, legs.length) - 1) * 11;
     cols.forEach((c, i) => btn(tx + i * cw, hy, cw - 2, 12, c.lab, () => { S.cmpRef = S.cmpRef === c.k ? null : c.k; }, sel(S.cmpRef === c.k)));
     const ref = cols.find(c => c.k === S.cmpRef);
     const cell = (c, j) => {
@@ -2229,9 +2231,9 @@
       });
     });
     const fy = hy + 18 + rowsDef.length * 13;
-    let note = ref ? 'Verde: igual. Verde-limão: alelos contidos na mistura. Laranja: diferente. —: sem resultado.' : '';
-    if (mode === 'str' && cols.some(c => c.mix)) note += (note ? ' ' : '') + '"3 al." = 3 alelos diferentes no loco. Uma pessoa tem no máximo 2, então isso indica mistura de DNA. A lista completa está no resultado do exame.';
-    if (note) lines(note, BX + 2, fy, 48, P.g);
+    let note = ref ? 'Verde: igual. Verde-limão: alelos contidos na mistura. Laranja: diferente. —: sem resultado.' : 'Clique numa coluna para comparar as outras com ela.';
+    if (mode === 'str' && cols.some(c => c.mix)) note += (note ? ' ' : '') + '"3 al." = 3 alelos diferentes no loco (a lista completa está no resultado). Uma pessoa tem no máximo 2, então ali há pelo menos duas. O contrário não vale: loco com 1 ou 2 alelos não prova fonte única, porque contribuintes podem compartilhar alelos.';
+    if (note) scrollArea('cmpnote', BX, fy, BW, Math.max(13, BY + BH - fy), yn => lines(note, BX + 2, yn, 48, P.g) + 4);
   }
 
   // ---------------- cálculos ----------------
@@ -2257,25 +2259,32 @@
     if (!opts.some(o => o.k === S.calc.p)) S.calc.p = opts[0].k;
     text(g, 'Perfil:', BX, y0 + 1, P.k);
     opts.slice(0, 6).forEach((o, i) => btn(BX + 46 + i * 42, y0, 40, 13, o.l, () => { S.calc.p = o.k; }, sel(S.calc.p === o.k)));
-    const o = opts.find(o => o.k === S.calc.p), yb = y0 + 17;
-    R(g, BX, yb, BW, BH - 34, P.w);
+    const o = opts.find(o => o.k === S.calc.p), yb = y0 + 29;
+    const nomeSel = o.p.ev && C.items[o.p.k] ? `${o.p.k} · ${C.items[o.p.k].n}` : C.people[o.p.k] ? C.people[o.p.k].n : o.p.k;
+    text(g, nomeSel.slice(0, 48), BX, y0 + 15, P.nb);
+    R(g, BX, yb, BW, BH - 46, P.w);
+    const ah = BH - 46;
     if (o.t !== 'str') {
       const lin = o.p.lin, hf = (C.hap && C.hap[o.t] && C.hap[o.t][lin]) || { nac: 1500, vale: 300 };
       const N = hf[S.calc.base];
-      lines(`${o.t === 'y' ? 'Haplótipo Y' : 'Sequência de mtDNA'} de ${o.p.k}. ${S.calc.base === 'vale' ? 'No banco do Vale (300 doadores)' : 'No banco nacional'}, aparece em 1 a cada ${fmtN(N)} ${o.t === 'y' ? 'homens' : 'pessoas'}.\n\n${hf.note ? hf.note + '\n\n' : ''}Haplótipos não se multiplicam entre posições: o cromossomo Y e o mtDNA são herdados como um bloco só, e todos os parentes da mesma linhagem têm o mesmo.`, BX + 3, yb + 3, 48, P.k);
+      scrollArea('calcfq', BX, yb, BW, ah, yn => lines(`${o.t === 'y' ? 'Haplótipo Y' : 'Sequência de mtDNA'} de ${o.p.k}. ${S.calc.base === 'vale' ? 'No banco do Vale (300 doadores)' : 'No banco nacional'}, aparece em 1 a cada ${fmtN(N)} ${o.t === 'y' ? 'homens' : 'pessoas'}.\n\n${hf.note ? hf.note + '\n\n' : ''}Haplótipos não se multiplicam entre posições: o cromossomo Y e o mtDNA são herdados como um bloco só, e todos os parentes da mesma linhagem têm o mesmo.`, BX + 3, yn + 3, 48, P.k) + 8);
       return;
     }
     const R2 = rmp(o.p.str, S.calc.base);
-    text(g, 'LOCO     GENÓTIPO  FREQUÊNCIA', BX + 3, yb + 2, P.nb);
-    R2.rows.forEach((r, i) => {
-      const y = yb + 14 + i * LH;
-      text(g, r.L, BX + 3, y, P.k); text(g, r.a ? gstr(r.a) : '—', BX + 57, y, r.a ? P.k : P.g);
-      text(g, r.f ? `${r.a.length === 1 ? 'p²' : '2pq'} = ${fmtF(r.f)}` : 'sem resultado', BX + 123, y, r.f ? P.k : P.g);
+    scrollArea('calcfq', BX, yb, BW, ah, yn => {
+      text(g, 'LOCO     GENÓTIPO  FREQUÊNCIA', BX + 3, yn + 2, P.nb);
+      R2.rows.forEach((r, i) => {
+        const y = yn + 14 + i * LH;
+        text(g, r.L, BX + 3, y, P.k); text(g, r.a ? gstr(r.a) : '—', BX + 57, y, r.a ? P.k : P.g);
+        text(g, r.f ? `${r.a.length === 1 ? 'p²' : '2pq'} = ${fmtF(r.f)}` : 'sem resultado', BX + 123, y, r.f ? P.k : P.g);
+      });
+      const yy = yn + 14 + R2.rows.length * LH + 4;
+      text(g, `Frequência do perfil: 1 em ${fmtN(R2.N)}`, BX + 3, yy, P.dr);
+      const exp = 18000 / R2.N;
+      const hFonte = lines(`Pessoas esperadas com este perfil no Vale (18 mil hab.), sem contar parentes: ${exp < .1 ? 'menos de 0,1' : exp.toFixed(1).replace('.', ',')}`, BX + 3, yy + 13, 48, P.k);
+      const h2 = lines('A conta supõe uma fonte só. Nenhum loco com mais de dois alelos é compatível com isso, mas não prova: dois contribuintes podem compartilhar alelos. Com dúvida de mistura, a frequência não vale.', BX + 3, yy + 15 + hFonte, 48, P.g);
+      return yy + 15 + hFonte + h2 + 6 - yn;
     });
-    const yy = yb + 14 + R2.rows.length * LH + 4;
-    text(g, `Frequência do perfil: 1 em ${fmtN(R2.N)}`, BX + 3, yy, P.dr);
-    const exp = 18000 / R2.N;
-    lines(`Pessoas esperadas com este perfil no Vale (18 mil hab.), sem contar parentes: ${exp < .1 ? 'menos de 0,1' : exp.toFixed(1).replace('.', ',')}`, BX + 3, yy + 13, 48, P.k);
   }
   function calcKin(y0) {
     const ps = profiles('str').filter(p => p.str && !p.mix && STRL.some(L => p.str[L].length));
