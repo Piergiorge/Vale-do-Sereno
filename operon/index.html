@@ -17,6 +17,7 @@
   .brand h1 span { color:var(--accent); }
   .brand small { display:block; color:var(--muted); font-size:12px; margin-top:3px; letter-spacing:.02em; }
   .res { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .pxi { image-rendering:pixelated; image-rendering:crisp-edges; vertical-align:-3px; }
   .pill { background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:3px 11px; font-size:13px; white-space:nowrap; }
   .pill b { color:var(--warm); }
   .pill.big { font-size:15px; padding:4px 13px; }
@@ -36,8 +37,14 @@
   .meta { color:var(--muted); font-size:12px; }
   .layout { display:grid; grid-template-columns:minmax(0, 1fr) 320px; gap:12px; align-items:start; }
   @media (max-width:980px) { .layout { grid-template-columns:minmax(0, 1fr); } }
-  .arena { position:relative; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#081f27; touch-action:none; }
-  .arena canvas { display:block; width:100%; height:auto; cursor:crosshair; }
+  .arena { position:relative; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#081f27; touch-action:none;
+  aspect-ratio: 960 / 576; max-height: calc(100vh - var(--fora, 400px)); width:auto; max-width:100%; margin:0 auto; }
+  .arena canvas { display:block; width:100%; height:100%; cursor:crosshair; }
+  .difsel { display:flex; gap:6px; margin:2px 0 10px; }
+  .difsel .btn { flex:1; padding:6px 4px; font-size:13px; }
+  .difmenu { display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center; margin:0 auto 14px; max-width:720px; }
+  .difmenu .difsel { margin:0; flex:0 0 auto; } .difmenu .difsel .btn { flex:0 0 auto; padding:6px 14px; }
+  .difmenu .dica { flex:1 1 260px; text-align:left; }
   .arena .banner { position:absolute; left:50%; top:10px; transform:translateX(-50%); background:rgba(6,26,32,.88); border:1px solid var(--line); border-radius:999px; padding:4px 14px; font-weight:700; font-size:14px; pointer-events:none; white-space:nowrap; transition:opacity .4s; }
   .arena .sensor { position:absolute; left:10px; bottom:10px; background:rgba(6,26,32,.8); border:1px solid var(--line); border-radius:10px; padding:5px 9px; font-size:12px; pointer-events:none; }
   .arena .sensor b { display:inline-block; min-width:30px; }
@@ -111,10 +118,30 @@
   .fb { border-radius:10px; padding:8px 12px; margin:8px 0; }
   .fb.ok { background:#163d27; border:1px solid var(--accent); }
   .fb.no { background:#3d1b1b; border:1px solid #ff8a8a; }
-  .starsbig { font-size:34px; color:var(--warm); letter-spacing:6px; text-align:center; }
+  .starsbig { text-align:center; display:flex; gap:8px; justify-content:center; margin:6px 0; }
+  .stars .pxi, .starsbig .pxi { vertical-align:middle; }
   .toast { position:fixed; right:14px; bottom:14px; background:#0f2f39; border:1px solid #2f6573; border-radius:12px; padding:8px 14px; z-index:40; box-shadow:0 8px 30px rgba(0,0,0,.4); max-width:340px; animation:tin .3s; }
   @keyframes tin { from { transform:translateY(20px); opacity:0; } }
   kbd { background:#08181e; border:1px solid var(--line); border-radius:4px; padding:0 5px; font-size:11px; }
+  /* ============ pele pixel art ============ */
+  @font-face { font-family:'VP'; src:url(data:font/woff;base64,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) format('woff'); font-display:swap; }
+  :root { --pxf:'VP', ui-monospace, 'Courier New', monospace; }
+  *, *::before, *::after { font-family:var(--pxf) !important; }
+  body { -webkit-font-smoothing:none; }
+  *, *::before, *::after { border-radius:0 !important; }
+  h1 { font-size:30px !important; letter-spacing:.04em; }
+  h2 { font-size:26px !important; letter-spacing:.03em; }
+  h3, h4 { font-size:20px !important; letter-spacing:.02em; }
+  button, .btn, .ghost, .soundbtn, kbd { font-size:18px !important; border-width:2px !important; border-style:solid !important;
+    box-shadow:3px 3px 0 rgba(0,0,0,.55) !important; text-shadow:none !important; }
+  button:active:not(:disabled), .btn:active:not(:disabled) { transform:translate(2px, 2px); box-shadow:1px 1px 0 rgba(0,0,0,.55) !important; }
+  .panel, .modal, .card, .lv, .stc, .lu, .si, .ce, .toast, .pat, .alert, .lesson { border-width:2px !important; border-style:solid !important; }
+  .panel, .modal, .toast { box-shadow:5px 5px 0 rgba(0,0,0,.45) !important; }
+  canvas, img { image-rendering:pixelated; image-rendering:crisp-edges; }
+  .pxi, .pxe { image-rendering:pixelated; vertical-align:-.18em; }
+  .hero h2, .brand h1 { filter:none !important; text-shadow:3px 3px 0 rgba(0,0,0,.6) !important; }
+  .fsbtn { margin-right:6px; }
+  :fullscreen .wrap, :fullscreen body { max-width:none; }
 </style>
 </head>
 <body>
@@ -124,12 +151,240 @@
     <div class="brand"><svg width="40" height="40" viewBox="-20 -20 40 40" aria-hidden="true"><rect x="-17" y="-8" width="34" height="16" rx="8" fill="#c8f7a0" stroke="#0d2a33" stroke-width="2"/><circle cx="-6" cy="0" r="2" fill="#ff9a1f"/><circle cx="0" cy="0" r="2" fill="#ff9a1f"/><rect x="5" y="-9" width="3" height="3" fill="#2f80ff"/><rect x="10" y="6" width="3" height="3" fill="#2f80ff"/><path d="M-17 0 q-3 -4 -1 -8 M-17 2 q-4 2 -2 7" stroke="#cfe" fill="none"/></svg>
       <div><h1>OPER<span>ON</span></h1><small>seja a E. coli</small></div></div>
     <div class="res" id="hud"></div>
-    <button class="soundbtn" id="soundBtn" type="button">🔊 Som ligado (M)</button>
+    <button class="soundbtn" id="soundBtn" type="button">Som ligado (M)</button>
   </header>
   <main id="main"></main>
 </div>
 <div id="modalRoot"></div>
 <script>
+  // ---------- botão de tela cheia ----------
+  const PXFS = (() => {
+    const el = () => document.documentElement;
+    const pede = el().requestFullscreen || el().webkitRequestFullscreen || el().mozRequestFullScreen || el().msRequestFullscreen;
+    const sai = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+    const cheia = () => !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement);
+    function alterna() {
+      try { cheia() ? sai.call(document) : pede.call(el()); } catch (e) {}
+    }
+    function pinta(b) {
+      const ic = typeof PX !== 'undefined' ? PX.img(cheia() ? 'janela' : 'telacheia', 16) + ' ' : '';
+      b.innerHTML = ic + (cheia() ? 'Sair da tela cheia (F)' : 'Tela cheia (F)');
+      b.setAttribute('aria-pressed', String(cheia()));
+    }
+    function monta() {
+      if (!pede || document.getElementById('fsBtn')) return;
+      const b = document.createElement('button');
+      b.id = 'fsBtn'; b.type = 'button';
+      b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); alterna(); });
+      const som = document.getElementById('soundBtn');
+      if (som && som.parentNode) {            // ao lado do botão de som, com o mesmo estilo do jogo
+        b.className = (som.className ? som.className + ' ' : '') + 'fsbtn';
+        som.parentNode.insertBefore(b, som);
+      } else {                                 // jogos sem interface em HTML: botão discreto no canto
+        b.className = 'fsbtn';
+        b.style.cssText = 'position:fixed;top:8px;right:8px;z-index:99999;background:#14111c;color:#d8d2e4;' +
+          'border:2px solid #4a3e5c;padding:5px 9px;font:600 12px ui-monospace,monospace;cursor:pointer;opacity:.45;transition:opacity .15s';
+        b.addEventListener('mouseenter', () => b.style.opacity = '1');
+        b.addEventListener('mouseleave', () => b.style.opacity = '.45');
+        document.body.appendChild(b);
+      }
+      pinta(b);
+      for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => pinta(b));
+    }
+    // F liga e desliga, desde que não esteja digitando
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'f' && e.key !== 'F') return;
+      const a = document.activeElement;
+      if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      alterna();
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', monta); else monta();
+    return { alterna, monta };
+  })();
+
+  // ---------- ilustrações vetoriais viram pixel art ----------
+  // rasteriza o SVG numa grade pequena e amplia sem suavização
+  const PXSVG = (() => {
+    function pixeliza(sel, fator) {
+      fator = fator || 4;
+      for (const svg of document.querySelectorAll(sel)) {
+        if (svg.dataset.pxfeito) continue;
+        svg.dataset.pxfeito = '1';
+        const r = svg.getBoundingClientRect();
+        const w = Math.max(16, Math.round(r.width || svg.clientWidth || 300));
+        const h = Math.max(16, Math.round(r.height || svg.clientHeight || 120));
+        try {
+          const copia = svg.cloneNode(true);
+          copia.setAttribute('width', w); copia.setAttribute('height', h);
+          const txt = new XMLSerializer().serializeToString(copia);
+          const img = new Image();
+          img.onload = () => {
+            const pw = Math.max(8, Math.round(w / fator)), ph = Math.max(8, Math.round(h / fator));
+            const c = document.createElement('canvas'); c.width = pw; c.height = ph;
+            const g = c.getContext('2d'); g.drawImage(img, 0, 0, pw, ph);
+            const o = document.createElement('canvas'); o.width = w; o.height = h;
+            const og = o.getContext('2d'); og.imageSmoothingEnabled = false;
+            og.drawImage(c, 0, 0, w, h);
+            const saida = document.createElement('img');
+            saida.src = o.toDataURL(); saida.width = w; saida.height = h;
+            saida.className = 'pxsvg'; saida.alt = '';
+            saida.style.cssText = 'image-rendering:pixelated;display:block;max-width:100%;' + (svg.style.margin ? 'margin:' + svg.style.margin + ';' : '');
+            if (svg.parentNode) svg.parentNode.replaceChild(saida, svg);
+          };
+          img.onerror = () => {};
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(txt);
+        } catch (e) {}
+      }
+    }
+    return { pixeliza };
+  })();
+  // ilustrações do cabeçalho em pixel art (o diagrama dos óperons fica de fora: ele muda a cada quadro)
+  (function(){ const ir = () => PXSVG.pixeliza('.brand svg, .hero svg', 4);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(ir, 60)); else setTimeout(ir, 60);
+    setTimeout(ir, 800); window.__pxsvg = ir; })();
+
+  // ---------- emoji em pixel art ----------
+  // desenha cada emoji numa grade pequena e amplia sem suavização;
+  // troca os emoji do texto por imagens, inclusive no conteúdo criado depois.
+  const PXE = (() => {
+    const cache = new Map();
+    const RE = /(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*)+/gu;
+    function url(ch, px) {
+      const grade = px <= 20 ? 12 : px <= 32 ? 14 : 16;
+      const k = ch + '|' + grade + '|' + px;
+      if (cache.has(k)) return cache.get(k);
+      let saida = null;
+      try {
+        const c = document.createElement('canvas'); c.width = c.height = grade;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = (grade - 1) + 'px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji","Twemoji Mozilla",sans-serif';
+        g.fillText(ch, grade / 2, grade / 2 + .5);
+        const im = g.getImageData(0, 0, grade, grade), d = im.data;
+        let acesos = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] < 90) { d[i + 3] = 0; continue; }
+          acesos++; d[i + 3] = 255;
+          d[i] = Math.round(d[i] / 48) * 48; d[i + 1] = Math.round(d[i + 1] / 48) * 48; d[i + 2] = Math.round(d[i + 2] / 48) * 48;
+        }
+        if (acesos > 2) {        // se o sistema não tem o emoji, deixa o texto como está
+          g.putImageData(im, 0, 0);
+          const o = document.createElement('canvas'); o.width = o.height = px;
+          const og = o.getContext('2d'); og.imageSmoothingEnabled = false;
+          og.drawImage(c, 0, 0, px, px);
+          saida = o.toDataURL();
+        }
+      } catch (e) {}
+      cache.set(k, saida); return saida;
+    }
+    function tamanho(no) {
+      const el = no.parentElement; if (!el) return 16;
+      const fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+      return Math.max(12, Math.min(64, Math.round(fs * 1.15)));
+    }
+    const PULA = { SCRIPT: 1, STYLE: 1, CANVAS: 1, TEXTAREA: 1, SVG: 1, OPTION: 1, TITLE: 1 };
+    // dentro de <svg> não dá para pôr <img>: o conteúdo some. Esses emoji ficam como estão.
+    const dentroDeSVG = el => !!(el && (el.ownerSVGElement || el.namespaceURI === 'http://www.w3.org/2000/svg'));
+    function trocaNo(no) {
+      const t = no.nodeValue; if (!t || !RE.test(t)) { RE.lastIndex = 0; return; }
+      RE.lastIndex = 0;
+      const px = tamanho(no), frag = document.createDocumentFragment();
+      let i = 0, m, mudou = false;
+      while ((m = RE.exec(t))) {
+        if (m.index > i) frag.appendChild(document.createTextNode(t.slice(i, m.index)));
+        const u = url(m[0], px);
+        if (u) {
+          const img = document.createElement('img');
+          img.src = u; img.width = px; img.height = px; img.className = 'pxe';
+          img.alt = m[0]; frag.appendChild(img); mudou = true;
+        } else frag.appendChild(document.createTextNode(m[0]));
+        i = m.index + m[0].length;
+      }
+      if (i < t.length) frag.appendChild(document.createTextNode(t.slice(i)));
+      if (mudou) no.parentNode.replaceChild(frag, no);
+    }
+    let trabalhando = false;
+    function varre(raiz) {
+      if (!raiz || trabalhando) return;
+      trabalhando = true;
+      try {
+        const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, {
+          acceptNode: n => (n.parentElement && (PULA[n.parentElement.tagName] || dentroDeSVG(n.parentElement))) || !RE.test(n.nodeValue || '')
+            ? (RE.lastIndex = 0, NodeFilter.FILTER_REJECT) : (RE.lastIndex = 0, NodeFilter.FILTER_ACCEPT)
+        });
+        const alvos = []; let n;
+        while ((n = w.nextNode())) alvos.push(n);
+        for (const a of alvos) trocaNo(a);
+      } catch (e) {} finally { trabalhando = false; }
+    }
+    let pendente = false;
+    function agenda(raiz) {
+      if (pendente) return; pendente = true;
+      requestAnimationFrame(() => { pendente = false; varre(raiz || document.body); });
+    }
+    function liga() {
+      varre(document.body);
+      new MutationObserver(ms => {
+        if (trabalhando) return;
+        for (const m of ms) if (m.addedNodes.length || m.type === 'characterData') { agenda(); return; }
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', liga); else liga();
+    return { url, varre, liga };
+  })();
+
+  // ---------- ícones em pixel art (16x16) ----------
+  const PX = (() => {
+    const PALETA = {"K": "#140f1c", "D": "#2e2740", "W": "#ffffff", "L": "#cfdae6", "G": "#8795a6", "S": "#4a5568", "R": "#ff5d6c", "r": "#b3243a", "O": "#ff9f43", "o": "#c96a12", "Y": "#ffd166", "y": "#c08a1e", "V": "#5fe3a1", "v": "#2a8f5f", "B": "#7bd3ff", "b": "#2f7fb8", "P": "#c3a6ff", "p": "#7b5ea7", "I": "#ff8fab", "C": "#f8efba", "N": "#a9733f", "n": "#5e3c1c", "T": "#3bd1c7", "M": "#ff4d6d"};
+    const MAPA = {"vida": ["", "", "..KKK.....KKK", ".KRRRK...KRRRK", "KRWRRRK.KRRRRRK", "KRWRRRRKRRRRRRK", "KRRRRRRRRRRRRRK", ".KRRRRRRRRRRRK", "..KRRRRRRRRRK", "...KRRRRRRRK", "....KRRRRRK", ".....KRRRK", "......KRK", ".......K"], "dano": ["", ".KK..........KK", "KLLK........KLLK", ".KLLK......KLLK", "..KLLK....KLLK", "...KLLK..KLLK", "....KLLKKLLK", ".....KLLLLK", "....KYYKKYYK", "...KYLLK.KLLYK", "..KKLLK...KLLKK", "..KnnK.....KnnK", "...KK.......KK"], "veloc": ["", "...K......K", "...KK.....KK", "...KBK....KBK", "...KBBK...KBBK", "...KBBBK..KBBBK", "...KBBBBK.KBBBBK", "...KBBBK..KBBBK", "...KBBK...KBBK", "...KBK....KBK", "...KK.....KK", "...K......K"], "xp": ["...........KKKK", "..........KVVVK", ".........KKVKKK", "........KVVK", "......KKVVK", ".....KVVVK", "...KKVVKK", "..KVVVK", "KKVVKK", "KVVK...KK...KK", "KVKKK.KBK..KBK", "KKKBK.KBK.KBK", "..KBK.KBK.KBK", ".KKKKKKKKKKKKKK"], "reroll": ["", "..KKKKKKKKKK", ".KWWWWWWWWWWK", "KWWKKWWWWWWWWK", "KWWKKWWWKKWWWK", "KWWWWWWWKKWWWK", "KWWWKKWWWWWWWK", "KWWWKKWWWKKWWK", "KWWWWWWWKKWWWK", "KWWKKWWWWWWWWK", "KWWKKWWWWWWWWK", ".KWWWWWWWWWWK", "..KKKKKKKKKK"], "vacina": ["......KK", ".....KLLK", "....KLLLLK", ".....KLLK", "....KKKKKK", "....KBBBBK", "....KBKBBK", "....KBBBBK", "....KBKBBK", "....KBBBBK", "....KKKKKK", ".....KLLK", "......KK", "......K"], "cerebro": ["", ".....KKKKK", "...KKIIIIIKK", "..KIIKIIKIIIK", ".KIIIIKIIKIIK", ".KIKIIIKIIIIK", "KIIIKIIIKIIIIK", "KIIKIIIKIIKIIK", "KIIIIKIIIKIIIK", ".KIIKIIIKIIIK", "..KIIIKIIIIK", "...KKIIIIKK", ".....KKKK"], "livro": ["", "...KKKKKKKKKK", "..KNNNKKKKNNNK", ".KNCCCNKKNCCCNK", "KNCLLCNKKNCLLCNK", "KNCCCCNKKNCCCCNK", "KNCLLLCKKCLLLCNK", "KNCCCCNKKNCCCCNK", "KNCLLCNKKNCLLCNK", "KNCCCCNKKNCCCCNK", ".KNNNNNKKNNNNNK", "..KKKKKKKKKKKK"], "bacteria": ["", "..........KKK", ".......KKKVVVK", ".....KKVVVVVvK", "..KKKVVVVVVvK", ".KVVVVVvVVvK", "KVVvVVVVvKKK", "KVVVVVvKKK", ".KKVVvKK...KK", "...KKK....K", ".........K...K", "..........K.K"], "presente": ["", "....KK....KK", "...KRRK..KRRK", "....KRRKKRRK", "..KKKKKRRKKKKK", "..KYYYKRRKYYYK", "..KKKKKRRKKKKK", "..KYYYKRRKYYYK", "..KYYYKRRKYYYK", "..KYYYKRRKYYYK", "..KYYYKRRKYYYK", "..KKKKKKKKKKKK"], "glicose": ["", ".....KKKK", "....KYYYYK", "...KYYYYYYK", "..KYYYKKYYYK", ".KYYYK..KYYYK", ".KYYK....KYYK", ".KYYYK..KYYYK", "..KYYYKKYYYK", "...KYYYYYYK", "....KYYYYK", ".....KKKK"], "ima": ["", "...KKK....KKK", "..KGGGK..KGGGK", ".KGGGGGKKGGGGGK", "KGGGKKGGGGKKGGGK", "KGGK..KKKK..KGGK", "KGGK........KGGK", "KGGK........KGGK", "KRRK........KRRK", "KRRK........KRRK", "KRRK........KRRK", ".KKK........KKK"], "nivel": ["", ".......KK", "......KVVK", ".....KVVVVK", "....KVVVVVVK", "...KVVVVVVVVK", "..KVVKKVVKKVVK", ".KKKK.KVVK.KKKK", "......KVVK", "......KVVK", "......KVVK", "......KKKK"], "antigeno": ["", ".......KK", "......KBBK", ".....KBWBBK", "....KBWBBBBK", "...KBWBBBBBBK", "..KBWBBBBBBBBK", "...KBBBBBBBBK", "....KBBBBBBK", ".....KBBBBK", "......KBBK", ".......KK"], "caveira": ["", "...KKKKKKKK", "..KLLLLLLLLK", ".KLLLLLLLLLLK", ".KLKKLLLKKLLK", ".KLKKLLLKKLLK", ".KLLLLKLLLLLK", ".KLLLKKKLLLLK", "..KLLLLLLLLK", "...KLKLKLKLK", "...KKKKKKKK"], "check": ["", ".............KK", "............KVK", "...........KVVK", "..K.......KVVK", ".KVK.....KVVK", ".KVVK...KVVK", "..KVVK.KVVK", "...KVVKVVK", "....KVVVK", ".....KVK", "......K"], "cross": ["", "..KK.......KK", ".KRRK.....KRRK", "..KRRK...KRRK", "...KRRK.KRRK", "....KRRKRRK", ".....KRRRK", "....KRRKRRK", "...KRRK.KRRK", "..KRRK...KRRK", ".KRRK.....KRRK", "..KK.......KK"], "cadeado": ["", ".....KKKKK", "....KGGGGGK", "...KGGKKKGGK", "...KGK...KGK", "...KGK...KGK", "..KKKKKKKKKKK", "..KYYYYYYYYYK", "..KYYYKKKYYYK", "..KYYYKKKYYYK", "..KYYYYKKYYYK", "..KYYYYKKYYYK", "..KKKKKKKKKKK"], "relogio": ["", ".....KKKKK", "...KKLLLLLKK", "..KLLLLKLLLLK", ".KLLLLLKLLLLLK", ".KLLLLLKLLLLLK", "KLLKLLLKLLLLLLK", "KLLLLLLKKKKLLLK", "KLLLLLLLLLLLLLK", ".KLLLLLLLLLLLK", "..KLLLLLLLLLK", "...KKLLLLLKK", ".....KKKKK"], "pause": ["", "..KKKK...KKKK", ".KLLLLK.KLLLLK", ".KLLLLK.KLLLLK", ".KLLLLK.KLLLLK", ".KLLLLK.KLLLLK", ".KLLLLK.KLLLLK", ".KLLLLK.KLLLLK", ".KLLLLK.KLLLLK", ".KLLLLK.KLLLLK", "..KKKK...KKKK"], "avanca": ["", "..K.......K", "..KK......KK", "..KLK.....KLK", "..KLLK....KLLK", "..KLLLK...KLLLK", "..KLLLLK..KLLLLK", "..KLLLK...KLLLK", "..KLLK....KLLK", "..KLK.....KLK", "..KK......KK", "..K.......K"], "alerta": ["", ".......KK", "......KYYK", "......KYYK", ".....KYYYYK", ".....KYKKYK", "....KYYKKYYK", "....KYYKKYYK", "...KYYYKKYYYK", "...KYYYKKYYYK", "..KYYYYYYYYYYK", "..KYYYYKKYYYYK", ".KYYYYYYYYYYYYK", ".KKKKKKKKKKKKKK"], "dna": ["", "..KKK......KKK", "...KBBK..KVVK", "....KBBKKVVK", ".....KYYYYK", "....KVVKKBBK", "...KVVK..KBBK", "...KVK....KBK", "...KVVK..KBBK", "....KVVKKBBK", ".....KYYYYK", "....KBBKKVVK", "...KBBK..KVVK", "..KKK......KKK"], "ovo": ["", "......KKK", "....KKCCCKK", "...KCCCCCCCK", "..KCWWCCCCCCK", "..KCWCCCCCCCK", ".KCCCCCCCCCCK", ".KCCCCCCCCCCK", ".KCCCCCCCCCCK", "..KCCCCCCCCK", "...KKCCCCKK", ".....KKKK"], "reload": ["", ".....KKKKK..KK", "...KKVVVVVKKVK", "..KVVKKKKVVVVK", "..KVK....KVVVK", ".KVK......KKKK", ".KVK", ".KVK.......KVK", "..KVK.....KVVK", "..KVVKKKKKVVK", "...KKVVVVVKK", ".....KKKKK"], "estrela": ["", ".......KK", "......KYYK", "......KYYK", ".KKKKKKYYKKKKKK", ".KYYYYYYYYYYYYK", "..KYYYYYYYYYYK", "...KYYYYYYYYK", "....KYYYYYYK", "...KYYYKKYYYK", "..KYYKK..KKYYK", "..KKK......KKK"], "trofeu": ["", "..KKKKKKKKKKKK", ".KYYYYYYYYYYYYK", "KYKYYYYYYYYYYKYK", "KYKYYYYYYYYYYKYK", "KYKKYYYYYYYYKKYK", ".KK.KYYYYYYK.KK", ".....KYYYYK", "......KYYK", "....KKKYYKKK", "...KYYYYYYYYK", "...KKKKKKKKKK"], "bandeira": ["", "..KK", "..KLKKKKKKKK", "..KLKWWKKWWK", "..KLKKKWWKKK", "..KLKWWKKWWK", "..KLKKKWWKKK", "..KLKWWKKWWK", "..KLKKKKKKKK", "..KLK", "..KLK", ".KKLKK"], "microscopio": ["", ".........KKK", "........KSSSK", ".......KSSSK", "......KSSSK", "....KKSSKK", "...KBBSSK", "....KBSSK", ".....KSSK", "....KKSSKK", "..KKLLLLLLKK", ".KLLLLLLLLLLK", ".KKKKKKKKKKKK"], "placa": ["", "...KKKKKKKKKK", "..KLLLLLLLLLLK", ".KLCCCCCCCCCCLK", "KLCCVCCCCVCCCCLK", "KLCCCCCVCCCCVCLK", "KLCVCCCCCCVCCCLK", "KLCCCCVCCCCCCCLK", "KLCCCCCCCVCCCCLK", ".KLCCCCCCCCCCLK", "..KLLLLLLLLLLK", "...KKKKKKKKKK"], "frasco": ["", "....KKKKKK", "....KLLLLK", ".....KLLK", ".....KLLK", "....KLLLLK", "...KLBBBBLK", "..KLBBBBBBLK", "..KLBBBBBBLK", "..KLBBBBBBLK", "...KLBBBBLK", "....KKKKKK"], "explosao": ["", "...K...K....K", "..KYK.KOK..KYK", "...KYKOOKKKYK", "....KOOOOOOK", "KYKKOOWWWOOKKYK", ".KOOOWWWWWOOOK", ".KOOOWWWWWOOOK", "KYKKOOWWWOOKKYK", "....KOOOOOOK", "...KYKOOKKKYK", "..KYK.KOK..KYK"], "fago": ["", ".....KKKKKK", "...KKBBBBBBKK", "..KBBBBKKBBBBK", ".KBBBKK..KKBBBK", ".KBBK..KK..KBBK", "KBBK..KOOK..KBBK", "KBBK..KOOK..KBBK", ".KBBK..KK..KBBK", ".KBBBKK..KKBBBK", "..KBBBBKKBBBBK", "...KKBBBBBBKK", ".....KKKKKK"], "lanca": ["", "...........KK", "..........KPPK", ".........KPWPK", "........KPWPK", ".......KPWPK", "......KPWPK", ".....KPWPK", "....KPWPK", "...KKPPK", "..KpKKK", ".KpK"], "neutro": ["", ".....KKKKK", "...KKBBBBBKK", "..KBBBBBBBBBK", ".KBBpppBBpppBK", ".KBBpppBBpppBK", "KBBBBpKKpBBBBBK", "KBBBBBppBBBBBBK", "KBBBpppBBBBBBBK", ".KBBpppBBBBBBK", "..KKBBBBBBBKK", "....KKKKKKK"], "anticorpo": ["", "..KK........KK", "..KYK......KYK", "...KYK....KYK", "....KYK..KYK", ".....KYKKYK", "......KYYK", "......KYYK", "......KYYK", ".....KKYYKK", ".....KYYYYK", ".....KKKKKK"], "antena": ["", ".....KKKKKK", "...KKVVVVVVKK", "..KVVKKKKKKVVK", ".KVVK......KVVK", ".KVK...KK...KVK", "KVVK..KVVK..KVVK", "KVVK..KVVK..KVVK", ".KVK...KK...KVK", ".KVVK......KVVK", "..KVVKKKKKKVVK", "...KKVVVVVVKK", ".....KKKKKK"], "linfocito": ["", ".....KKKKK", "...KKVVVVVKK", "..KVVVVVVVVVK", ".KVVVvvvvvVVVK", ".KVVvvvvvvvVVK", "KVVVvvvvvvvVVVK", "KVVVvvvvvvvVVVK", ".KVVvvvvvvvVVK", ".KVVVvvvvvVVVK", "..KKVVVVVVVKK", "....KKKKKKK"], "eosinofilo": ["", ".....KKKKK", "...KKOOOOOKK", "..KOOoOOoOOOK", ".KOOOOOOOOoOOK", ".KOoOOppOOOOOK", "KOOOOppppOOoOK", "KOoOOppppOOOOK", ".KOOOOppOOoOOK", ".KOOoOOOOOOOK", "..KKOOOOOOKK", "....KKKKKK"], "termometro": ["", "......KKK", ".....KLLLK", ".....KLRLK", ".....KLRLK", ".....KLRLK", ".....KLRLK", "....KLLRLLK", "...KLRRRRRLK", "...KLRRRRRLK", "....KLRRRLK", ".....KKKKK"], "ondas": ["", "............KK", ".........KK.KLK", "......KK.KLK.KLK", "...KK.KLK.KLKKLK", "KK.KLK.KLKKLKKLK", "KLKKLKKLKKLKKLK", "KLKKLKKLKKLKKLK", "KLKKLKKLKKLKKLK", "KLKKLKKLKKLKKLK", "KKKKKKKKKKKKKK"], "lisossomo": ["", ".....KKKKK", "...KKPPPPPKK", "..KPPPPPPPPPK", ".KPPWPPPPPPPPK", ".KPWPPppPPpPPK", "KPPPPppppPPPPPK", "KPPPPppppPPpPPK", ".KPPpPppPPPPPK", ".KPPPPPPPPPPPK", "..KKPPPPPPPKK", "....KKKKKKK"], "alvo": ["", ".....KKKKK", "...KKLLLLLKK", "..KLLKKKKKLLK", ".KLLKRRRRRKLLK", ".KLKRRKKKRRKLK", "KLLKRKRRRKRKLLK", "KLLKRKRRRKRKLLK", ".KLKRRKKKRRKLK", ".KLLKRRRRRKLLK", "..KLLKKKKKLLK", "...KKLLLLLKK", ".....KKKKK"], "raio": ["", "........KKK", ".......KYYK", "......KYYK", ".....KYYK", "....KYYKKKK", "...KYYYYYYK", "...KKKKYYK", "......KYYK", ".....KYYK", "....KYYK", "....KKK"], "cracha": ["", "......KKKK", "..KKKKKKKKKKKK", ".KBBBBBBBBBBBBK", ".KBKKKKBBBBBBBK", ".KBKLLKBYYYYYBK", ".KBKLLKBBBBBBBK", ".KBKKKKBYYYYYBK", ".KBBBBBBBBBBBBK", ".KBYYYYYYYYYYBK", ".KBBBBBBBBBBBBK", "..KKKKKKKKKKKK"], "leite": ["", "....KKKKKKKK", "....KLLLLLLK", "....KWWWWWWK", "....KWWWWWWK", "....KWWWWWWK", ".....KWWWWK", ".....KWWWWK", ".....KWWWWK", ".....KWWWWK", ".....KLLLLK", ".....KKKKKK"], "frango": ["", "......KKKKK", "....KKNNNNNK", "...KNNNNNNNNK", "..KNNnNNNNNNK", "..KNNNNNNNNK", "..KNNNNNNNK", "...KNNNNKK", "....KNNK", "...KLKKLK", "..KLLKKLLK", "..KKK..KKK"], "pao": ["", "....KKKKKKK", "..KKNNNNNNNKK", ".KNNNNNNNNNNNK", "KNNnNNnNNnNNNNK", "KNNNNNNNNNNNNNK", "KNCCCCCCCCCCCNK", "KNCCCCCCCCCCCNK", "KNNCCCCCCCCCNNK", ".KNNNNNNNNNNNK", "..KKNNNNNNNKK", "....KKKKKKK"], "sorvete": ["", "....KKKKKK", "..KKIIIIIIKK", ".KIIIIIIIIIIK", ".KIIICCCIIIIK", ".KIIIIIIIIIIK", "..KKIIIIIIKK", "...KNNNNNNK", "....KNnNnNK", ".....KNnNK", "......KNK", ".......K"], "jejum": ["", "........KKKKKK", "........KWWWWK", "........KKKWWK", ".........KWWK", "........KWWKK", "........KWWWWK", "..KKKK..KKKKKK", "..KWWK", "..KKWK", "..KWKK", "..KWWK", "..KKKK"], "mouse": ["", ".....KKKK", "...KKLLLLKK", "..KLLLKLLLLK", "..KLLLKLLLLK", "..KLLKKKLLLK", "..KLLLLLLLLK", "..KLLLLLLLLK", "..KLLLLLLLLK", "...KLLLLLLK", "....KKKKKK"], "festa": ["", "..KK.....K", "..KRK...KYK..KK", "..KK..KK.K..KBK", ".....KVK.....KK", "..KK..KK...KK", ".KPK......KOK", "..KK.......KK", "....KK..KK", "...KIK.KVK", "....KK..KK"], "gota": ["", ".....KKKKK", "...KKYYYYYKK", "..KYWYYYYYYYK", "..KYWYYYYYYYK", ".KYYYYYYYYYYYK", ".KYYYYYYYYYYYK", ".KYYYYYYYYYYYK", "..KYYYYYYYYYK", "...KKYYYYYKK", ".....KKKKK"], "joystick": ["", ".......KK", "......KRRK", "......KRRK", "......KRRK", "...KKKKKKKKKK", "..KLLLLLLLLLLK", ".KLLKLKLLKKLLLK", ".KLKKKKLLKKKLLK", ".KLLKLKLLKKLLLK", "..KLLLLLLLLLLK", "...KKKKKKKKKK"], "som": ["", "......KK...K.K", ".....KLK..K...K", "...KKLLK.K.KK.K", "..KLLLLK.K.KK.K", "..KLLLLK.K.KK.K", "..KLLLLK..K...K", "...KKLLK...K.K", ".....KLK", "......KK"], "mudo": ["", "......KK", ".....KLK..K...K", "...KKLLK...K.K", "..KLLLLK....K", "..KLLLLK...K.K", "..KLLLLK..K...K", "...KKLLK", ".....KLK", "......KK"], "mao": ["", "....KK", "...KWWK.KK.KK", "...KWWKKWWKWWK", "...KWWKWWKWWKK", ".KK.KWWWWWWWWK", "KWWKKWWWWWWWWK", "KWWWWWWWWWWWWK", ".KWWWWWWWWWWK", "..KWWWWWWWWK", "...KWWWWWWK", "...KKKKKKKK"], "pseudopode": ["", "..........KKK", ".....KKKKKBBK", "...KKBBBBBBK", "..KBBBBBBKK", ".KBBBppBBBKKK", "KBBBppppBBBBBK", "KBBBppppBBBBBBK", ".KBBBppBBBBBKK", "..KBBBBBBBBK", "...KKBBBBKK", ".....KKKK"], "telacheia": ["", ".KKKKKK..KKKKKK", ".KLLLLK..KLLLLK", ".KLKKKK..KKKKLK", ".KLK........KLK", ".KKK........KKK", "", "", ".KKK........KKK", ".KLK........KLK", ".KLKKKK..KKKKLK", ".KLLLLK..KLLLLK", ".KKKKKK..KKKKKK"], "janela": ["", "....KKKK..KKKK", "....KLLK..KLLK", "....KLKKKKKKLK", "....KLLLLLLLLK", ".....KKKKKKKK", "", ".....KKKKKKKK", "....KLLLLLLLLK", "....KLKKKKKKLK", "....KLLK..KLLK", "....KKKK..KKKK"]};
+    const cache = {};
+    // devolve um canvas com o ícone desenhado em blocos inteiros (sem suavização)
+    function canvas(nome, px, trocas) {
+      const z = Math.max(1, Math.round((px || 16) / 16)), g = MAPA[nome];
+      const ch = nome + ':' + z + (trocas ? ':' + JSON.stringify(trocas) : '');
+      if (cache[ch]) return cache[ch];
+      const c = document.createElement('canvas'); c.width = c.height = 16 * z;
+      const x = c.getContext('2d');
+      if (g) for (let y = 0; y < g.length; y++) { const lin = g[y];
+        for (let i = 0; i < lin.length; i++) { const k = lin[i]; if (k === '.') continue;
+          const cor = (trocas && trocas[k]) || PALETA[k]; if (!cor) continue;
+          x.fillStyle = cor; x.fillRect(i * z, y * z, z, z); } }
+      cache[ch] = c; return c;
+    }
+    const urls = {};
+    function url(nome, px, trocas) {
+      const k = nome + ':' + px + (trocas ? ':' + JSON.stringify(trocas) : '');
+      return urls[k] || (urls[k] = canvas(nome, px, trocas).toDataURL());
+    }
+    // <img> pronto para usar no HTML
+    function img(nome, px, extra) {
+      const z = Math.max(1, Math.round((px || 16) / 16)), s = 16 * z;  // só escala inteira, senão borra
+      return `<img class="pxi" src="${url(nome, s)}" width="${s}" height="${s}" alt="" ${extra || ''}>`;
+    }
+    // desenha num contexto de jogo, alinhado ao pixel
+    function draw(g, nome, x, y, px, trocas) {
+      const c = canvas(nome, px, trocas), s = c.width;
+      const ant = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
+      g.drawImage(c, Math.round(x - s / 2), Math.round(y - s / 2));
+      g.imageSmoothingEnabled = ant;
+    }
+    // desenha no mundo com 1 pixel do ícone = 1 pixel do jogo
+    function mundo(g, nome, x, y, esc) {
+      const c = canvas(nome, 16), w = 16 * esc;
+      const ant = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
+      g.drawImage(c, Math.round(x - w / 2), Math.round(y - w / 2), w, w);
+      g.imageSmoothingEnabled = ant;
+    }
+    // gota de nutriente em outra cor (glicose amarela, lactose branca, triptofano roxo)
+    const gota = cor => `<img class="pxi" src="${url('gota', 16, { Y: cor, W: '#ffffff' })}" width="16" height="16" alt="">`;
+    // estrelas de desempenho: cheias e vazias, no mesmo desenho
+    const estrelas = (n, de, px) => { px = px || 16; const z = 16 * Math.max(1, Math.round(px / 16)); let h = '';
+      for (let i = 0; i < de; i++) h += `<img class="pxi" src="${url('estrela', px, i < n ? null : { Y: '#3c3446', y: '#2b2535', K: '#241f2e' })}" width="${z}" height="${z}" alt="">`;
+      return h; };
+    return { canvas, url, img, draw, mundo, gota, estrelas, PALETA, MAPA };
+  })();
+
 (() => {
   // ================= Som (gerado por código com a Web Audio API) =================
   const Sound = (() => {
@@ -207,7 +462,7 @@
   })();
   function midi(n) { return 440 * Math.pow(2, (n - 69) / 12); }
   const soundBtn = document.getElementById('soundBtn');
-  function updateSoundButton() { if (soundBtn) { soundBtn.textContent = Sound.muted ? '🔇 Som desligado (M)' : '🔊 Som ligado (M)'; soundBtn.setAttribute('aria-pressed', String(!Sound.muted)); } }
+  function updateSoundButton() { if (soundBtn) { soundBtn.innerHTML = PX.img(Sound.muted ? 'mudo' : 'som', 16) + (Sound.muted ? ' Som desligado (M)' : ' Som ligado (M)'); soundBtn.setAttribute('aria-pressed', String(!Sound.muted)); } }
   if (soundBtn) soundBtn.addEventListener('click', () => { Sound.ensure(); Sound.toggle(); soundBtn.blur(); });
   updateSoundButton();
   addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat) { Sound.ensure(); Sound.toggle(); } });
@@ -308,8 +563,9 @@
     const fA = c.atp / (c.atp + 30), fT = c.trpIn / (c.trpIn + 0.08);
     const mu = 0.17 * fA * fT * (c.atp > 0.5 ? 1 : 0);
     c.mu = mu;
-    const ein = Math.min(ug * 1.0 + lacE, 0.85); // capacidade de processar carbono é limitada
-    const cost = 0.07 + (moving ? 0.06 : 0) + 0.22 * txL + 0.18 * txT + 0.45 * st;
+    const dm = c.rival ? null : MOD();   // a dificuldade mexe só na sua célula
+    const ein = Math.min(ug * 1.0 + lacE, 0.85) * (dm ? dm.ein : 1); // capacidade de processar carbono é limitada
+    const cost = (0.07 + (moving ? 0.06 : 0) + 0.22 * txL + 0.18 * txT + 0.45 * st) * (dm ? dm.cost : 1);
     c.ein = ein; c.cost = cost;
     c.atp += (ein - cost - mu * 8) * dt;
     if (c.atp > 100) c.atp = 100;
@@ -434,7 +690,7 @@
     }
   }
   const LEVELS = [
-    { id: 1, title: 'Primeira refeição', sub: 'Glicose, ATP e divisão', T: 90, goal: 7, geno: () => G({ lacMode: 'manual' }), lacLocked: true, trpHidden: true,
+    { id: 1, title: 'Primeira refeição', sub: 'Glicose, ATP e divisão', T: 60, goal: 5, geno: () => G({ lacMode: 'manual' }), lacLocked: true, trpHidden: true,
       floorW: 0.9, rivals: ['wt', 'wt'],
       start(W) { for (let i = 0; i < 3; i++) blob(W.F, 'g', rnd(150, 810), rnd(120, 450), 80, 2); },
       spawn(W) { keep(W, 'g', 260, { gap: 5 }); },
@@ -442,7 +698,7 @@
         <p>Com ATP sobrando, a célula cresce e se <b>divide em duas</b>. Fique em cima da comida, mas cuidado: as cepas rivais também comem, e nadar gasta energia.</p>
         <p class="meta">Clique ou toque no campo para nadar até lá (ou use WASD/setas). Espaço pausa.</p>`,
       lesson: 'fissao' },
-    { id: 2, title: 'Liga e desliga', sub: 'O óperon lac na mão', T: 150, goal: 11, geno: () => G({ lacMode: 'manual' }), trpHidden: true,
+    { id: 2, title: 'Liga e desliga', sub: 'O óperon lac na mão', T: 60, goal: 5, geno: () => G({ lacMode: 'manual' }), trpHidden: true,
       floorW: 0.9, rivals: ['lacIc', 'lacZ'],
       start(W) { blob(W.F, 'g', 300, 290, 90, 2); blob(W.F, 'l', 700, 260, 100, 2.2); },
       spawn(W) { keep(W, 'l', 320, { gap: 6, r: 100 }); keep(W, 'g', 110, { gap: 14 }); },
@@ -450,8 +706,8 @@
         <p>Nesta linhagem antiga o óperon ainda não tem regulação: <b>você liga e desliga</b> no painel (ou com a tecla <b>L</b>). Fabricar RNA e proteína custa ATP, e as enzimas levam alguns segundos para acumular.</p>
         <p class="meta">Rivais: uma cepa com o lac sempre ligado e outra que não tem β-galactosidase.</p>`,
       lesson: 'operon' },
-    { id: 3, title: 'O repressor', sub: 'Indução pela alolactose', T: 150, goal: 11, geno: () => G({ capSite: false }), trpHidden: true,
-      floorW: 0.9, rivals: ['lacIc', 'lacZ'], muts: [[55, ['lacI-', 'lacOc']]],
+    { id: 3, title: 'O repressor', sub: 'Indução pela alolactose', T: 60, goal: 5, geno: () => G({ capSite: false }), trpHidden: true,
+      floorW: 0.9, rivals: ['lacIc', 'lacZ'], muts: [[22, ['lacI-', 'lacOc']]],
       start(W) { blob(W.F, 'l', 300, 290, 100, 2.2); blob(W.F, 'g', 720, 300, 80, 2); },
       spawn(W) { keep(W, 'l', 320, { gap: 6, r: 100 }); keep(W, 'g', 80, { gap: 14 }); },
       intro: `<p>Sua linhagem evoluiu um interruptor automático. O gene <b>lacI</b> produz o <b>repressor LacI</b>, que se prende ao <b>operador (O)</b> e bloqueia a RNA polimerase.</p>
@@ -459,15 +715,15 @@
         <p>Detalhe importante: um pouco de expressão "vazada" é essencial. Sem nenhuma permease, a lactose nem entraria para induzir.</p>
         <p class="meta">Agora é só nadar: o painel mostra o repressor trabalhando. Fique de olho em mutações!</p>`,
       lesson: 'inducao' },
-    { id: 4, title: 'Glicose primeiro', sub: 'CAP, AMPc e diauxia', T: 160, goal: 13, geno: () => G(), trpHidden: true,
-      floorW: 0.9, rivals: ['noCAP', 'lacIc'], muts: [[70, ['cya-', 'crp-']]],
+    { id: 4, title: 'Glicose primeiro', sub: 'CAP, AMPc e diauxia', T: 60, goal: 6, geno: () => G(), trpHidden: true,
+      floorW: 0.9, rivals: ['noCAP', 'lacIc'], muts: [[26, ['cya-', 'crp-']]],
       start(W) { blob(W.F, 'g', 330, 290, 95, 2); blob(W.F, 'l', 330, 290, 95, 2); blob(W.F, 'l', 760, 200, 90, 2.2); },
       spawn(W) { keep(W, 'l', 300, { gap: 7, r: 95 }); keep(W, 'g', 120, { gap: 10, mix: { l: 1 } }); },
       intro: `<p>Com glicose e lactose juntas, vale a pena comer a glicose primeiro: é mais barata. A célula sabe disso graças à <b>repressão catabólica</b>.</p>
         <p>Sem glicose, sobe o <b>AMPc</b>. O AMPc se liga à proteína <b>CAP</b>, que se prende perto do promotor lac e ajuda a RNA polimerase. Com glicose, o AMPc cai, a CAP solta e o óperon fica fraco. A glicose ainda atrapalha a entrada da lactose (<b>exclusão do indutor</b>).</p>
         <p>Resultado: numa nuvem mista, a célula come a glicose, faz uma pausa e só então liga o lac. É a <b>diauxia</b> que Jacques Monod viu em 1941.</p>`,
       lesson: 'cap' },
-    { id: 5, title: 'Triptofano', sub: 'Fabricar ou importar?', T: 150, goal: 11, geno: () => G({ trpMode: 'manual' }),
+    { id: 5, title: 'Triptofano', sub: 'Fabricar ou importar?', T: 60, goal: 5, geno: () => G({ trpMode: 'manual' }),
       floorW: 0, rivals: ['trpC', 'trpE'],
       start(W) { blob(W.F, 'g', 300, 300, 100, 2); blob(W.F, 'g', 700, 260, 90, 2); blob(W.F, 'w', 650, 400, 70, 2); },
       spawn(W) { keep(W, 'g', 330, { gap: 5 }); keep(W, 'w', 60, { gap: 20, r: 65, peak: 1.7 }); keep(W, 'l', 120, { gap: 12 }); },
@@ -475,20 +731,20 @@
         <p>Nesta linhagem o óperon trp ainda não se regula sozinho: ligue (<b>T</b>) quando faltar Trp e desligue quando houver Trp por perto. Sem Trp dentro da célula, o crescimento para.</p>
         <p class="meta">O óperon lac agora é o selvagem completo e funciona sozinho.</p>`,
       lesson: 'trp' },
-    { id: 6, title: 'Repressão e atenuação', sub: 'O óperon trp automático', T: 160, goal: 14, geno: () => G(),
-      floorW: 0, rivals: ['trpC', 'trpE'], muts: [[60, ['trpR-', 'attD']]],
+    { id: 6, title: 'Repressão e atenuação', sub: 'O óperon trp automático', T: 60, goal: 6, geno: () => G(),
+      floorW: 0, rivals: ['trpC', 'trpE'], muts: [[22, ['trpR-', 'attD']]],
       start(W) { blob(W.F, 'g', 300, 300, 100, 2); blob(W.F, 'w', 300, 300, 90, 1.6); blob(W.F, 'g', 720, 250, 90, 2); },
       spawn(W) { keep(W, 'g', 330, { gap: 5 }); keep(W, 'w', 110, { gap: 14, r: 80, peak: 1.8 }); keep(W, 'l', 120, { gap: 12 }); },
       intro: `<p>O óperon trp é <b>reprimível</b>: o próprio Trp se liga ao <b>repressor TrpR</b>, que só então se prende ao operador. Muito Trp, óperon desligado.</p>
         <p>E há um ajuste fino, a <b>atenuação</b>. O RNA líder (trpL) tem dois códons de Trp seguidos. Com Trp sobrando, o ribossomo passa rápido e o RNA forma o grampo <b>terminador 3:4</b>: a transcrição para. Com pouco Trp, o ribossomo empaca nesses códons, forma-se o <b>antiterminador 2:3</b> e a transcrição segue.</p>`,
       lesson: 'atenuacao' },
-    { id: 7, title: 'Intestino', sub: 'Tudo junto, com refeições e mutações', T: 200, goal: 17, geno: () => G(),
-      floorW: 0, rivals: ['wt', 'lacI', 'trpR', 'crp'], muts: [[50, 'any'], [120, 'any']], meals: true,
+    { id: 7, title: 'Intestino', sub: 'Tudo junto, com refeições e mutações', T: 60, goal: 6, geno: () => G(),
+      floorW: 0, rivals: ['wt', 'lacI', 'trpR', 'crp'], muts: [[16, 'any'], [38, 'any']], meals: true,
       start(W) { blob(W.F, 'g', 260, 280, 90, 2); blob(W.F, 'w', 260, 280, 80, 1.4); blob(W.F, 'l', 720, 300, 100, 2); },
       spawn(W) {
-        W.meal = W.meal || { next: 8, cur: null };
+        W.meal = W.meal || { next: 5, cur: null };
         if (W.t >= W.meal.next) {
-          const m = pick(MEALS); W.meal.cur = m; W.meal.next = W.t + rnd(22, 30); m.go(W); W.onMeal && W.onMeal(m);
+          const m = pick(MEALS); W.meal.cur = m; W.meal.next = W.t + rnd(12, 17); m.go(W); W.onMeal && W.onMeal(m);
         }
       },
       intro: `<p>Agora é a vida real: o intestino de um humano que come, bebe leite, faz jejum. As refeições mudam o que está disponível, e as rivais disputam cada molécula.</p>
@@ -496,13 +752,13 @@
       lesson: null },
   ];
   const MEALS = [
-    { n: '🥛 Café com leite', d: 'Muita lactose e um pouco de glicose.', go(W) { for (let i = 0; i < 3; i++) blob(W.F, 'l', rnd(120, 840), rnd(100, 470), 95, 2.2); blob(W.F, 'g', rnd(120, 840), rnd(100, 470), 70, 1.6); } },
-    { n: '🍗 Almoço com frango', d: 'Glicose e muito triptofano.', go(W) { for (let i = 0; i < 3; i++) { const x = rnd(120, 840), y = rnd(100, 470); blob(W.F, 'g', x, y, 90, 2); blob(W.F, 'w', x + rnd(-60, 60), y + rnd(-60, 60), 70, 1.8); } } },
-    { n: '🍞 Pão e suco', d: 'Glicose, e só.', go(W) { for (let i = 0; i < 4; i++) blob(W.F, 'g', rnd(120, 840), rnd(100, 470), 85, 2); } },
-    { n: '🍦 Sorvete', d: 'Glicose e lactose misturadas.', go(W) { for (let i = 0; i < 3; i++) { const x = rnd(120, 840), y = rnd(100, 470); blob(W.F, 'g', x, y, 85, 1.8); blob(W.F, 'l', x, y, 85, 2); } } },
-    { n: '😴 Jejum', d: 'Nada chega por um tempo. Economize.', go(W) { } },
+    { ic: 'leite', n: 'Café com leite', d: 'Muita lactose e um pouco de glicose.', go(W) { for (let i = 0; i < 3; i++) blob(W.F, 'l', rnd(120, 840), rnd(100, 470), 95, 2.2); blob(W.F, 'g', rnd(120, 840), rnd(100, 470), 70, 1.6); } },
+    { ic: 'frango', n: 'Almoço com frango', d: 'Glicose e muito triptofano.', go(W) { for (let i = 0; i < 3; i++) { const x = rnd(120, 840), y = rnd(100, 470); blob(W.F, 'g', x, y, 90, 2); blob(W.F, 'w', x + rnd(-60, 60), y + rnd(-60, 60), 70, 1.8); } } },
+    { ic: 'pao', n: 'Pão e suco', d: 'Glicose, e só.', go(W) { for (let i = 0; i < 4; i++) blob(W.F, 'g', rnd(120, 840), rnd(100, 470), 85, 2); } },
+    { ic: 'sorvete', n: 'Sorvete', d: 'Glicose e lactose misturadas.', go(W) { for (let i = 0; i < 3; i++) { const x = rnd(120, 840), y = rnd(100, 470); blob(W.F, 'g', x, y, 85, 1.8); blob(W.F, 'l', x, y, 85, 2); } } },
+    { ic: 'jejum', n: 'Jejum', d: 'Nada chega por um tempo. Economize.', go(W) { } },
   ];
-  const FREE = { id: 8, title: 'Desafio livre', sub: 'Quantas divisões em 4 minutos?', T: 240, goal: 20, geno: () => G(), floorW: 0, rivals: ['wt', 'wt', 'lacI', 'trpR'], muts: [[40, 'any'], [100, 'any'], [170, 'any']], meals: true,
+  const FREE = { id: 8, title: 'Desafio livre', sub: 'Quantas divisões em 1 minuto?', T: 60, goal: 6, geno: () => G(), floorW: 0, rivals: ['wt', 'wt', 'lacI', 'trpR'], muts: [[10, 'any'], [26, 'any'], [43, 'any']], meals: true,
     start: LEVELS[6].start, spawn: LEVELS[6].spawn, intro: '<p>Modo livre: refeições aleatórias, quatro rivais e três mutações. Bata o seu recorde!</p>', lesson: null };
 
   // ---------------- mutações ----------------
@@ -544,7 +800,7 @@
       d[i * 4] = r; d[i * 4 + 1] = g; d[i * 4 + 2] = b; d[i * 4 + 3] = 255;
     }
     offx.putImageData(img, 0, 0);
-    ctx.imageSmoothingEnabled = true; ctx.drawImage(off, 0, 0, AW, AH);
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(off, 0, 0, AW, AH);
     // moléculas
     for (const p of PARTS) {
       let c = F[p.k][clamp(Math.floor(p.y / CELL), 0, GH - 1) * GW + clamp(Math.floor(p.x / CELL), 0, GW - 1)];
@@ -585,7 +841,7 @@
     for (let i = 0; i < nt; i++) { ctx.beginPath(); ctx.arc(L / 2 - 9 - i * 4.4, 3, 2, 0, 6.28); ctx.fillStyle = '#c04bff'; ctx.fill(); }
     ctx.restore();
     // rótulo
-    ctx.font = '700 11px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)';
+    ctx.font = '10px VP, ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)';
     const lab = me ? `você · ${c.div}` : `${c.div}`;
     ctx.strokeText(lab, c.x, c.y - 24); ctx.fillStyle = me ? '#fff' : c.col; ctx.fillText(lab, c.x, c.y - 24);
     // barra de ATP
@@ -593,14 +849,34 @@
     ctx.fillStyle = c.atp > 20 ? '#ffd166' : c.atp > 6 ? '#ff9f43' : '#ff5252'; ctx.fillRect(c.x - 16, c.y + 18, 32 * c.atp / 100, 5);
   }
 
-  function drawArena(ctx, W, t) {
+  const AESC = 2;                      // 1 pixel do jogo = 2 pixels da arena
+  let ABUF = null, ABX = null;
+  function arenaBuf() {
+    if (!ABUF) { ABUF = document.createElement('canvas'); ABX = ABUF.getContext('2d'); }
+    const w = AW / AESC, h = AH / AESC;
+    if (ABUF.width !== w) { ABUF.width = w; ABUF.height = h; }
+    return ABX;
+  }
+  function drawArena(ctxTela, W, t) {
+    const ctx = arenaBuf();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, AW / AESC, AH / AESC);
+    ctx.save(); ctx.scale(1 / AESC, 1 / AESC);
+    drawArenaMundo(ctx, W, t);
+    ctx.restore();
+    ctxTela.setTransform(1, 0, 0, 1, 0, 0);
+    ctxTela.imageSmoothingEnabled = false;
+    ctxTela.clearRect(0, 0, AW, AH);
+    ctxTela.drawImage(ABUF, 0, 0, ABUF.width, ABUF.height, 0, 0, AW, AH);
+  }
+  function drawArenaMundo(ctx, W, t) {
     drawField(ctx, W.F, t, W.L.floorW || 0);
     for (const g of W.ghosts) { ctx.globalAlpha = Math.max(0, g.life / 1.5) * .7; drawCell(ctx, g, t, false); }
     ctx.globalAlpha = 1;
     if (W.target) { ctx.beginPath(); ctx.arc(W.target.x, W.target.y, 7 + Math.sin(t * 6) * 2, 0, 6.28); ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2; ctx.stroke(); }
     for (const r of W.rivals) drawCell(ctx, r, t, false);
     drawCell(ctx, W.me, t, true);
-    for (const p of W.pops) { ctx.globalAlpha = Math.max(0, p.life); ctx.font = '800 15px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = p.col; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3; ctx.strokeText(p.txt, p.x, p.y); ctx.fillText(p.txt, p.x, p.y); }
+    for (const p of W.pops) { ctx.globalAlpha = Math.max(0, p.life); ctx.font = '20px VP, ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.fillStyle = p.col; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3; ctx.strokeText(p.txt, p.x, p.y); ctx.fillText(p.txt, p.x, p.y); }
     ctx.globalAlpha = 1;
   }
 
@@ -736,7 +1012,7 @@
   const MUT_D = { 'lacI-': 'repressor lac ausente', 'lacOc': 'operador não reconhecido', 'lacIs': 'super-repressor (não solta)', 'lacZ-': 'sem β-galactosidase', 'lacY-': 'sem permease', 'crp-': 'sem proteína CAP', 'cya-': 'sem adenilato ciclase (sem AMPc)', 'trpR-': 'sem repressor trp', 'attD': 'sem atenuador', 'trpE-': 'sem a enzima TrpE' };
   const DX = { 3: ['lacI-', 'lacOc', 'lacIs', 'lacZ-'], 4: ['lacI-', 'lacIs', 'lacZ-', 'crp-', 'cya-'], 6: ['trpR-', 'attD', 'trpE-'] };
   const LAC_TESTS = [
-    ['base', 'Sem açúcar nenhum', {}],
+    ['base', 'Sem açúcar algum', {}],
     ['lac', 'Com lactose', { lactose: true }],
     ['iptg', 'Com IPTG (indutor gratuito)', { iptg: true }],
     ['fp', 'F′ lac⁺ (merodiploide), sem indutor', { fprime: true }],
@@ -751,7 +1027,7 @@
   try { const p = JSON.parse(localStorage.getItem(SAVE)); if (p) prog = Object.assign(prog, p); } catch (e) {}
   const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(prog)); } catch (e) {} };
   const learn = k => { if (k && !prog.lessons.includes(k)) { prog.lessons.push(k); save(); } };
-  const lessonHTML = k => k && LESSONS[k] ? `<div class="lesson"><b class="t">📘 ${LESSONS[k][0]}</b><br>${LESSONS[k][1]}</div>` : '';
+  const lessonHTML = k => k && LESSONS[k] ? `<div class="lesson"><b class="t">${PX.img('livro', 16)} ${LESSONS[k][0]}</b><br>${LESSONS[k][1]}</div>` : '';
 
   // ---------------- som ----------------
   const SONG = { bpm: 92, play(step, t, d) {
@@ -780,16 +1056,57 @@
   // ---------------- estado ----------------
   let W = null, screen = 'menu', paused = false, speed = 1, modalOpen = false, keys = {}, lastT = 0, uiT = 0, chT = 0;
 
-  function startLevel(L) {
+  // ---------------- dificuldade ----------------
+  const DIFS = {
+    tranquilo: { n: 'Tranquilo', T: 1, goal: .6, rivais: 1, ein: 1.3, cost: .75, rspd: .75,
+                 visao: [70], ficar: 1.35, pensa: [.7, 1.2],
+                 dica: 'meta menor, um rival a menos, mais energia e rivais lentos que ficam na nuvem' },
+    normal:    { n: 'Normal', T: 1, goal: 1, rivais: 0, ein: 1, cost: 1, rspd: 1,
+                 visao: [80, 170], ficar: 1.15, pensa: [.45, .8],
+                 dica: 'como o jogo foi desenhado' },
+    dificil:   { n: 'Difícil', T: .85, goal: 1.4, rivais: -1, ein: .85, cost: 1.2, rspd: 1.25,
+                 visao: [90, 190, 300], ficar: 1, pensa: [.28, .5],
+                 dica: 'menos tempo, meta maior, um rival a mais, menos energia e rivais que caçam comida longe' }
+  };
+  const MOD = () => DIFS[DIF] || DIFS.normal;
+  let DIF = 'normal';
+  try { const d = localStorage.getItem('operon-dificuldade'); if (DIFS[d]) DIF = d; } catch (e) {}
+  function setDif(d) {
+    if (!DIFS[d]) return;
+    DIF = d;
+    try { localStorage.setItem('operon-dificuldade', d); } catch (e) {}
+    for (const b of document.querySelectorAll('[data-act="dif"], [data-act="difmenu"]')) b.classList.toggle('primary', b.dataset.v === d);
+    for (const e of document.querySelectorAll('.difmenu .dica')) e.textContent = DIFS[d].dica;
+    for (const e of document.querySelectorAll('#difHud')) e.textContent = DIFS[d].n;
+    const n = document.getElementById('difMeta');
+    if (n && modalL) n.innerHTML = `${PX.img('alvo', 16)} Meta: <b>${ajusta(modalL).goal} divisões</b> em ${ajusta(modalL).T} segundos.`;
+  }
+  // aplica a dificuldade sobre a fase, sem mexer na definição original
+  function ajusta(L) {
+    const d = DIFS[DIF];
+    let rivals = L.rivals.slice();
+    if (d.rivais > 0) rivals = rivals.slice(0, Math.max(0, rivals.length - d.rivais));
+    if (d.rivais < 0 && rivals.length) rivals = rivals.concat(rivals[rivals.length - 1]);
+    return Object.assign({}, L, { T: Math.min(60, Math.round(L.T * d.T)), goal: Math.max(2, Math.round(L.goal * d.goal)), rivals });
+  }
+  const botoesDif = (acao) => '<div class="difsel">' +
+    Object.entries(DIFS).map(([k, d]) => `<button class="btn${k === DIF ? ' primary' : ''}" data-act="${acao || 'dif'}" data-v="${k}" title="${d.dica}">${d.n}</button>`).join('') +
+    '</div>';
+  let modalL = null;
+
+  function startLevel(L0) {
+    const L = ajusta(L0);
+    modalL = L0;
     const me = newCell(L.geno(), AW / 2, AH / 2); me.lacOn = false; me.trpOn = true;
     W = { L, F: newField(), t: 0, me, rivals: L.rivals.map((k, i) => newRival(k, 120 + (i % 2) * 720 + rnd(-40, 40), 110 + Math.floor(i / 2) * 340 + rnd(-30, 30))),
       ghosts: [], pops: [], target: null, hist: [], histT: 0, mut: null, mutDone: [], mistakes: 0, tests: [], ended: false, banner: '', bannerT: 0, fixed: [] };
-    W.onMeal = m => { banner(`${m.n}: ${m.d}`, 5); sfx.meal(); };
+    W.onMeal = m => { banner(`${m.n}: ${m.d}`, 5, m.ic); sfx.meal(); };
     L.start(W);
     screen = 'play'; paused = false;
     renderPlay();
     openModal(`<h2>Fase ${L.id <= 7 ? L.id : '★'} · ${esc(L.title)}</h2><p class="meta">${esc(L.sub)}</p>${L.intro}
-      <p>🎯 Meta: <b>${L.goal} divisões</b> em ${L.T} segundos.</p>
+      <p id="difMeta">${PX.img('alvo', 16)} Meta: <b>${L.goal} divisões</b> em ${L.T} segundos.</p>
+      <p class="meta" style="margin-bottom:4px">Dificuldade</p>${botoesDif()}
       <div class="btns"><button class="btn primary big" data-act="go">Começar</button><button class="btn" data-act="menu">Menu</button></div>`);
   }
 
@@ -828,9 +1145,9 @@
     // rivais
     for (const r of W.rivals) {
       r.think -= dt;
-      if (r.think <= 0) { r.think = rnd(.45, .8); aiThink(r); }
+      if (r.think <= 0) { const pz = MOD().pensa; r.think = rnd(pz[0], pz[1]); aiThink(r); }
       const ddx = r.tx - r.x, ddy = r.ty - r.y, d = Math.hypot(ddx, ddy), mv = d > 8;
-      if (mv) { const sp = (r.atp > 0.5 ? 62 : 25) * dt; r.x += ddx / d * Math.min(sp, d); r.y += ddy / d * Math.min(sp, d); r.ang = angLerp(r.ang, Math.atan2(ddy, ddx), dt * 6); }
+      if (mv) { const sp = (r.atp > 0.5 ? 62 : 25) * dt * MOD().rspd; r.x += ddx / d * Math.min(sp, d); r.y += ddy / d * Math.min(sp, d); r.ang = angLerp(r.ang, Math.atan2(ddy, ddx), dt * 6); }
       const e = sample(W.F, r.x, r.y), u = stepCell(r, e, dt, mv); consume(W.F, r.x, r.y, u, dt);
       if (u.divided) onDivide(r, false);
     }
@@ -859,15 +1176,16 @@
     const g = r.geno, lacOK = g.lacZ === '+' && g.lacY === '+';
     const lw = lacOK ? (r.Z > .3 ? .95 : .5) : .03, ww = g.trpE === '-' ? (r.trpIn < .6 ? 2.2 : .3) : (r.trpIn < .3 ? 1.1 : .12);
     const val = (x, y) => { const e = sample(W.F, x, y); return e.g + e.l * lw + e.w * ww; };
-    let best = { x: r.x, y: r.y, v: val(r.x, r.y) * 1.15 + .02 };
-    for (let i = 0; i < 12; i++) for (const d of [80, 170]) {
+    const D = MOD();
+    let best = { x: r.x, y: r.y, v: val(r.x, r.y) * D.ficar + .02 };   // quanto maior, mais a rival fica parada na nuvem
+    for (let i = 0; i < 12; i++) for (const d of D.visao) {
       const a = i / 12 * 6.283 + rnd(-.2, .2), x = clamp(r.x + Math.cos(a) * d, 20, AW - 20), y = clamp(r.y + Math.sin(a) * d, 20, AH - 20), v = val(x, y) - d / 2000 + rnd(0, .06);
       if (v > best.v) best = { x, y, v };
     }
     if (best.v < .06) { best.x = clamp(r.x + rnd(-200, 200), 20, AW - 20); best.y = clamp(r.y + rnd(-200, 200), 20, AH - 20); }
     r.tx = best.x; r.ty = best.y;
   }
-  function banner(txt, s) { W.banner = txt; W.bannerT = s; }
+  function banner(txt, s, ic) { W.banner = txt; W.bannerIc = ic || null; W.bannerT = s; }
 
   // ---------------- mutações e diagnóstico ----------------
   function mutate(pool) {
@@ -875,7 +1193,7 @@
     list = list.filter(k => !W.fixed.includes(k));
     const k = pick(list.length ? list : MUT_POOL.lac);
     MUT[k].apply(W.me.geno); W.mut = { k, t: W.t }; W.tests = []; W.wrong = [];
-    banner('🧬 Mutação! Algo mudou no seu genoma', 5);
+    banner('Mutação! Algo mudou no seu genoma', 5, 'dna');
     sfx.mut(); renderSideStatic();
   }
   function dxOptions() { return DX[W.L.id] || [...MUT_POOL.lac, ...MUT_POOL.trp]; }
@@ -893,11 +1211,11 @@
   const barv = (v, col) => `<span class="bar2"><i style="width:${Math.round(clamp(v, 0, 1) * 100)}%;background:${col}"></i></span>${Math.round(clamp(v, 0, 1.2) * 100)}`;
   function openDiag(feedback = '') {
     const fam = famOf(), base = baseGeno(), g = W.me.geno, M = MUT[W.mut.k];
-    const testsBtns = [...(fam.lac ? LAC_TESTS : []), ...(fam.trp ? TRP_TESTS : [])].map(([id, n]) => `<button class="btn ${W.tests.includes(id) ? '' : 'warm'}" data-act="test" data-v="${id}">${W.tests.includes(id) ? '✓ ' : '🧪 '}${n}</button>`).join('');
+    const testsBtns = [...(fam.lac ? LAC_TESTS : []), ...(fam.trp ? TRP_TESTS : [])].map(([id, n]) => `<button class="btn ${W.tests.includes(id) ? '' : 'warm'}" data-act="test" data-v="${id}">${W.tests.includes(id) ? PX.img('check', 16) : PX.img('frasco', 16)} ${n}</button>`).join('');
     const lacRows = W.tests.filter(id => LAC_TESTS.some(x => x[0] === id)).map(id => { const n = LAC_TESTS.find(x => x[0] === id)[1], A = assayRow(id, g).a, B = assayRow(id, base).a; return `<tr><td>${n}</td><td>${barv(A.Z, '#ff9a1f')}</td><td>${barv(A.Y, '#2f80ff')}</td><td class="meta">${barv(B.Z, '#7a6040')} / ${Math.round(B.Y * 100)}</td></tr>`; }).join('');
-    const trpRows = W.tests.filter(id => TRP_TESTS.some(x => x[0] === id)).map(id => { const n = TRP_TESTS.find(x => x[0] === id)[1], A = assayRow(id, g).a, B = assayRow(id, base).a; return `<tr><td>${n}</td><td>${barv(A.PT, '#e98bd8')}</td><td>${A.grow ? '✅ cresce' : '❌ não cresce'}</td><td class="meta">${Math.round(B.PT * 100)} · ${B.grow ? 'cresce' : 'não cresce'}</td></tr>`; }).join('');
+    const trpRows = W.tests.filter(id => TRP_TESTS.some(x => x[0] === id)).map(id => { const n = TRP_TESTS.find(x => x[0] === id)[1], A = assayRow(id, g).a, B = assayRow(id, base).a; return `<tr><td>${n}</td><td>${barv(A.PT, '#e98bd8')}</td><td>${A.grow ? PX.img('check', 16) + ' cresce' : PX.img('cross', 16) + ' não cresce'}</td><td class="meta">${Math.round(B.PT * 100)} · ${B.grow ? 'cresce' : 'não cresce'}</td></tr>`; }).join('');
     const opts = dxOptions().map(k => `<button class="opt" data-act="dx" data-v="${k}" ${W.wrong && W.wrong.includes(k) ? 'disabled' : ''}><b>${MUT[k].n}</b><span class="meta">${MUT_D[k]}</span></button>`).join('');
-    openModal(`<h2>🔬 Laboratório: diagnóstico</h2>
+    openModal(`<h2>${PX.img('microscopio', 32)} Laboratório: diagnóstico</h2>
       <p><b>Sintoma:</b> ${M.sym}</p>
       <p class="meta">Faça testes com uma amostra da sua linhagem e compare com a cepa selvagem. O jogo fica pausado aqui. Cada palpite errado custa 10 de ATP.</p>
       <h3>Testes</h3><div class="tests">${testsBtns}</div>
@@ -912,7 +1230,7 @@
     if (k === real) {
       MUT[real].fix(W.me.geno); W.fixed.push(real); W.mut = null; W.wrong = []; W.me.atp = Math.min(100, W.me.atp + 15);
       sfx.good(); learn('merodiploide'); if (W.tests.includes('iptg') || W.tests.includes('fpi')) learn('iptg');
-      openModal(`<h2>✅ Diagnóstico certo: ${MUT[real].n}</h2><p>${MUT[real].ex}</p>
+      openModal(`<h2>${PX.img('check', 32)} Diagnóstico certo: ${MUT[real].n}</h2><p>${MUT[real].ex}</p>
         <p class="meta">Você selecionou uma revertente no laboratório e a linhagem voltou ao normal (+15 de ATP).</p>
         ${lessonHTML(MUT[real].fam === 'lac' && (W.tests.includes('fp') || W.tests.includes('fpi')) ? 'merodiploide' : null)}
         <div class="btns"><button class="btn primary" data-act="close">Continuar</button></div>`);
@@ -928,7 +1246,7 @@
       else { if (A.a.grow !== H.a.grow) { why = `Se fosse ${MUT[k].n}, no teste "${n}" a célula ${H.a.grow ? '' : 'não '}cresceria.`; break; } if (lvl(A.a.PT) !== lvl(H.a.PT)) { why = `Se fosse ${MUT[k].n}, no teste "${n}" as enzimas estariam <b>${lvl(H.a.PT)}</b>, mas deram <b>${lvl(A.a.PT)}</b>.`; break; } }
     }
     if (!why) why = W.tests.length ? `Seus testes ainda não separam ${MUT[k].n} de outras hipóteses. Tente outro teste.` : 'Você chutou sem testar! Os testes mostram o que está diferente do selvagem.';
-    openDiag(`<div class="fb no">❌ Não é ${MUT[k].n} (−10 de ATP). ${why}</div>`);
+    openDiag(`<div class="fb no">${PX.img('cross', 16)} Não é ${MUT[k].n} (−10 de ATP). ${why}</div>`);
   }
 
   // ---------------- fim da fase ----------------
@@ -947,11 +1265,11 @@
     if (W.mistakes) ins.push(`Palpites errados no diagnóstico: ${W.mistakes}.`);
     const rows = [[`Você`, me.div, '#c8f7a0'], ...W.rivals.map(r => [r.name, r.div, r.col])].sort((a, b) => b[1] - a[1]).map(([n, d, c]) => `<tr><td><span style="color:${c}">●</span> ${esc(n)}</td><td><b>${d}</b></td></tr>`).join('');
     const nextL = LEVELS.find(x => x.id === L.id + 1);
-    openModal(`<h2>${stars ? '🎉 Fase concluída!' : '⏱️ O tempo acabou'}</h2>
-      <div class="starsbig">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    openModal(`<h2>${stars ? `${PX.img('trofeu', 32)} Fase concluída!` : `${PX.img('relogio', 32)} O tempo acabou`}</h2>
+      <div class="starsbig">${PX.estrelas(stars, 3, 32)}</div>
       <p style="text-align:center">${me.div} divisões · meta ${L.goal}${L.id === 8 ? ` · recorde ${prog.best[8] || me.div}` : ''}</p>
       <table class="t"><tr><th>Linhagem</th><th>Divisões</th></tr>${rows}</table>
-      <p class="meta">★ meta · ★★ vencer todas as rivais · ★★★ e ainda +3 acima da meta, sem erro de diagnóstico</p>
+      <p class="meta">${PX.estrelas(1, 1)} meta · ${PX.estrelas(2, 2)} vencer todas as rivais · ${PX.estrelas(3, 3)} e ainda +3 acima da meta, sem erro de diagnóstico</p>
       ${ins.length ? `<h3>O que aconteceu</h3><ul>${ins.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
       ${stars ? lessonHTML(L.lesson) : ''}
       <div class="btns">${stars && nextL ? `<button class="btn primary big" data-act="level" data-v="${nextL.id}">Próxima fase →</button>` : ''}
@@ -962,9 +1280,9 @@
   // ---------------- telas ----------------
   function renderHUD() {
     const h = $('#hud');
-    if (screen !== 'play' || !W) { h.innerHTML = `<button class="ghost" data-act="notes">📘 Caderno (${prog.lessons.length})</button><button class="ghost" data-act="help">Como jogar</button>`; return; }
-    h.innerHTML = `<span class="pill big">Fase <b>${W.L.id <= 7 ? W.L.id : '★'}</b></span><span class="pill big">⏱ <b id="hT"></b></span><span class="pill big">🧫 <b id="hD"></b> / ${W.L.goal}</span>
-      <button class="ghost ${paused ? 'on' : ''}" data-act="pause" id="pauseBtn">${paused ? '▶ Continuar' : '⏸ Pausar'}</button><button class="ghost ${speed === 2 ? 'on' : ''}" data-act="speed">⏩ ${speed}×</button><button class="ghost" data-act="notes">📘</button><button class="ghost" data-act="menu">Menu</button>`;
+    if (screen !== 'play' || !W) { h.innerHTML = `<span class="pill">${PX.img('alvo', 16)} <b id="difHud">${DIFS[DIF].n}</b></span><button class="ghost" data-act="notes">${PX.img('livro', 16)} Caderno (${prog.lessons.length})</button><button class="ghost" data-act="help">Como jogar</button>`; return; }
+    h.innerHTML = `<span class="pill big">Fase <b>${W.L.id <= 7 ? W.L.id : '★'}</b></span><span class="pill big" title="dificuldade">${PX.img('alvo', 16)} <b id="difHud">${DIFS[DIF].n}</b></span><span class="pill big">${PX.img('relogio', 16)} <b id="hT"></b></span><span class="pill big">${PX.img('placa', 16)} <b id="hD"></b> / ${W.L.goal}</span>
+      <button class="ghost ${paused ? 'on' : ''}" data-act="pause" id="pauseBtn">${paused ? '▶ Continuar' : `${PX.img('pause', 16)} Pausar`}</button><button class="ghost ${speed === 2 ? 'on' : ''}" data-act="speed">${PX.img('avanca', 16)} ${speed}×</button><button class="ghost" data-act="notes">${PX.img('livro', 16)}</button><button class="ghost" data-act="menu">Menu</button>`;
   }
   function renderMenu() {
     screen = 'menu'; W = null; renderHUD();
@@ -980,8 +1298,10 @@
       </svg><h2>OPERON</h2>
       <p>Você é uma bactéria <i>Escherichia coli</i> nadando no intestino. Coma, cresça e se divida mais rápido que as rivais. Para isso, ligue e desligue os genes certos na hora certa: é para isso que servem os <b>óperons lac e trp</b>.</p>
       <p class="meta">Do controle manual à regulação automática: repressor, indutor, CAP-AMPc, correpressor, atenuação. E, quando surgirem mutantes, diagnostique-os como Jacob e Monod.</p></div>
+      <div class="difmenu"><span class="meta">Dificuldade</span>${botoesDif('difmenu')}<span class="meta dica">${DIFS[DIF].dica}</span></div>
       <div class="levels">${[...LEVELS, FREE].map(L => `<button class="lv" data-act="level" data-v="${L.id}" ${unlocked(L.id) ? '' : 'disabled'}><span class="num">${L.id <= 7 ? 'FASE ' + L.id : 'MODO LIVRE'}</span><span class="t">${esc(L.title)}</span><span class="meta">${esc(L.sub)}</span>
-        <span class="stars">${L.id === 8 ? (prog.best[8] ? `🏆 recorde: ${prog.best[8]} divisões` : '') : '★'.repeat(prog.stars[L.id] || 0) + '☆'.repeat(3 - (prog.stars[L.id] || 0))}${unlocked(L.id) ? '' : ' 🔒'}</span></button>`).join('')}</div>`;
+        <span class="stars">${L.id === 8 ? (prog.best[8] ? `${PX.img('trofeu', 16)} recorde: ${prog.best[8]} divisões` : '') : PX.estrelas(prog.stars[L.id] || 0, 3)}${unlocked(L.id) ? '' : ' ' + PX.img('cadeado', 16)}</span></button>`).join('')}</div>`;
+    setTimeout(() => window.__pxsvg && window.__pxsvg(), 30);
   }
   function renderPlay() {
     renderHUD();
@@ -1001,9 +1321,9 @@
       </div>
       <div class="side">
         <div id="alertBox"></div>
-        <div class="panel vit"><h3>🦠 Sua célula</h3><div class="rd" id="vit"></div><div class="meta" id="vit2" style="margin-top:4px"></div></div>
-        <div class="panel"><h3>🏁 Divisões</h3><div class="score" id="score"></div></div>
-        <div class="panel"><h3>📈 Últimos 60 segundos</h3><canvas class="chart" id="chart" width="600" height="200"></canvas>
+        <div class="panel vit"><h3>${PX.img('bacteria', 16)} Sua célula</h3><div class="rd" id="vit"></div><div class="meta" id="vit2" style="margin-top:4px"></div></div>
+        <div class="panel"><h3>${PX.img('bandeira', 16)} Divisões</h3><div class="score" id="score"></div></div>
+        <div class="panel"><h3>${PX.img('xp', 16)} Últimos 60 segundos</h3><canvas class="chart" id="chart" width="600" height="200"></canvas>
           <div class="legend">${SERIES.map(([, c, n], i) => `<span><i style="background:${c};${i > 2 ? 'opacity:.7' : ''}"></i>${n}</span>`).join('')}<span><i style="background:#7bd389;width:3px;height:8px"></i>divisão</span></div></div>
       </div></div>`;
     const cv = $('#arena');
@@ -1016,7 +1336,7 @@
   }
   function renderSideStatic() {
     const a = $('#alertBox'); if (!a || !W) return;
-    a.innerHTML = W.mut ? `<div class="alert"><h4>🧬 Mutação na sua linhagem!</h4><p style="margin:2px 0 8px">${MUT[W.mut.k].sym}</p><button class="btn warm" data-act="diag">🔬 Diagnosticar</button></div>` : '';
+    a.innerHTML = W.mut ? `<div class="alert"><h4>${PX.img('dna', 16)} Mutação na sua linhagem!</h4><p style="margin:2px 0 8px">${MUT[W.mut.k].sym}</p><button class="btn warm" data-act="diag">${PX.img('microscopio', 16)} Diagnosticar</button></div>` : '';
   }
   const row = (lab, v, col, txt) => `<span>${lab}</span><span class="b"><i style="width:${Math.round(clamp(v, 0, 1) * 100)}%;background:${col}"></i></span><span class="v">${txt}</span>`;
   function updateUI() {
@@ -1025,7 +1345,7 @@
     const hD = $('#hD'); if (hD) hD.textContent = me.div;
     const e = me.env;
     $('#sensor').innerHTML = `Aqui: <span style="color:var(--glc)">glicose <b>${e.g.toFixed(1)}</b></span> · <span style="color:var(--lac)">lactose <b>${e.l.toFixed(1)}</b></span> · <span style="color:var(--trp)">Trp <b>${e.w.toFixed(1)}</b></span>`;
-    const bn = $('#banner'); bn.textContent = W.banner; bn.style.opacity = W.bannerT > 0 ? 1 : 0;
+    const bn = $('#banner'); bn.innerHTML = (W.bannerIc ? PX.img(W.bannerIc, 16) + ' ' : '') + esc(W.banner || ''); bn.style.opacity = W.bannerT > 0 ? 1 : 0;
     const gen = me.mu > 0.005 ? Math.round(Math.LN2 / me.mu) + ' s' : '—';
     $('#vit').innerHTML = row('ATP', me.atp / 100, me.atp > 20 ? '#ffd166' : '#ff6b6b', Math.round(me.atp))
       + row('Rumo à divisão', me.B - 1, '#7bd389', Math.round((me.B - 1) * 100) + '%')
@@ -1050,17 +1370,17 @@
   function closeModal() { modalOpen = false; $('#modalRoot').innerHTML = ''; const cb = modalCb; modalCb = null; if (cb) cb(); }
   function help() {
     openModal(`<h2>Como jogar</h2>
-      <p>🖱️ <b>Clique ou toque</b> no campo para nadar até lá (pode arrastar). Teclado: <kbd>WASD</kbd> ou setas. <kbd>Espaço</kbd> pausa, <kbd>L</kbd> e <kbd>T</kbd> ligam e desligam os óperons quando estão no modo manual, <kbd>M</kbd> liga e desliga o som.</p>
-      <p>🟡 <b>Glicose</b>, ⚪ <b>lactose</b> e 🟣 <b>triptofano</b> aparecem como nuvens. Sua célula come o que estiver embaixo dela, se tiver as proteínas certas.</p>
-      <p>⚡ O <b>ATP</b> vem da comida e paga tudo: nadar, manter a célula e, principalmente, <b>transcrever e traduzir genes</b>. Com energia e Trp sobrando, a célula cresce e se divide.</p>
-      <p>🧬 O painel embaixo mostra os óperons por dentro: RNA polimerase (azul), repressores, CAP, mRNA e ribossomos. Os pontinhos na célula mostram as enzimas: laranja = β-galactosidase, azul na membrana = permease, roxo = enzimas do Trp.</p>
-      <p>🔬 Quando surgir uma <b>mutação</b>, abra o laboratório, faça testes (IPTG, merodiploide F′, AMPc, com e sem Trp) e descubra qual gene foi afetado.</p>
+      <p>${PX.img('mouse', 16)} <b>Clique ou toque</b> no campo para nadar até lá (pode arrastar). Teclado: <kbd>WASD</kbd> ou setas. <kbd>Espaço</kbd> pausa, <kbd>L</kbd> e <kbd>T</kbd> ligam e desligam os óperons quando estão no modo manual, <kbd>M</kbd> liga e desliga o som.</p>
+      <p>${PX.img('gota', 16)} <b>Glicose</b>, ${PX.gota('#e9edf2')} <b>lactose</b> e ${PX.gota('#c3a6ff')} <b>triptofano</b> aparecem como nuvens. Sua célula come o que estiver embaixo dela, se tiver as proteínas certas.</p>
+      <p>${PX.img('raio', 16)} O <b>ATP</b> vem da comida e paga tudo: nadar, manter a célula e, principalmente, <b>transcrever e traduzir genes</b>. Com energia e Trp sobrando, a célula cresce e se divide.</p>
+      <p>${PX.img('dna', 16)} O painel embaixo mostra os óperons por dentro: RNA polimerase (azul), repressores, CAP, mRNA e ribossomos. Os pontinhos na célula mostram as enzimas: laranja = β-galactosidase, azul na membrana = permease, roxo = enzimas do Trp.</p>
+      <p>${PX.img('microscopio', 16)} Quando surgir uma <b>mutação</b>, abra o laboratório, faça testes (IPTG, merodiploide F′, AMPc, com e sem Trp) e descubra qual gene foi afetado.</p>
       <div class="btns"><button class="btn primary" data-act="close">Entendi</button></div>`);
   }
   function notes() {
     const ks = Object.keys(LESSONS);
-    openModal(`<h2>📘 Caderno de conceitos</h2><p class="meta">Você desbloqueia conceitos ao completar fases e diagnosticar mutantes.</p>
-      ${ks.map(k => prog.lessons.includes(k) ? lessonHTML(k) : `<div class="lesson" style="opacity:.45;border-left-color:#5d8590">🔒 ${LESSONS[k][0]}</div>`).join('')}
+    openModal(`<h2>${PX.img('livro', 32)} Caderno de conceitos</h2><p class="meta">Você desbloqueia conceitos ao completar fases e diagnosticar mutantes.</p>
+      ${ks.map(k => prog.lessons.includes(k) ? lessonHTML(k) : `<div class="lesson" style="opacity:.45;border-left-color:#5d8590">${PX.img('cadeado', 16)} ${LESSONS[k][0]}</div>`).join('')}
       <div class="btns"><button class="btn primary" data-act="close">Fechar</button></div>`);
   }
 
@@ -1073,6 +1393,8 @@
       case 'level': closeModal(); startLevel(v === '8' ? FREE : LEVELS.find(L => L.id === +v)); break;
       case 'menu': closeModal(); renderMenu(); break;
       case 'go': closeModal(); sfx.tick(); break;
+      case 'dif': setDif(v); sfx.tick(); if (screen === 'play' && W && !W.t) startLevel(modalL); break;
+      case 'difmenu': setDif(v); sfx.tick(); renderMenu(); break;
       case 'close': closeModal(); break;
       case 'help': help(); break;
       case 'notes': notes(); break;

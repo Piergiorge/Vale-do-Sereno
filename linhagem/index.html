@@ -125,6 +125,52 @@
 <div class="toast-box" id="toasts"></div>
 <div id="modalRoot"></div>
 <script>
+  // ---------- botão de tela cheia ----------
+  const PXFS = (() => {
+    const el = () => document.documentElement;
+    const pede = el().requestFullscreen || el().webkitRequestFullscreen || el().mozRequestFullScreen || el().msRequestFullscreen;
+    const sai = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+    const cheia = () => !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement);
+    function alterna() {
+      try { cheia() ? sai.call(document) : pede.call(el()); } catch (e) {}
+    }
+    function pinta(b) {
+      const ic = typeof PX !== 'undefined' ? PX.img(cheia() ? 'janela' : 'telacheia', 16) + ' ' : '';
+      b.innerHTML = ic + (cheia() ? 'Sair da tela cheia (F)' : 'Tela cheia (F)');
+      b.setAttribute('aria-pressed', String(cheia()));
+    }
+    function monta() {
+      if (!pede || document.getElementById('fsBtn')) return;
+      const b = document.createElement('button');
+      b.id = 'fsBtn'; b.type = 'button';
+      b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); alterna(); });
+      const som = document.getElementById('soundBtn');
+      if (som && som.parentNode) {            // ao lado do botão de som, com o mesmo estilo do jogo
+        b.className = (som.className ? som.className + ' ' : '') + 'fsbtn';
+        som.parentNode.insertBefore(b, som);
+      } else {                                 // jogos sem interface em HTML: botão discreto no canto
+        b.className = 'fsbtn';
+        b.style.cssText = 'position:fixed;top:8px;right:8px;z-index:99999;background:#14111c;color:#d8d2e4;' +
+          'border:2px solid #4a3e5c;padding:5px 9px;font:600 12px ui-monospace,monospace;cursor:pointer;opacity:.45;transition:opacity .15s';
+        b.addEventListener('mouseenter', () => b.style.opacity = '1');
+        b.addEventListener('mouseleave', () => b.style.opacity = '.45');
+        document.body.appendChild(b);
+      }
+      pinta(b);
+      for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => pinta(b));
+    }
+    // F liga e desliga, desde que não esteja digitando
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'f' && e.key !== 'F') return;
+      const a = document.activeElement;
+      if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      alterna();
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', monta); else monta();
+    return { alterna, monta };
+  })();
+
 (() => {
   // ================= Som (gerado por código com a Web Audio API) =================
   const Sound = (() => {

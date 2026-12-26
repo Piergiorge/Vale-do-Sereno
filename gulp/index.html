@@ -7,7 +7,12 @@
 <style>
   :root { --bg:#120d14; --panel:#1f1622; --line:#3d2a42; --text:#f4eef6; --muted:#b39fbb; --warm:#ffd166; --accent:#5fe3a1; --red:#ff6b81; }
   * { box-sizing:border-box; } html, body { margin:0; }
-  body { background:radial-gradient(900px 500px at 20% -10%, #3a1f3a, transparent 70%), var(--bg); color:var(--text); font:14px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; min-height:100vh; }
+  body { background:
+      radial-gradient(1100px 620px at 15% -12%, #43204a, transparent 68%),
+      radial-gradient(900px 560px at 92% 8%, #2a1430, transparent 64%),
+      radial-gradient(760px 520px at 50% 108%, #1b2a2e, transparent 66%),
+      var(--bg);
+    background-attachment:fixed; color:var(--text); font:14px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; min-height:100vh; }
   button { font:inherit; cursor:pointer; color:inherit; }
   .wrap { max-width:1280px; margin:0 auto; padding:10px 12px 30px; }
   header.top { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; }
@@ -17,41 +22,89 @@
   .ghost, .soundbtn { background:transparent; border:1px solid var(--line); color:var(--muted); border-radius:8px; padding:4px 10px; font-size:12px; }
   .ghost:hover, .soundbtn:hover { color:var(--text); border-color:#7a5684; }
   .backlink { color:var(--muted); text-decoration:none; font-size:13px; display:inline-block; margin-bottom:6px; } .backlink[hidden] { display:none; }
-  .btn { background:#2d1f33; border:1px solid var(--line); border-radius:10px; padding:7px 14px; font-weight:700; font-size:13px; }
-  .btn:hover:not(:disabled) { border-color:var(--warm); } .btn:disabled { opacity:.4; cursor:not-allowed; }
-  .btn.primary { background:var(--warm); color:#2b1d00; border-color:var(--warm); } .btn.big { font-size:16px; padding:10px 20px; }
+  .btn { background:linear-gradient(180deg, #33243a, #261a2d); border:1px solid var(--line); border-radius:11px; padding:8px 15px; font-weight:700; font-size:13px; transition:border-color .14s ease, transform .1s ease, background .14s ease; }
+  .btn:hover:not(:disabled) { border-color:var(--warm); background:linear-gradient(180deg, #3d2b46, #2b1d33); }
+  .btn:active:not(:disabled) { transform:translateY(1px); } .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .btn.primary { background:linear-gradient(180deg, #ffdd8e, #f0b43f); color:#2b1d00; border-color:#ffd166; }
+  .btn.primary:hover:not(:disabled) { background:linear-gradient(180deg, #ffe7ab, #f8c257); }
+  .btn.big { font-size:16px; padding:11px 22px; }
   .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; align-items:center; }
   .meta { color:var(--muted); font-size:12.5px; }
   .hero { text-align:center; max-width:820px; margin:6px auto 14px; }
-  .hero h2 { font:900 64px/1 ui-rounded, system-ui; margin:6px 0 0; color:var(--warm); text-shadow:0 4px 0 #6b2b3f; letter-spacing:.05em; }
-  .hero .sub { color:var(--muted); margin:2px 0 10px; font-size:15px; }
+  .hero h2 { font:900 68px/1 ui-rounded, system-ui; margin:10px 0 0; letter-spacing:.06em;
+    background:linear-gradient(180deg, #ffe9a8 0%, var(--warm) 45%, #e8803f 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 3px 0 #71243a) drop-shadow(0 0 26px rgba(255,170,90,.35)); }
+  .hero .sub { color:#d9c2e2; margin:4px 0 12px; font-size:15px; letter-spacing:.02em; }
+  .hero > p:last-child { color:#c9b6d2; }
   .stages { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; }
-  .stc { text-align:left; background:linear-gradient(160deg, var(--a), #1f1622 70%); border:2px solid var(--line); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:3px; min-height:130px; }
-  .stc:hover:not(:disabled) { border-color:var(--warm); transform:translateY(-2px); } .stc:disabled { opacity:.45; cursor:not-allowed; }
-  .stc .num { font:900 11px ui-monospace, monospace; color:var(--warm); letter-spacing:.12em; } .stc b { font-size:18px; } .stc .stx { margin-top:auto; font-size:12px; color:#e6d8ee; }
+  .stc { position:relative; overflow:hidden; text-align:left; background:linear-gradient(165deg, color-mix(in srgb, var(--a) 55%, #140e18), #140e18 78%);
+    border:1px solid #3a2a44; border-radius:16px; padding:14px 14px 12px 18px; display:flex; flex-direction:column; gap:4px; min-height:140px;
+    transition:transform .14s ease, border-color .14s ease, box-shadow .14s ease; box-shadow:inset 0 1px 0 rgba(255,255,255,.05); }
+  .stc::before { content:''; position:absolute; left:0; top:0; bottom:0; width:5px; background:var(--a); }
+  .stc::after { content:''; position:absolute; right:-44px; top:-44px; width:150px; height:150px; border-radius:50%; background:radial-gradient(circle, color-mix(in srgb, var(--a) 70%, transparent), transparent 68%); opacity:.5; pointer-events:none; }
+  .stc:hover:not(:disabled) { border-color:var(--warm); transform:translateY(-3px); box-shadow:0 10px 26px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08); }
+  .stc:disabled { opacity:.42; cursor:not-allowed; filter:saturate(.35); }
+  .stc .num { font:900 11px ui-monospace, monospace; color:var(--warm); letter-spacing:.14em; opacity:.9; }
+  .stc b { font-size:18px; line-height:1.15; }
+  .stc .stx { margin-top:auto; font-size:11px; color:#efe4f5; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
+    align-self:flex-start; background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.12); border-radius:20px; padding:2px 9px; }
   .row2 { display:grid; grid-template-columns:2fr 1fr; gap:12px; margin-top:14px; } @media (max-width:820px) { .row2 { grid-template-columns:1fr; } }
-  .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 14px; }
+  .panel { background:linear-gradient(170deg, #241a29, #1a1320); border:1px solid var(--line); border-radius:16px; padding:14px 16px; box-shadow:inset 0 1px 0 rgba(255,255,255,.04), 0 6px 20px rgba(0,0,0,.25); }
   .panel h3 { margin:0 0 4px; font-size:15px; } .mem { float:right; color:var(--warm); }
-  .shop { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:6px; margin-top:8px; }
-  .si { display:flex; gap:8px; align-items:center; background:#18111b; border:1px solid var(--line); border-radius:10px; padding:6px 8px; } .si > div { flex:1; } .si .ic { font-size:22px; }
-  .gamewrap { position:relative; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#000; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .shop { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:8px; margin-top:10px; }
+  .pxi { image-rendering:pixelated; image-rendering:crisp-edges; vertical-align:-3px; }
+  .si .ic .pxi, .lu .li .pxi, .ce .q .pxi { vertical-align:middle; }
+  .pips { font-size:10px; letter-spacing:-1px; color:var(--warm); vertical-align:1px; }
+  .si { display:flex; gap:10px; align-items:center; background:#17101b; border:1px solid #33243a; border-radius:12px; padding:8px 10px; transition:border-color .14s ease; }
+  .si:hover { border-color:#5a3d63; } .si > div { flex:1; }
+  .si .ic { font-size:20px; width:36px; height:36px; flex:none; display:grid; place-items:center; border-radius:50%; background:radial-gradient(circle at 35% 30%, #3a2a44, #20162a); border:1px solid #42304c; }
+  .gamewrap { position:relative; border-radius:16px; overflow:hidden; border:1px solid #3a2a44; background:#000; touch-action:none; user-select:none; -webkit-user-select:none; box-shadow:0 14px 40px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.03); }
   .gamewrap canvas { display:block; width:100%; }
   .ctrl { display:flex; gap:8px; align-items:center; margin-top:8px; }
   .modalbg { position:fixed; inset:0; background:rgba(8,4,10,.72); display:flex; align-items:center; justify-content:center; padding:14px; z-index:50; }
-  .modal { background:#22172a; border:1px solid #5a3d63; border-radius:16px; max-width:620px; width:100%; max-height:92vh; overflow:auto; padding:18px 20px; box-shadow:0 20px 60px rgba(0,0,0,.6); }
+  .modal { background:linear-gradient(170deg, #281b30, #1c1424); border:1px solid #5a3d63; border-radius:18px; max-width:620px; width:100%; max-height:92vh; overflow:auto; padding:18px 20px; box-shadow:0 20px 60px rgba(0,0,0,.6); }
   .modal.wide { max-width:860px; } .modal h2 { margin:0 0 6px; font-size:22px; } .modal h3 { margin:12px 0 4px; font-size:15px; color:var(--warm); }
   .lus { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-top:8px; }
-  .lu { position:relative; text-align:left; background:#2d1f33; border:2px solid var(--line); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:4px; min-height:170px; }
-  .lu:hover { border-color:var(--warm); transform:translateY(-2px); } .lu.new { border-color:#5fe3a1; }
-  .lu .li { font-size:34px; } .lu b { font-size:16px; } .lu .lvl { font-size:12px; color:var(--warm); font-weight:800; } .lu .key { position:absolute; top:8px; right:10px; font:800 12px ui-monospace, monospace; color:var(--muted); border:1px solid var(--line); border-radius:6px; padding:0 6px; }
+  .lu { position:relative; text-align:left; background:linear-gradient(165deg, #33243a, #221829); border:1px solid #42304c; border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:5px; min-height:170px;
+    transition:transform .14s ease, border-color .14s ease, box-shadow .14s ease; }
+  .lu:hover { border-color:var(--warm); transform:translateY(-3px); box-shadow:0 10px 24px rgba(0,0,0,.4); }
+  .lu.new { border-color:#5fe3a1; box-shadow:inset 0 0 0 1px rgba(95,227,161,.2); }
+  .lu .li { font-size:28px; width:50px; height:50px; display:grid; place-items:center; border-radius:14px; background:radial-gradient(circle at 35% 30%, #43304e, #241a2c); border:1px solid #4d3959; margin-bottom:2px; } .lu b { font-size:16px; } .lu .lvl { font-size:12px; color:var(--warm); font-weight:800; } .lu .key { position:absolute; top:8px; right:10px; font:800 12px ui-monospace, monospace; color:var(--muted); border:1px solid var(--line); border-radius:6px; padding:0 6px; }
   .lesson { background:#1a1220; border-left:4px solid var(--warm); border-radius:8px; padding:8px 12px; margin:10px 0; } .lesson b.t { color:var(--warm); }
   .dbar { display:grid; grid-template-columns:220px 1fr 50px; gap:8px; align-items:center; font-size:13px; margin:3px 0; }
   .dbar .bb { height:10px; background:#120d14; border-radius:5px; overflow:hidden; } .dbar .bb i { display:block; height:100%; }
   .memg { font-weight:800; color:var(--warm); }
+  .grid-pat { display:grid; grid-template-columns:repeat(auto-fill, minmax(46px, 1fr)); gap:5px; margin:4px 0 10px; }
+  .patg { margin-bottom:2px; }
+  .pat .pxi { width:28px; height:28px; }
+  .lu.fus { border-color:#ffd166; box-shadow:inset 0 0 0 1px rgba(255,209,102,.35); }
+  .fustag { display:inline-block; align-self:flex-start; font-size:10px; letter-spacing:.1em; color:#2b1d00; background:#ffd166; padding:2px 7px; margin:2px 0; }
+  .pat { aspect-ratio:1; display:grid; place-items:center; border-radius:10px; background:#17101b; border:1px solid #33243a; }
+  .pat canvas { width:100%; height:100%; }
+  .pat.vazio { color:#54405e; font-weight:900; font-size:16px; background:repeating-linear-gradient(45deg, #150f19, #150f19 5px, #190f1f 5px, #190f1f 10px); }
   .cdx { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:6px; }
   .ce { display:flex; gap:8px; align-items:flex-start; background:#18111b; border:1px solid var(--line); border-radius:10px; padding:6px 8px; font-size:13px; } .ce.lock { opacity:.5; }
   .ce .q { width:56px; text-align:center; font-size:28px; flex:none; } .ce canvas { flex:none; } .tag { font-size:10px; background:var(--red); color:#fff; border-radius:5px; padding:0 5px; }
   .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#22172a; border:1px solid var(--warm); border-radius:12px; padding:7px 14px; z-index:60; box-shadow:0 8px 30px rgba(0,0,0,.5); }
+  /* ============ pele pixel art ============ */
+  @font-face { font-family:'VP'; src:url(data:font/woff;base64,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) format('woff'); font-display:swap; }
+  :root { --pxf:'VP', ui-monospace, 'Courier New', monospace; }
+  *, *::before, *::after { font-family:var(--pxf) !important; }
+  body { -webkit-font-smoothing:none; }
+  *, *::before, *::after { border-radius:0 !important; }
+  h1 { font-size:30px !important; letter-spacing:.04em; }
+  h2 { font-size:26px !important; letter-spacing:.03em; }
+  h3, h4 { font-size:20px !important; letter-spacing:.02em; }
+  button, .btn, .ghost, .soundbtn, kbd { font-size:18px !important; border-width:2px !important; border-style:solid !important;
+    box-shadow:3px 3px 0 rgba(0,0,0,.55) !important; text-shadow:none !important; }
+  button:active:not(:disabled), .btn:active:not(:disabled) { transform:translate(2px, 2px); box-shadow:1px 1px 0 rgba(0,0,0,.55) !important; }
+  .panel, .modal, .card, .lv, .stc, .lu, .si, .ce, .toast, .pat, .alert, .lesson { border-width:2px !important; border-style:solid !important; }
+  .panel, .modal, .toast { box-shadow:5px 5px 0 rgba(0,0,0,.45) !important; }
+  canvas, img { image-rendering:pixelated; image-rendering:crisp-edges; }
+  .pxi, .pxe { image-rendering:pixelated; vertical-align:-.18em; }
+  .hero h2, .brand h1 { filter:none !important; text-shadow:3px 3px 0 rgba(0,0,0,.6) !important; }
+  .fsbtn { margin-right:6px; }
+  :fullscreen .wrap, :fullscreen body { max-width:none; }
 </style>
 </head>
 <body>
@@ -60,12 +113,240 @@
   <header class="top">
     <div class="brand"><svg width="40" height="40" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M-15 0 C -15 -12, -4 -16, 5 -14 C 14 -12, 18 -3, 16 6 C 14 15, 0 17, -8 13 C -14 10, -15 6, -15 0 Z" fill="#cfe9ff" stroke="#4b7ea8" stroke-width="2.5"/><ellipse cx="-3" cy="0" rx="6" ry="4.5" fill="#7b5ea7"/><circle cx="9" cy="-6" r="3" fill="#f5b041"/><circle cx="7" cy="6" r="2.5" fill="#e8c547"/></svg>
       <div><h1>GULP<span>!</span></h1><small>a jornada de um macrófago</small></div></div>
-    <button class="soundbtn" id="soundBtn" type="button">🔊 Som ligado (M)</button>
+    <button class="soundbtn" id="soundBtn" type="button">Som ligado (M)</button>
   </header>
   <main id="main"></main>
 </div>
 <div id="modalRoot"></div>
 <script>
+  // ---------- botão de tela cheia ----------
+  const PXFS = (() => {
+    const el = () => document.documentElement;
+    const pede = el().requestFullscreen || el().webkitRequestFullscreen || el().mozRequestFullScreen || el().msRequestFullscreen;
+    const sai = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+    const cheia = () => !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement);
+    function alterna() {
+      try { cheia() ? sai.call(document) : pede.call(el()); } catch (e) {}
+    }
+    function pinta(b) {
+      const ic = typeof PX !== 'undefined' ? PX.img(cheia() ? 'janela' : 'telacheia', 16) + ' ' : '';
+      b.innerHTML = ic + (cheia() ? 'Sair da tela cheia (F)' : 'Tela cheia (F)');
+      b.setAttribute('aria-pressed', String(cheia()));
+    }
+    function monta() {
+      if (!pede || document.getElementById('fsBtn')) return;
+      const b = document.createElement('button');
+      b.id = 'fsBtn'; b.type = 'button';
+      b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); alterna(); });
+      const som = document.getElementById('soundBtn');
+      if (som && som.parentNode) {            // ao lado do botão de som, com o mesmo estilo do jogo
+        b.className = (som.className ? som.className + ' ' : '') + 'fsbtn';
+        som.parentNode.insertBefore(b, som);
+      } else {                                 // jogos sem interface em HTML: botão discreto no canto
+        b.className = 'fsbtn';
+        b.style.cssText = 'position:fixed;top:8px;right:8px;z-index:99999;background:#14111c;color:#d8d2e4;' +
+          'border:2px solid #4a3e5c;padding:5px 9px;font:600 12px ui-monospace,monospace;cursor:pointer;opacity:.45;transition:opacity .15s';
+        b.addEventListener('mouseenter', () => b.style.opacity = '1');
+        b.addEventListener('mouseleave', () => b.style.opacity = '.45');
+        document.body.appendChild(b);
+      }
+      pinta(b);
+      for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => pinta(b));
+    }
+    // F liga e desliga, desde que não esteja digitando
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'f' && e.key !== 'F') return;
+      const a = document.activeElement;
+      if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      alterna();
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', monta); else monta();
+    return { alterna, monta };
+  })();
+
+  // ---------- ilustrações vetoriais viram pixel art ----------
+  // rasteriza o SVG numa grade pequena e amplia sem suavização
+  const PXSVG = (() => {
+    function pixeliza(sel, fator) {
+      fator = fator || 4;
+      for (const svg of document.querySelectorAll(sel)) {
+        if (svg.dataset.pxfeito) continue;
+        svg.dataset.pxfeito = '1';
+        const r = svg.getBoundingClientRect();
+        const w = Math.max(16, Math.round(r.width || svg.clientWidth || 300));
+        const h = Math.max(16, Math.round(r.height || svg.clientHeight || 120));
+        try {
+          const copia = svg.cloneNode(true);
+          copia.setAttribute('width', w); copia.setAttribute('height', h);
+          const txt = new XMLSerializer().serializeToString(copia);
+          const img = new Image();
+          img.onload = () => {
+            const pw = Math.max(8, Math.round(w / fator)), ph = Math.max(8, Math.round(h / fator));
+            const c = document.createElement('canvas'); c.width = pw; c.height = ph;
+            const g = c.getContext('2d'); g.drawImage(img, 0, 0, pw, ph);
+            const o = document.createElement('canvas'); o.width = w; o.height = h;
+            const og = o.getContext('2d'); og.imageSmoothingEnabled = false;
+            og.drawImage(c, 0, 0, w, h);
+            const saida = document.createElement('img');
+            saida.src = o.toDataURL(); saida.width = w; saida.height = h;
+            saida.className = 'pxsvg'; saida.alt = '';
+            saida.style.cssText = 'image-rendering:pixelated;display:block;max-width:100%;' + (svg.style.margin ? 'margin:' + svg.style.margin + ';' : '');
+            if (svg.parentNode) svg.parentNode.replaceChild(saida, svg);
+          };
+          img.onerror = () => {};
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(txt);
+        } catch (e) {}
+      }
+    }
+    return { pixeliza };
+  })();
+  // ilustrações do cabeçalho em pixel art (o diagrama dos óperons fica de fora: ele muda a cada quadro)
+  (function(){ const ir = () => PXSVG.pixeliza('.brand svg', 4);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(ir, 60)); else setTimeout(ir, 60);
+    setTimeout(ir, 800); window.__pxsvg = ir; })();
+
+  // ---------- emoji em pixel art ----------
+  // desenha cada emoji numa grade pequena e amplia sem suavização;
+  // troca os emoji do texto por imagens, inclusive no conteúdo criado depois.
+  const PXE = (() => {
+    const cache = new Map();
+    const RE = /(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*)+/gu;
+    function url(ch, px) {
+      const grade = px <= 20 ? 12 : px <= 32 ? 14 : 16;
+      const k = ch + '|' + grade + '|' + px;
+      if (cache.has(k)) return cache.get(k);
+      let saida = null;
+      try {
+        const c = document.createElement('canvas'); c.width = c.height = grade;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = (grade - 1) + 'px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji","Twemoji Mozilla",sans-serif';
+        g.fillText(ch, grade / 2, grade / 2 + .5);
+        const im = g.getImageData(0, 0, grade, grade), d = im.data;
+        let acesos = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] < 90) { d[i + 3] = 0; continue; }
+          acesos++; d[i + 3] = 255;
+          d[i] = Math.round(d[i] / 48) * 48; d[i + 1] = Math.round(d[i + 1] / 48) * 48; d[i + 2] = Math.round(d[i + 2] / 48) * 48;
+        }
+        if (acesos > 2) {        // se o sistema não tem o emoji, deixa o texto como está
+          g.putImageData(im, 0, 0);
+          const o = document.createElement('canvas'); o.width = o.height = px;
+          const og = o.getContext('2d'); og.imageSmoothingEnabled = false;
+          og.drawImage(c, 0, 0, px, px);
+          saida = o.toDataURL();
+        }
+      } catch (e) {}
+      cache.set(k, saida); return saida;
+    }
+    function tamanho(no) {
+      const el = no.parentElement; if (!el) return 16;
+      const fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+      return Math.max(12, Math.min(64, Math.round(fs * 1.15)));
+    }
+    const PULA = { SCRIPT: 1, STYLE: 1, CANVAS: 1, TEXTAREA: 1, SVG: 1, OPTION: 1, TITLE: 1 };
+    // dentro de <svg> não dá para pôr <img>: o conteúdo some. Esses emoji ficam como estão.
+    const dentroDeSVG = el => !!(el && (el.ownerSVGElement || el.namespaceURI === 'http://www.w3.org/2000/svg'));
+    function trocaNo(no) {
+      const t = no.nodeValue; if (!t || !RE.test(t)) { RE.lastIndex = 0; return; }
+      RE.lastIndex = 0;
+      const px = tamanho(no), frag = document.createDocumentFragment();
+      let i = 0, m, mudou = false;
+      while ((m = RE.exec(t))) {
+        if (m.index > i) frag.appendChild(document.createTextNode(t.slice(i, m.index)));
+        const u = url(m[0], px);
+        if (u) {
+          const img = document.createElement('img');
+          img.src = u; img.width = px; img.height = px; img.className = 'pxe';
+          img.alt = m[0]; frag.appendChild(img); mudou = true;
+        } else frag.appendChild(document.createTextNode(m[0]));
+        i = m.index + m[0].length;
+      }
+      if (i < t.length) frag.appendChild(document.createTextNode(t.slice(i)));
+      if (mudou) no.parentNode.replaceChild(frag, no);
+    }
+    let trabalhando = false;
+    function varre(raiz) {
+      if (!raiz || trabalhando) return;
+      trabalhando = true;
+      try {
+        const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, {
+          acceptNode: n => (n.parentElement && (PULA[n.parentElement.tagName] || dentroDeSVG(n.parentElement))) || !RE.test(n.nodeValue || '')
+            ? (RE.lastIndex = 0, NodeFilter.FILTER_REJECT) : (RE.lastIndex = 0, NodeFilter.FILTER_ACCEPT)
+        });
+        const alvos = []; let n;
+        while ((n = w.nextNode())) alvos.push(n);
+        for (const a of alvos) trocaNo(a);
+      } catch (e) {} finally { trabalhando = false; }
+    }
+    let pendente = false;
+    function agenda(raiz) {
+      if (pendente) return; pendente = true;
+      requestAnimationFrame(() => { pendente = false; varre(raiz || document.body); });
+    }
+    function liga() {
+      varre(document.body);
+      new MutationObserver(ms => {
+        if (trabalhando) return;
+        for (const m of ms) if (m.addedNodes.length || m.type === 'characterData') { agenda(); return; }
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', liga); else liga();
+    return { url, varre, liga };
+  })();
+
+  // ---------- ícones em pixel art (16x16) ----------
+  const PX = (() => {
+    const PALETA = {"K": "#140f1c", "D": "#2e2740", "W": "#ffffff", "L": "#cfdae6", "G": "#8795a6", "S": "#4a5568", "R": "#ff5d6c", "r": "#b3243a", "O": "#ff9f43", "o": "#c96a12", "Y": "#ffd166", "y": "#c08a1e", "V": "#5fe3a1", "v": "#2a8f5f", "B": "#7bd3ff", "b": "#2f7fb8", "P": "#c3a6ff", "p": "#7b5ea7", "I": "#ff8fab", "C": "#f8efba", "N": "#a9733f", "n": "#5e3c1c", "T": "#3bd1c7", "M": "#ff4d6d"};
+    const MAPA = {"vida": ["", "", "..KKK.....KKK", ".KRRRK...KRRRK", "KRWRRRK.KRRRRRK", "KRWRRRRKRRRRRRK", "KRRRRRRRRRRRRRK", ".KRRRRRRRRRRRK", "..KRRRRRRRRRK", "...KRRRRRRRK", "....KRRRRRK", ".....KRRRK", "......KRK", ".......K"], "dano": ["", ".KK..........KK", "KLLK........KLLK", ".KLLK......KLLK", "..KLLK....KLLK", "...KLLK..KLLK", "....KLLKKLLK", ".....KLLLLK", "....KYYKKYYK", "...KYLLK.KLLYK", "..KKLLK...KLLKK", "..KnnK.....KnnK", "...KK.......KK"], "veloc": ["", "...K......K", "...KK.....KK", "...KBK....KBK", "...KBBK...KBBK", "...KBBBK..KBBBK", "...KBBBBK.KBBBBK", "...KBBBK..KBBBK", "...KBBK...KBBK", "...KBK....KBK", "...KK.....KK", "...K......K"], "xp": ["...........KKKK", "..........KVVVK", ".........KKVKKK", "........KVVK", "......KKVVK", ".....KVVVK", "...KKVVKK", "..KVVVK", "KKVVKK", "KVVK...KK...KK", "KVKKK.KBK..KBK", "KKKBK.KBK.KBK", "..KBK.KBK.KBK", ".KKKKKKKKKKKKKK"], "reroll": ["", "..KKKKKKKKKK", ".KWWWWWWWWWWK", "KWWKKWWWWWWWWK", "KWWKKWWWKKWWWK", "KWWWWWWWKKWWWK", "KWWWKKWWWWWWWK", "KWWWKKWWWKKWWK", "KWWWWWWWKKWWWK", "KWWKKWWWWWWWWK", "KWWKKWWWWWWWWK", ".KWWWWWWWWWWK", "..KKKKKKKKKK"], "vacina": ["......KK", ".....KLLK", "....KLLLLK", ".....KLLK", "....KKKKKK", "....KBBBBK", "....KBKBBK", "....KBBBBK", "....KBKBBK", "....KBBBBK", "....KKKKKK", ".....KLLK", "......KK", "......K"], "cerebro": ["", ".....KKKKK", "...KKIIIIIKK", "..KIIKIIKIIIK", ".KIIIIKIIKIIK", ".KIKIIIKIIIIK", "KIIIKIIIKIIIIK", "KIIKIIIKIIKIIK", "KIIIIKIIIKIIIK", ".KIIKIIIKIIIK", "..KIIIKIIIIK", "...KKIIIIKK", ".....KKKK"], "livro": ["", "...KKKKKKKKKK", "..KNNNKKKKNNNK", ".KNCCCNKKNCCCNK", "KNCLLCNKKNCLLCNK", "KNCCCCNKKNCCCCNK", "KNCLLLCKKCLLLCNK", "KNCCCCNKKNCCCCNK", "KNCLLCNKKNCLLCNK", "KNCCCCNKKNCCCCNK", ".KNNNNNKKNNNNNK", "..KKKKKKKKKKKK"], "bacteria": ["", "..........KKK", ".......KKKVVVK", ".....KKVVVVVvK", "..KKKVVVVVVvK", ".KVVVVVvVVvK", "KVVvVVVVvKKK", "KVVVVVvKKK", ".KKVVvKK...KK", "...KKK....K", ".........K...K", "..........K.K"], "presente": ["", "....KK....KK", "...KRRK..KRRK", "....KRRKKRRK", "..KKKKKRRKKKKK", "..KYYYKRRKYYYK", "..KKKKKRRKKKKK", "..KYYYKRRKYYYK", "..KYYYKRRKYYYK", "..KYYYKRRKYYYK", "..KYYYKRRKYYYK", "..KKKKKKKKKKKK"], "glicose": ["", ".....KKKK", "....KYYYYK", "...KYYYYYYK", "..KYYYKKYYYK", ".KYYYK..KYYYK", ".KYYK....KYYK", ".KYYYK..KYYYK", "..KYYYKKYYYK", "...KYYYYYYK", "....KYYYYK", ".....KKKK"], "ima": ["", "...KKK....KKK", "..KGGGK..KGGGK", ".KGGGGGKKGGGGGK", "KGGGKKGGGGKKGGGK", "KGGK..KKKK..KGGK", "KGGK........KGGK", "KGGK........KGGK", "KRRK........KRRK", "KRRK........KRRK", "KRRK........KRRK", ".KKK........KKK"], "nivel": ["", ".......KK", "......KVVK", ".....KVVVVK", "....KVVVVVVK", "...KVVVVVVVVK", "..KVVKKVVKKVVK", ".KKKK.KVVK.KKKK", "......KVVK", "......KVVK", "......KVVK", "......KKKK"], "antigeno": ["", ".......KK", "......KBBK", ".....KBWBBK", "....KBWBBBBK", "...KBWBBBBBBK", "..KBWBBBBBBBBK", "...KBBBBBBBBK", "....KBBBBBBK", ".....KBBBBK", "......KBBK", ".......KK"], "caveira": ["", "...KKKKKKKK", "..KLLLLLLLLK", ".KLLLLLLLLLLK", ".KLKKLLLKKLLK", ".KLKKLLLKKLLK", ".KLLLLKLLLLLK", ".KLLLKKKLLLLK", "..KLLLLLLLLK", "...KLKLKLKLK", "...KKKKKKKK"], "check": ["", ".............KK", "............KVK", "...........KVVK", "..K.......KVVK", ".KVK.....KVVK", ".KVVK...KVVK", "..KVVK.KVVK", "...KVVKVVK", "....KVVVK", ".....KVK", "......K"], "cross": ["", "..KK.......KK", ".KRRK.....KRRK", "..KRRK...KRRK", "...KRRK.KRRK", "....KRRKRRK", ".....KRRRK", "....KRRKRRK", "...KRRK.KRRK", "..KRRK...KRRK", ".KRRK.....KRRK", "..KK.......KK"], "cadeado": ["", ".....KKKKK", "....KGGGGGK", "...KGGKKKGGK", "...KGK...KGK", "...KGK...KGK", "..KKKKKKKKKKK", "..KYYYYYYYYYK", "..KYYYKKKYYYK", "..KYYYKKKYYYK", "..KYYYYKKYYYK", "..KYYYYKKYYYK", "..KKKKKKKKKKK"], "relogio": ["", ".....KKKKK", "...KKLLLLLKK", "..KLLLLKLLLLK", ".KLLLLLKLLLLLK", ".KLLLLLKLLLLLK", "KLLKLLLKLLLLLLK", "KLLLLLLKKKKLLLK", "KLLLLLLLLLLLLLK", ".KLLLLLLLLLLLK", "..KLLLLLLLLLK", "...KKLLLLLKK", ".....KKKKK"], "pause": ["", "..KKKK...KKKK", ".KLLLLK.KLLLLK", ".KLLLLK.KLLLLK", ".KLLLLK.KLLLLK", ".KLLLLK.KLLLLK", ".KLLLLK.KLLLLK", ".KLLLLK.KLLLLK", ".KLLLLK.KLLLLK", ".KLLLLK.KLLLLK", "..KKKK...KKKK"], "avanca": ["", "..K.......K", "..KK......KK", "..KLK.....KLK", "..KLLK....KLLK", "..KLLLK...KLLLK", "..KLLLLK..KLLLLK", "..KLLLK...KLLLK", "..KLLK....KLLK", "..KLK.....KLK", "..KK......KK", "..K.......K"], "alerta": ["", ".......KK", "......KYYK", "......KYYK", ".....KYYYYK", ".....KYKKYK", "....KYYKKYYK", "....KYYKKYYK", "...KYYYKKYYYK", "...KYYYKKYYYK", "..KYYYYYYYYYYK", "..KYYYYKKYYYYK", ".KYYYYYYYYYYYYK", ".KKKKKKKKKKKKKK"], "dna": ["", "..KKK......KKK", "...KBBK..KVVK", "....KBBKKVVK", ".....KYYYYK", "....KVVKKBBK", "...KVVK..KBBK", "...KVK....KBK", "...KVVK..KBBK", "....KVVKKBBK", ".....KYYYYK", "....KBBKKVVK", "...KBBK..KVVK", "..KKK......KKK"], "ovo": ["", "......KKK", "....KKCCCKK", "...KCCCCCCCK", "..KCWWCCCCCCK", "..KCWCCCCCCCK", ".KCCCCCCCCCCK", ".KCCCCCCCCCCK", ".KCCCCCCCCCCK", "..KCCCCCCCCK", "...KKCCCCKK", ".....KKKK"], "reload": ["", ".....KKKKK..KK", "...KKVVVVVKKVK", "..KVVKKKKVVVVK", "..KVK....KVVVK", ".KVK......KKKK", ".KVK", ".KVK.......KVK", "..KVK.....KVVK", "..KVVKKKKKVVK", "...KKVVVVVKK", ".....KKKKK"], "estrela": ["", ".......KK", "......KYYK", "......KYYK", ".KKKKKKYYKKKKKK", ".KYYYYYYYYYYYYK", "..KYYYYYYYYYYK", "...KYYYYYYYYK", "....KYYYYYYK", "...KYYYKKYYYK", "..KYYKK..KKYYK", "..KKK......KKK"], "trofeu": ["", "..KKKKKKKKKKKK", ".KYYYYYYYYYYYYK", "KYKYYYYYYYYYYKYK", "KYKYYYYYYYYYYKYK", "KYKKYYYYYYYYKKYK", ".KK.KYYYYYYK.KK", ".....KYYYYK", "......KYYK", "....KKKYYKKK", "...KYYYYYYYYK", "...KKKKKKKKKK"], "bandeira": ["", "..KK", "..KLKKKKKKKK", "..KLKWWKKWWK", "..KLKKKWWKKK", "..KLKWWKKWWK", "..KLKKKWWKKK", "..KLKWWKKWWK", "..KLKKKKKKKK", "..KLK", "..KLK", ".KKLKK"], "microscopio": ["", ".........KKK", "........KSSSK", ".......KSSSK", "......KSSSK", "....KKSSKK", "...KBBSSK", "....KBSSK", ".....KSSK", "....KKSSKK", "..KKLLLLLLKK", ".KLLLLLLLLLLK", ".KKKKKKKKKKKK"], "placa": ["", "...KKKKKKKKKK", "..KLLLLLLLLLLK", ".KLCCCCCCCCCCLK", "KLCCVCCCCVCCCCLK", "KLCCCCCVCCCCVCLK", "KLCVCCCCCCVCCCLK", "KLCCCCVCCCCCCCLK", "KLCCCCCCCVCCCCLK", ".KLCCCCCCCCCCLK", "..KLLLLLLLLLLK", "...KKKKKKKKKK"], "frasco": ["", "....KKKKKK", "....KLLLLK", ".....KLLK", ".....KLLK", "....KLLLLK", "...KLBBBBLK", "..KLBBBBBBLK", "..KLBBBBBBLK", "..KLBBBBBBLK", "...KLBBBBLK", "....KKKKKK"], "explosao": ["", "...K...K....K", "..KYK.KOK..KYK", "...KYKOOKKKYK", "....KOOOOOOK", "KYKKOOWWWOOKKYK", ".KOOOWWWWWOOOK", ".KOOOWWWWWOOOK", "KYKKOOWWWOOKKYK", "....KOOOOOOK", "...KYKOOKKKYK", "..KYK.KOK..KYK"], "fago": ["", ".....KKKKKK", "...KKBBBBBBKK", "..KBBBBKKBBBBK", ".KBBBKK..KKBBBK", ".KBBK..KK..KBBK", "KBBK..KOOK..KBBK", "KBBK..KOOK..KBBK", ".KBBK..KK..KBBK", ".KBBBKK..KKBBBK", "..KBBBBKKBBBBK", "...KKBBBBBBKK", ".....KKKKKK"], "lanca": ["", "...........KK", "..........KPPK", ".........KPWPK", "........KPWPK", ".......KPWPK", "......KPWPK", ".....KPWPK", "....KPWPK", "...KKPPK", "..KpKKK", ".KpK"], "neutro": ["", ".....KKKKK", "...KKBBBBBKK", "..KBBBBBBBBBK", ".KBBpppBBpppBK", ".KBBpppBBpppBK", "KBBBBpKKpBBBBBK", "KBBBBBppBBBBBBK", "KBBBpppBBBBBBBK", ".KBBpppBBBBBBK", "..KKBBBBBBBKK", "....KKKKKKK"], "anticorpo": ["", "..KK........KK", "..KYK......KYK", "...KYK....KYK", "....KYK..KYK", ".....KYKKYK", "......KYYK", "......KYYK", "......KYYK", ".....KKYYKK", ".....KYYYYK", ".....KKKKKK"], "antena": ["", ".....KKKKKK", "...KKVVVVVVKK", "..KVVKKKKKKVVK", ".KVVK......KVVK", ".KVK...KK...KVK", "KVVK..KVVK..KVVK", "KVVK..KVVK..KVVK", ".KVK...KK...KVK", ".KVVK......KVVK", "..KVVKKKKKKVVK", "...KKVVVVVVKK", ".....KKKKKK"], "linfocito": ["", ".....KKKKK", "...KKVVVVVKK", "..KVVVVVVVVVK", ".KVVVvvvvvVVVK", ".KVVvvvvvvvVVK", "KVVVvvvvvvvVVVK", "KVVVvvvvvvvVVVK", ".KVVvvvvvvvVVK", ".KVVVvvvvvVVVK", "..KKVVVVVVVKK", "....KKKKKKK"], "eosinofilo": ["", ".....KKKKK", "...KKOOOOOKK", "..KOOoOOoOOOK", ".KOOOOOOOOoOOK", ".KOoOOppOOOOOK", "KOOOOppppOOoOK", "KOoOOppppOOOOK", ".KOOOOppOOoOOK", ".KOOoOOOOOOOK", "..KKOOOOOOKK", "....KKKKKK"], "termometro": ["", "......KKK", ".....KLLLK", ".....KLRLK", ".....KLRLK", ".....KLRLK", ".....KLRLK", "....KLLRLLK", "...KLRRRRRLK", "...KLRRRRRLK", "....KLRRRLK", ".....KKKKK"], "ondas": ["", "............KK", ".........KK.KLK", "......KK.KLK.KLK", "...KK.KLK.KLKKLK", "KK.KLK.KLKKLKKLK", "KLKKLKKLKKLKKLK", "KLKKLKKLKKLKKLK", "KLKKLKKLKKLKKLK", "KLKKLKKLKKLKKLK", "KKKKKKKKKKKKKK"], "lisossomo": ["", ".....KKKKK", "...KKPPPPPKK", "..KPPPPPPPPPK", ".KPPWPPPPPPPPK", ".KPWPPppPPpPPK", "KPPPPppppPPPPPK", "KPPPPppppPPpPPK", ".KPPpPppPPPPPK", ".KPPPPPPPPPPPK", "..KKPPPPPPPKK", "....KKKKKKK"], "alvo": ["", ".....KKKKK", "...KKLLLLLKK", "..KLLKKKKKLLK", ".KLLKRRRRRKLLK", ".KLKRRKKKRRKLK", "KLLKRKRRRKRKLLK", "KLLKRKRRRKRKLLK", ".KLKRRKKKRRKLK", ".KLLKRRRRRKLLK", "..KLLKKKKKLLK", "...KKLLLLLKK", ".....KKKKK"], "raio": ["", "........KKK", ".......KYYK", "......KYYK", ".....KYYK", "....KYYKKKK", "...KYYYYYYK", "...KKKKYYK", "......KYYK", ".....KYYK", "....KYYK", "....KKK"], "cracha": ["", "......KKKK", "..KKKKKKKKKKKK", ".KBBBBBBBBBBBBK", ".KBKKKKBBBBBBBK", ".KBKLLKBYYYYYBK", ".KBKLLKBBBBBBBK", ".KBKKKKBYYYYYBK", ".KBBBBBBBBBBBBK", ".KBYYYYYYYYYYBK", ".KBBBBBBBBBBBBK", "..KKKKKKKKKKKK"], "leite": ["", "....KKKKKKKK", "....KLLLLLLK", "....KWWWWWWK", "....KWWWWWWK", "....KWWWWWWK", ".....KWWWWK", ".....KWWWWK", ".....KWWWWK", ".....KWWWWK", ".....KLLLLK", ".....KKKKKK"], "frango": ["", "......KKKKK", "....KKNNNNNK", "...KNNNNNNNNK", "..KNNnNNNNNNK", "..KNNNNNNNNK", "..KNNNNNNNK", "...KNNNNKK", "....KNNK", "...KLKKLK", "..KLLKKLLK", "..KKK..KKK"], "pao": ["", "....KKKKKKK", "..KKNNNNNNNKK", ".KNNNNNNNNNNNK", "KNNnNNnNNnNNNNK", "KNNNNNNNNNNNNNK", "KNCCCCCCCCCCCNK", "KNCCCCCCCCCCCNK", "KNNCCCCCCCCCNNK", ".KNNNNNNNNNNNK", "..KKNNNNNNNKK", "....KKKKKKK"], "sorvete": ["", "....KKKKKK", "..KKIIIIIIKK", ".KIIIIIIIIIIK", ".KIIICCCIIIIK", ".KIIIIIIIIIIK", "..KKIIIIIIKK", "...KNNNNNNK", "....KNnNnNK", ".....KNnNK", "......KNK", ".......K"], "jejum": ["", "........KKKKKK", "........KWWWWK", "........KKKWWK", ".........KWWK", "........KWWKK", "........KWWWWK", "..KKKK..KKKKKK", "..KWWK", "..KKWK", "..KWKK", "..KWWK", "..KKKK"], "mouse": ["", ".....KKKK", "...KKLLLLKK", "..KLLLKLLLLK", "..KLLLKLLLLK", "..KLLKKKLLLK", "..KLLLLLLLLK", "..KLLLLLLLLK", "..KLLLLLLLLK", "...KLLLLLLK", "....KKKKKK"], "festa": ["", "..KK.....K", "..KRK...KYK..KK", "..KK..KK.K..KBK", ".....KVK.....KK", "..KK..KK...KK", ".KPK......KOK", "..KK.......KK", "....KK..KK", "...KIK.KVK", "....KK..KK"], "gota": ["", ".....KKKKK", "...KKYYYYYKK", "..KYWYYYYYYYK", "..KYWYYYYYYYK", ".KYYYYYYYYYYYK", ".KYYYYYYYYYYYK", ".KYYYYYYYYYYYK", "..KYYYYYYYYYK", "...KKYYYYYKK", ".....KKKKK"], "joystick": ["", ".......KK", "......KRRK", "......KRRK", "......KRRK", "...KKKKKKKKKK", "..KLLLLLLLLLLK", ".KLLKLKLLKKLLLK", ".KLKKKKLLKKKLLK", ".KLLKLKLLKKLLLK", "..KLLLLLLLLLLK", "...KKKKKKKKKK"], "som": ["", "......KK...K.K", ".....KLK..K...K", "...KKLLK.K.KK.K", "..KLLLLK.K.KK.K", "..KLLLLK.K.KK.K", "..KLLLLK..K...K", "...KKLLK...K.K", ".....KLK", "......KK"], "mudo": ["", "......KK", ".....KLK..K...K", "...KKLLK...K.K", "..KLLLLK....K", "..KLLLLK...K.K", "..KLLLLK..K...K", "...KKLLK", ".....KLK", "......KK"], "mao": ["", "....KK", "...KWWK.KK.KK", "...KWWKKWWKWWK", "...KWWKWWKWWKK", ".KK.KWWWWWWWWK", "KWWKKWWWWWWWWK", "KWWWWWWWWWWWWK", ".KWWWWWWWWWWK", "..KWWWWWWWWK", "...KWWWWWWK", "...KKKKKKKK"], "pseudopode": ["", "..........KKK", ".....KKKKKBBK", "...KKBBBBBBK", "..KBBBBBBKK", ".KBBBppBBBKKK", "KBBBppppBBBBBK", "KBBBppppBBBBBBK", ".KBBBppBBBBBKK", "..KBBBBBBBBK", "...KKBBBBKK", ".....KKKK"], "telacheia": ["", ".KKKKKK..KKKKKK", ".KLLLLK..KLLLLK", ".KLKKKK..KKKKLK", ".KLK........KLK", ".KKK........KKK", "", "", ".KKK........KKK", ".KLK........KLK", ".KLKKKK..KKKKLK", ".KLLLLK..KLLLLK", ".KKKKKK..KKKKKK"], "janela": ["", "....KKKK..KKKK", "....KLLK..KLLK", "....KLKKKKKKLK", "....KLLLLLLLLK", ".....KKKKKKKK", "", ".....KKKKKKKK", "....KLLLLLLLLK", "....KLKKKKKKLK", "....KLLK..KLLK", "....KKKK..KKKK"]};
+    const cache = {};
+    // devolve um canvas com o ícone desenhado em blocos inteiros (sem suavização)
+    function canvas(nome, px, trocas) {
+      const z = Math.max(1, Math.round((px || 16) / 16)), g = MAPA[nome];
+      const ch = nome + ':' + z + (trocas ? ':' + JSON.stringify(trocas) : '');
+      if (cache[ch]) return cache[ch];
+      const c = document.createElement('canvas'); c.width = c.height = 16 * z;
+      const x = c.getContext('2d');
+      if (g) for (let y = 0; y < g.length; y++) { const lin = g[y];
+        for (let i = 0; i < lin.length; i++) { const k = lin[i]; if (k === '.') continue;
+          const cor = (trocas && trocas[k]) || PALETA[k]; if (!cor) continue;
+          x.fillStyle = cor; x.fillRect(i * z, y * z, z, z); } }
+      cache[ch] = c; return c;
+    }
+    const urls = {};
+    function url(nome, px, trocas) {
+      const k = nome + ':' + px + (trocas ? ':' + JSON.stringify(trocas) : '');
+      return urls[k] || (urls[k] = canvas(nome, px, trocas).toDataURL());
+    }
+    // <img> pronto para usar no HTML
+    function img(nome, px, extra) {
+      const z = Math.max(1, Math.round((px || 16) / 16)), s = 16 * z;  // só escala inteira, senão borra
+      return `<img class="pxi" src="${url(nome, s)}" width="${s}" height="${s}" alt="" ${extra || ''}>`;
+    }
+    // desenha num contexto de jogo, alinhado ao pixel
+    function draw(g, nome, x, y, px, trocas) {
+      const c = canvas(nome, px, trocas), s = c.width;
+      const ant = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
+      g.drawImage(c, Math.round(x - s / 2), Math.round(y - s / 2));
+      g.imageSmoothingEnabled = ant;
+    }
+    // desenha no mundo com 1 pixel do ícone = 1 pixel do jogo
+    function mundo(g, nome, x, y, esc) {
+      const c = canvas(nome, 16), w = 16 * esc;
+      const ant = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
+      g.drawImage(c, Math.round(x - w / 2), Math.round(y - w / 2), w, w);
+      g.imageSmoothingEnabled = ant;
+    }
+    // gota de nutriente em outra cor (glicose amarela, lactose branca, triptofano roxo)
+    const gota = cor => `<img class="pxi" src="${url('gota', 16, { Y: cor, W: '#ffffff' })}" width="16" height="16" alt="">`;
+    // estrelas de desempenho: cheias e vazias, no mesmo desenho
+    const estrelas = (n, de, px) => { px = px || 16; const z = 16 * Math.max(1, Math.round(px / 16)); let h = '';
+      for (let i = 0; i < de; i++) h += `<img class="pxi" src="${url('estrela', px, i < n ? null : { Y: '#3c3446', y: '#2b2535', K: '#241f2e' })}" width="${z}" height="${z}" alt="">`;
+      return h; };
+    return { canvas, url, img, draw, mundo, gota, estrelas, PALETA, MAPA };
+  })();
+
 (() => {
   // ================= Som (gerado por código com a Web Audio API) =================
   // Versão com instrumentos "orquestrais" simples: harpa, cordas, coro, flauta, tímpano e reverb.
@@ -202,7 +483,7 @@
   })();
   function midi(n) { return 440 * Math.pow(2, (n - 69) / 12); }
   const soundBtn = document.getElementById('soundBtn');
-  function updateSoundButton() { if (soundBtn) { soundBtn.textContent = Sound.muted ? '🔇 Som desligado (M)' : '🔊 Som ligado (M)'; soundBtn.setAttribute('aria-pressed', String(!Sound.muted)); } }
+  function updateSoundButton() { if (soundBtn) { soundBtn.innerHTML = (typeof PX !== 'undefined' ? PX.img(Sound.muted ? 'mudo' : 'som', 16) + ' ' : '') + (Sound.muted ? 'Som desligado (M)' : 'Som ligado (M)'); soundBtn.setAttribute('aria-pressed', String(!Sound.muted)); } }
   if (soundBtn) soundBtn.addEventListener('click', () => { Sound.ensure(); Sound.toggle(); soundBtn.blur(); });
   updateSoundButton();
   addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat) { Sound.ensure(); Sound.toggle(); } });
@@ -222,46 +503,85 @@
 
   // cada arma tem 5 níveis; L(n) devolve os parâmetros do nível n (1..5)
   const WEAPONS = {
-    fago: { n: 'Fagocitose', i: '🫧', col: '#ffd166', d: 'Pseudópodes engolem os patógenos mais próximos. Bactérias encapsuladas escapam, a não ser que estejam opsonizadas.',
+    fago: { n: 'Fagocitose', i: 'fago', col: '#ffd166', d: 'Pseudópodes engolem os patógenos mais próximos. Bactérias encapsuladas escapam, a não ser que estejam opsonizadas.',
       L: n => ({ cd: [.8, .72, .64, .56, .48][n - 1], dmg: [14, 18, 22, 27, 32][n - 1], r: [90, 98, 106, 115, 125][n - 1], cnt: [2, 3, 3, 4, 5][n - 1] }),
       up: ['', '+1 alvo, mais dano', 'mais rápido e alcance maior', '+1 alvo', '+1 alvo, muito mais rápido'] },
-    ros: { n: 'Explosão respiratória', i: '💥', col: '#ff8fab', d: 'A NADPH oxidase produz espécies reativas de oxigênio: uma aura que fere tudo o que chega perto.',
+    ros: { n: 'Explosão respiratória', i: 'explosao', col: '#ff8fab', d: 'A NADPH oxidase produz espécies reativas de oxigênio: uma aura que fere tudo o que chega perto.',
       L: n => ({ cd: .5, dmg: [5, 6, 8, 10, 13][n - 1], r: [70, 82, 95, 110, 128][n - 1] }),
       up: ['', 'aura maior', 'mais dano', 'aura maior', 'aura enorme e mais forte'] },
-    lisozima: { n: 'Lisozima', i: '🧪', col: '#9be7ff', d: 'Enzima que quebra o peptidoglicano da parede bacteriana. Um jato em leque; dano dobrado contra Gram-positivas.',
+    lisozima: { n: 'Lisozima', i: 'frasco', col: '#9be7ff', d: 'Enzima que quebra o peptidoglicano da parede bacteriana. Um jato em leque; dano dobrado contra Gram-positivas.',
       L: n => ({ cd: [1.3, 1.2, 1.05, .95, .85][n - 1], dmg: [16, 20, 25, 30, 36][n - 1], r: [140, 150, 165, 180, 200][n - 1], arc: [.7, .8, .9, 1.05, 1.2][n - 1] }),
       up: ['', 'mais dano', 'leque mais largo', 'mais alcance', 'mais rápido e mais forte'] },
-    complemento: { n: 'Complemento (MAC)', i: '🗡️', col: '#c3a6ff', d: 'Proteínas do soro formam o complexo de ataque à membrana, que perfura os patógenos em linha. O C3b deixa os atingidos opsonizados.',
+    complemento: { n: 'Complemento (MAC)', i: 'lanca', col: '#c3a6ff', d: 'Proteínas do soro formam o complexo de ataque à membrana, que perfura os patógenos em linha. O C3b deixa os atingidos opsonizados.',
       L: n => ({ cd: [1.6, 1.45, 1.3, 1.15, 1.0][n - 1], dmg: [20, 24, 28, 34, 40][n - 1], pierce: [2, 3, 3, 4, 6][n - 1], cnt: [1, 1, 2, 2, 3][n - 1], spd: 420 }),
       up: ['', 'atravessa mais alvos', '+1 lança', 'mais dano', '+1 lança, atravessa tudo'] },
-    neutro: { n: 'Neutrófilos', i: '🔵', col: '#7fb8ff', d: 'Você libera quimiocinas e chama neutrófilos do sangue. Eles caçam sozinhos e, ao morrer, soltam redes de DNA (NETs) que prendem os patógenos.',
+    neutro: { n: 'Neutrófilos', i: 'neutro', col: '#7fb8ff', d: 'Você libera quimiocinas e chama neutrófilos do sangue. Eles caçam sozinhos e, ao morrer, soltam redes de DNA (NETs) que prendem os patógenos.',
       L: n => ({ cd: [7, 6.5, 6, 5.5, 5][n - 1], cnt: [1, 2, 2, 3, 4][n - 1], dmg: [14, 16, 20, 24, 28][n - 1], life: [7, 8, 8, 9, 10][n - 1] }),
       up: ['', '+1 neutrófilo', 'mais dano', '+1 neutrófilo', '+1 neutrófilo, vivem mais'] },
-    anticorpo: { n: 'Anticorpos (IgG)', i: '🔱', col: '#ffe08a', d: 'Projéteis que perseguem o alvo. Opsonizam (a fagocitose ganha +60% de dano e engole encapsuladas) e neutralizam vírus (dano dobrado).',
+    anticorpo: { n: 'Anticorpos (IgG)', i: 'anticorpo', col: '#ffe08a', d: 'Projéteis que perseguem o alvo. Opsonizam (a fagocitose ganha +60% de dano e engole encapsuladas) e neutralizam vírus (dano dobrado).',
       L: n => ({ cd: [1.4, 1.3, 1.2, 1.05, .9][n - 1], dmg: [9, 11, 13, 15, 18][n - 1], cnt: [2, 3, 3, 4, 6][n - 1], spd: 300 }),
       up: ['', '+1 anticorpo', 'mais dano', '+1 anticorpo', '+2 anticorpos, mais rápidos'] },
-    interferon: { n: 'Interferon', i: '📡', col: '#7bd389', d: 'Alerta antiviral: um pulso que destrói vírus (dano triplo), cura células infectadas e deixa os vírus lentos.',
+    interferon: { n: 'Interferon', i: 'antena', col: '#7bd389', d: 'Alerta antiviral: um pulso que destrói vírus (dano triplo), cura células infectadas e deixa os vírus lentos.',
       L: n => ({ cd: [4.5, 4.2, 3.8, 3.4, 3], dmg: [12, 15, 18, 22, 26][n - 1], r: [170, 190, 210, 235, 265][n - 1] }),
       up: ['', 'pulso maior', 'mais dano', 'mais frequente', 'pulso enorme'] },
-    cd8: { n: 'Linfócitos T CD8', i: '🟢', col: '#5fe3a1', d: 'Linfócitos citotóxicos giram ao seu redor e matam na hora as células infectadas por vírus.',
+    cd8: { n: 'Linfócitos T CD8', i: 'linfocito', col: '#5fe3a1', d: 'Linfócitos citotóxicos giram ao seu redor e matam na hora as células infectadas por vírus.',
       L: n => ({ cnt: [2, 2, 3, 3, 4][n - 1], dmg: [12, 15, 18, 21, 25][n - 1], r: [70, 78, 86, 94, 104][n - 1], spd: [2.4, 2.6, 2.8, 3.0, 3.3][n - 1] }),
       up: ['', 'mais dano', '+1 linfócito', 'mais rápidos', '+1 linfócito'] },
-    eos: { n: 'Eosinófilos', i: '🔶', col: '#ff9f6b', only: 5, d: 'Chamados pelos linfócitos Th2 e guiados por IgE, grudam em vermes grandes demais para engolir e liberam o conteúdo dos grânulos (proteína básica principal). Dano triplo contra helmintos (e ainda mais se o verme estiver marcado por anticorpos).',
+    eos: { n: 'Eosinófilos', i: 'eosinofilo', col: '#ff9f6b', only: 5, d: 'Chamados pelos linfócitos Th2 e guiados por IgE, grudam em vermes grandes demais para engolir e liberam o conteúdo dos grânulos (proteína básica principal). Dano triplo contra helmintos (e ainda mais se o verme estiver marcado por anticorpos).',
       L: n => ({ cd: [1.5, 1.35, 1.2, 1.05, .9][n - 1], dmg: [14, 18, 22, 27, 33][n - 1], cnt: [2, 3, 3, 4, 5][n - 1], spd: 260 }),
       up: ['', '+1 eosinófilo', 'mais dano', '+1 eosinófilo', '+1 eosinófilo, muito mais forte'] },
-    febre: { n: 'Febre (IL-1, TNF)', i: '🌡️', col: '#ff7b54', d: 'Citocinas avisam o cérebro e a temperatura sobe. A cada pulso, todos os patógenos na tela levam dano e ficam mais lentos, mas a febre também custa um pouco da sua vida.',
+    febre: { n: 'Febre (IL-1, TNF)', i: 'termometro', col: '#ff7b54', d: 'Citocinas avisam o cérebro e a temperatura sobe. A cada pulso, todos os patógenos na tela levam dano e ficam mais lentos, mas a febre também custa um pouco da sua vida.',
       L: n => ({ cd: [3.5, 3.3, 3.1, 2.9, 2.6][n - 1], dmg: [5, 6, 8, 10, 12][n - 1], slow: [.2, .22, .25, .28, .32][n - 1], cost: [1, 1, 1, .5, .5][n - 1] }),
       up: ['', 'mais dano', 'mais lentidão', 'custa menos vida', 'pulsos mais frequentes'] },
   };
+  // ---------- fusões: arma no máximo + outra coisa avançada vira uma versão evoluída ----------
+  const FUSOES = {
+    fagolisossomo: { de: 'fago', p: 'lisossomo', lv: 3, n: 'Fagolisossomo', i: 'lisossomo', col: '#c3a6ff',
+      d: 'O fagossomo se funde ao lisossomo e o que foi engolido é digerido por enzimas ácidas. É o fim da linha da fagocitose, e o macrófago ainda aproveita o material.',
+      ef: 'mais alvos, muito mais dano e cada digestão devolve vida',
+      bonus: L => ({ dmg: L.dmg * 1.9, cnt: L.cnt + 2, r: L.r * 1.25, cd: L.cd * .7 }) },
+    oxidativo: { de: 'ros', p: 'ifng', lv: 3, n: 'Explosão oxidativa máxima', i: 'explosao', col: '#ff5d6c',
+      d: 'O IFN-γ ativa o macrófago por completo: a NADPH oxidase trabalha no máximo e o óxido nítrico entra junto. Nem a matriz do biofilme segura.',
+      ef: 'aura enorme, dano dobrado, atravessa biofilme e deixa tudo lento',
+      bonus: L => ({ dmg: L.dmg * 2, r: L.r * 1.45 }) },
+    classica: { de: 'complemento', w: 'anticorpo', lv: 3, n: 'Via clássica do complemento', i: 'lanca', col: '#ffd166',
+      d: 'O anticorpo preso ao patógeno recruta o C1q e dispara a cascata na hora certa: é a via clássica, muito mais rápida que a espontânea.',
+      ef: 'mais lanças, atravessa tudo e opsoniza sempre',
+      bonus: L => ({ dmg: L.dmg * 1.6, cnt: L.cnt + 2, pierce: 99 }) },
+    netose: { de: 'neutro', p: 'tlr', lv: 3, n: 'NETose', i: 'ondas', col: '#7fb8ff',
+      d: 'Os neutrófilos jogam fora a própria cromatina: redes de DNA com enzimas que prendem e matam bactérias. O neutrófilo morre no processo.',
+      ef: 'mais neutrófilos, que vivem mais e deixam redes maiores',
+      bonus: L => ({ dmg: L.dmg * 1.7, cnt: L.cnt + 2, life: L.life * 1.4 }) },
+    mbl: { de: 'lisozima', p: 'manose', lv: 3, n: 'Lectina ligante de manose', i: 'alvo', col: '#9be7ff',
+      d: 'A MBL reconhece o açúcar da superfície do micróbio e ativa a via das lectinas. O jato deixa de ser só enzima: vira marcação.',
+      ef: 'leque maior, dano dobrado contra qualquer bactéria e opsoniza',
+      bonus: L => ({ dmg: L.dmg * 1.8, arc: L.arc * 1.4, r: L.r * 1.2 }) },
+    memoria: { de: 'cd8', p: 'mhc', lv: 3, n: 'CD8 de memória', i: 'cracha', col: '#5fe3a1',
+      d: 'Depois do primeiro encontro, parte dos linfócitos T vira célula de memória: responde mais rápido e mais forte na segunda vez.',
+      ef: 'mais linfócitos em órbita, mais rápidos e com muito mais dano',
+      bonus: L => ({ dmg: L.dmg * 1.9, cnt: L.cnt + 1, spd: L.spd * 1.25 }) }
+  };
+  const fusaoDe = k => Object.keys(FUSOES).find(f => FUSOES[f].de === k);
+  // estatísticas da arma já com a fusão aplicada
+  function wL(k, lv) {
+    lv = lv || G.wep[k] || 1;
+    const L = WEAPONS[k].L(lv), f = fusaoDe(k);
+    if (f && G.fus && G.fus[f]) Object.assign(L, FUSOES[f].bonus(L));
+    return L;
+  }
+  const temFus = f => !!(G.fus && G.fus[f]);
+  // nome e ícone que aparecem na interface
+  const wNome = k => { const f = fusaoDe(k); return f && temFus(f) ? FUSOES[f].n : WEAPONS[k].n; };
+  const wIcone = k => { const f = fusaoDe(k); return f && temFus(f) ? FUSOES[f].i : WEAPONS[k].i; };
   const PASSIVES = {
-    tlr: { n: 'Receptores Toll-like', i: '📶', d: 'Reconhecem padrões moleculares de patógenos (PAMPs): +15% de experiência e +20% de alcance para coletar antígenos.', max: 5 },
-    lisossomo: { n: 'Lisossomos', i: '🟣', d: 'Mais lisossomos para digerir o que foi engolido: +20 de vida máxima.', max: 5 },
-    pseudo: { n: 'Citoesqueleto ágil', i: '🦶', d: 'Actina se reorganizando mais rápido: +8% de velocidade.', max: 5 },
-    glicolise: { n: 'Glicólise', i: '🍬', d: 'Energia de sobra: regenera 0,5 de vida por segundo.', max: 5 },
-    integrina: { n: 'Integrinas', i: '🧲', d: 'Adesão e ativação mais rápidas: −7% no tempo de recarga de todas as armas.', max: 5 },
-    manose: { n: 'Receptor de manose', i: '🎯', d: 'Reconhece açúcares da superfície de bactérias e fungos: +10% de dano.', max: 5 },
-    ifng: { n: 'Ativação por IFN-γ', i: '⚡', d: 'Linfócitos T auxiliares liberam interferon-gama e "ativam" você: a fagocitose passa a matar patógenos que vivem dentro de macrófagos, como o bacilo da tuberculose. +10% de dano da fagocitose.', max: 3 },
-    mhc: { n: 'Apresentação de antígeno (MHC II)', i: '🪪', d: 'Você mostra pedaços dos patógenos a linfócitos T e B: +1 projétil para anticorpos, complemento e neutrófilos.', max: 2 },
+    tlr: { n: 'Receptores Toll-like', i: 'ondas', d: 'Reconhecem padrões moleculares de patógenos (PAMPs): +15% de experiência e +20% de alcance para coletar antígenos.', max: 5 },
+    lisossomo: { n: 'Lisossomos', i: 'lisossomo', d: 'Mais lisossomos para digerir o que foi engolido: +20 de vida máxima.', max: 5 },
+    pseudo: { n: 'Citoesqueleto ágil', i: 'pseudopode', d: 'Actina se reorganizando mais rápido: +8% de velocidade.', max: 5 },
+    glicolise: { n: 'Glicólise', i: 'glicose', d: 'Energia de sobra: regenera 0,5 de vida por segundo.', max: 5 },
+    integrina: { n: 'Integrinas', i: 'ima', d: 'Adesão e ativação mais rápidas: −7% no tempo de recarga de todas as armas.', max: 5 },
+    manose: { n: 'Receptor de manose', i: 'alvo', d: 'Reconhece açúcares da superfície de bactérias e fungos: +10% de dano.', max: 5 },
+    ifng: { n: 'Ativação por IFN-γ', i: 'raio', d: 'Linfócitos T auxiliares liberam interferon-gama e "ativam" você: a fagocitose passa a matar patógenos que vivem dentro de macrófagos, como o bacilo da tuberculose. +10% de dano da fagocitose.', max: 3 },
+    mhc: { n: 'Apresentação de antígeno (MHC II)', i: 'cracha', d: 'Você mostra pedaços dos patógenos a linfócitos T e B: +1 projétil para anticorpos, complemento e neutrófilos.', max: 2 },
   };
 
   // ---------------- patógenos ----------------
@@ -288,24 +608,33 @@
 
   // ---------------- fases ----------------
   // mix: pesos dos patógenos ao longo do tempo (início → fim)
+  // fase sem fim: a cada 2 minutos entra uma onda muito maior e um chefe novo
+  const INF = {
+    id: 6, inf: true, n: 'Modo infinito', sub: 'Até você cair.', bg: ['#1a1024', '#241533', '#2f1c42'], T: 120, cells: 0,
+    bosses: ['staph', 'sepse', 'tbboss', 'mega', 'super', 'tenia'],
+    mix: t => ({ coco: 6, bacilo: 5, pneumo: 2 + 3 * t, virus: 3 + 3 * t, candida: 1 + 2 * t, tb: 2 * t, biofilme: 1.5 * t }),
+    intro: 'Sem cronômetro e sem fim: a infecção não para de chegar. A cada <b>2 minutos</b> vem uma <b>onda</b> muito maior e um chefe novo, e os anteriores continuam no mapa. Quanto tempo você aguenta?',
+    outro: 'O corpo não aguentou para sempre, mas cada minuto a mais é tecido salvo.'
+  };
+  const TODAS = () => [...STAGES, INF];
   const STAGES = [
-    { id: 1, n: 'Ferida na pele', sub: 'Um prego enferrujado abriu a porta.', bg: ['#3a1f24', '#4a2a2f', '#5c3439'], T: 240, boss: 'staph',
+    { id: 1, n: 'Ferida na pele', sub: 'Um prego enferrujado abriu a porta.', bg: ['#3a1f24', '#4a2a2f', '#5c3439'], T: 300, boss: 'staph',
       mix: t => ({ coco: 6, bacilo: 1 + 3 * t }), cells: 0,
       intro: 'Um corte na pele deixou bactérias entrarem. Você é um <b>macrófago</b> que mora no tecido: o primeiro a chegar. Mova-se com <b>WASD</b>, setas ou arrastando o dedo; as armas disparam sozinhas. Colete os <b>antígenos</b> (cristais) para subir de nível.',
       outro: 'A infecção local foi contida. Na vida real, macrófagos e neutrófilos fazem isso em horas, e a inflamação (calor, rubor, inchaço, dor) é o sinal de que estão trabalhando.' },
-    { id: 2, n: 'Corrente sanguínea', sub: 'Algumas bactérias escaparam para o sangue.', bg: ['#4a0f17', '#5c141d', '#701a24'], T: 240, boss: 'sepse', flow: true,
+    { id: 2, n: 'Corrente sanguínea', sub: 'Algumas bactérias escaparam para o sangue.', bg: ['#4a0f17', '#5c141d', '#701a24'], T: 300, boss: 'sepse', flow: true,
       mix: t => ({ bacilo: 6, coco: 3, pneumo: 1 + 4 * t }), cells: 0,
       intro: 'Bactérias no sangue (bacteremia). As Gram-negativas soltam <b>endotoxina (LPS)</b> ao morrer. O pneumococo tem <b>cápsula</b>: para engoli-lo, ele precisa estar <b>opsonizado</b> por anticorpos ou complemento.',
       outro: 'Você evitou a sepse, a resposta descontrolada a uma infecção no sangue. O LPS das Gram-negativas é um dos principais gatilhos dessa "tempestade".' },
-    { id: 3, n: 'Pulmão', sub: 'Gripe, e depois uma tosse que não passa.', bg: ['#2b1d2e', '#3a2840', '#4b3452'], T: 240, boss: 'tbboss',
+    { id: 3, n: 'Pulmão', sub: 'Gripe, e depois uma tosse que não passa.', bg: ['#2b1d2e', '#3a2840', '#4b3452'], T: 300, boss: 'tbboss',
       mix: t => ({ virus: 7, pneumo: 2, tb: t > .4 ? 3 : 0 }), cells: 26,
       intro: 'Alvéolos cheios de <b>células do tecido</b>. Os vírus as infectam e as transformam em fábricas de vírus. <b>Interferon</b> e <b>linfócitos T CD8</b> são a resposta certa. No fim, o bacilo da tuberculose: sem <b>ativação por IFN-γ</b>, ele sobrevive dentro de você.',
       outro: 'A tuberculose mostra o limite da imunidade inata: o bacilo vive dentro do macrófago. Só com a ajuda dos linfócitos T (IFN-γ) o macrófago consegue matá-lo. Quando não consegue, o corpo o cerca num granuloma.' },
-    { id: 4, n: 'Linfonodo', sub: 'Onde a imunidade adaptativa nasce.', bg: ['#14262e', '#1b3340', '#234252'], T: 270, boss: 'super',
+    { id: 4, n: 'Linfonodo', sub: 'Onde a imunidade adaptativa nasce.', bg: ['#14262e', '#1b3340', '#234252'], T: 300, boss: 'super',
       mix: t => ({ coco: 3, bacilo: 3, pneumo: 2, virus: 3, candida: 2, tb: 1 }), cells: 10,
       intro: 'No linfonodo, macrófagos e células dendríticas apresentam antígenos aos linfócitos. No fim vem a <b>superbactéria</b>: ela fica resistente ao mecanismo que mais a fere. Diversifique.',
       outro: 'Resistência a antibióticos é seleção natural: quando um único mecanismo mata quase tudo, os poucos resistentes sobrevivem e se multiplicam. Atacar por vários caminhos ao mesmo tempo atrasa a resistência. Vale para o sistema imune e para a terapia combinada com antibióticos.' },
-    { id: 5, n: 'Intestino', sub: 'A batalha final: algo enorme vive aqui.', bg: ['#2e2a14', '#3d371c', '#4f4624'], T: 270, boss: 'tenia',
+    { id: 5, n: 'Intestino', sub: 'A batalha final: algo enorme vive aqui.', bg: ['#2e2a14', '#3d371c', '#4f4624'], T: 300, boss: 'tenia',
       mix: t => ({ candida: 4, coco: 3, bacilo: 3, biofilme: t > .25 ? .5 : 0, proglote: t > .5 ? 1 : 0 }), cells: 12,
       intro: 'Antibióticos mataram a microbiota que protegia o intestino, e a <b>Candida</b> cresce; os <b>biofilmes</b> resistem à explosão respiratória. E alguém comeu carne de porco malcozida: no fim, vem algo grande demais para engolir.',
       outro: 'Helmintos como a tênia são milhares de vezes maiores que um macrófago: fagocitar é impossível. Contra eles, o corpo usa a <b>resposta Th2</b>: linfócitos Th2 liberam IL-4, IL-5 e IL-13, plasmócitos produzem <b>IgE</b>, <b>eosinófilos</b> atacam com o conteúdo dos grânulos, mastócitos liberam histamina e o intestino produz mais muco e se contrai para expulsar o verme. A mesma via, desregulada, causa as alergias.' },
@@ -313,12 +642,12 @@
 
   // ---------------- memória imunológica (melhorias permanentes) ----------------
   const META = {
-    vida: { n: 'Vida', i: '❤️', d: '+10% de vida máxima', max: 5, cost: l => 20 + 15 * l },
-    dano: { n: 'Dano', i: '⚔️', d: '+6% de dano', max: 5, cost: l => 25 + 20 * l },
-    veloc: { n: 'Velocidade', i: '🦶', d: '+5% de velocidade', max: 3, cost: l => 20 + 20 * l },
-    xp: { n: 'Aprendizado', i: '📈', d: '+10% de experiência', max: 3, cost: l => 25 + 25 * l },
-    reroll: { n: 'Rerrolar', i: '🎲', d: '+1 troca das opções ao subir de nível', max: 3, cost: l => 30 + 30 * l },
-    vacina: { n: 'Vacina', i: '💉', d: 'Uma vez por partida, você volta à vida com metade da vida máxima', max: 1, cost: () => 120 },
+    vida: { n: 'Vida', i: 'vida', d: '+10% de vida máxima', max: 5, cost: l => 20 + 15 * l },
+    dano: { n: 'Dano', i: 'dano', d: '+6% de dano', max: 5, cost: l => 25 + 20 * l },
+    veloc: { n: 'Velocidade', i: 'veloc', d: '+5% de velocidade', max: 3, cost: l => 20 + 20 * l },
+    xp: { n: 'Aprendizado', i: 'xp', d: '+10% de experiência', max: 3, cost: l => 25 + 25 * l },
+    reroll: { n: 'Rerrolar', i: 'reroll', d: '+1 troca das opções ao subir de nível', max: 3, cost: l => 30 + 30 * l },
+    vacina: { n: 'Vacina', i: 'vacina', d: 'Uma vez por partida, você volta à vida com metade da vida máxima', max: 1, cost: () => 120 },
   };
 
   const CODEX_EXTRA = {
@@ -350,10 +679,11 @@
     };
   }
   function newRun(stageId) {
-    const st = STAGES[stageId - 1];
+    const st = stageId === 6 ? INF : STAGES[stageId - 1];
     G = { st, t: 0, p: { x: 0, y: 0, hp: 100, r: 22, inv: 0, fx: 1, fy: 0, hurt: 0, wob: 0 }, en: [], pr: [], gems: [], picks: [], allies: [], nets: [], clouds: [], cells: [], fx: [], nums: [],
       wep: { fago: 1 }, pas: {}, wt: {}, lvl: 1, xp: 0, kills: 0, dmgBy: {}, spawnAcc: 0, boss: null, bossOn: false, ended: false, pending: 0,
-      rerolls: metaLv('reroll'), revived: false, orbA: 0, cleared: false, seen: {}, bossWin: [], resist: {}, adaptT: 0 };
+      rerolls: metaLv('reroll'), revived: false, orbA: 0, cleared: false, seen: {}, bossWin: [], resist: {}, adaptT: 0, fus: {}, bossesVindos: 0 };
+    vistoNaImuno('w:fago');
     const S = stats(); G.p.hp = S.maxhp;
     for (let i = 0; i < st.cells; i++) G.cells.push(newCell(rnd(150, 900)));
     prog.runs++; saveProg();
@@ -378,12 +708,16 @@
     return spawnEnemy(k, G.p.x + Math.cos(a) * R, G.p.y + Math.sin(a) * R, o);
   }
   function spawner(dt) {
-    const f = G.t / G.st.T;
-    const rate = (G.bossOn ? .5 : 1) * (.7 + 3.4 * Math.pow(Math.min(f, 1.2), 1.3)) * (1 + .12 * (G.st.id - 1));
+    const inf = !!G.st.inf;
+    // no modo infinito a "onda" é o número de blocos de 2 minutos já vividos
+    const onda = inf ? Math.floor(G.t / 120) : 0;
+    const f = inf ? Math.min(1.2, (G.t % 120) / 120 + onda * .25) : G.t / G.st.T;
+    const rate = (G.bossOn && !inf ? .5 : 1) * (.7 + 3.4 * Math.pow(Math.min(f, 1.2), 1.3)) * (1 + .12 * (G.st.id - 1))
+      * (inf ? 1 + 1.15 * onda : 1);   // cada onda traz muito mais gente
     G.spawnAcc += rate * dt;
     while (G.spawnAcc >= 1) {
       G.spawnAcc--;
-      if (G.en.length > 300) break;
+      if (G.en.length > (inf ? 420 : 300)) break;
       const mix = G.st.mix(Math.min(f, 1)); let tot = 0; for (const v of Object.values(mix)) tot += v;
       let r = Math.random() * tot, k = 'coco';
       for (const [kk, v] of Object.entries(mix)) { r -= v; if (r <= 0) { k = kk; break; } }
@@ -391,9 +725,21 @@
       if (k === 'coco' && Math.random() < .3) { const a = rnd(0, 6.283), R = viewR() + 60, x = G.p.x + Math.cos(a) * R, y = G.p.y + Math.sin(a) * R; for (let i = 0; i < 3; i++) spawnEnemy('coco', x + rnd(-25, 25), y + rnd(-25, 25)); }
       else spawnRing(k, { elite });
     }
-    if (!G.bossOn && G.t >= G.st.T) {
+    if (inf) {
+      // um chefe novo a cada 2 minutos; os anteriores continuam vivos
+      const quantos = Math.floor(G.t / 120) + 1;
+      if (quantos > (G.bossesVindos || 0)) {
+        G.bossesVindos = quantos;
+        const bk = G.st.bosses[(quantos - 1) % G.st.bosses.length];
+        const b = spawnRing(bk, { hpf: 1 + .6 * Math.floor((quantos - 1) / G.st.bosses.length) });
+        G.boss = b; G.bossOn = true;
+        G.banner = { ic: 'alerta', t: `Onda ${quantos}: ${BOSSES[bk].n}`, s: BOSSES[bk].d, life: 5 };
+        if (BOSSES[bk].worm) makeWorm(b);
+        sfx.boss();
+      }
+    } else if (!G.bossOn && G.t >= G.st.T) {
       G.bossOn = true; const b = spawnRing(G.st.boss); G.boss = b;
-      G.banner = { t: `⚠️ ${BOSSES[G.st.boss].n}`, s: BOSSES[G.st.boss].d, life: 5 };
+      G.banner = { ic: 'alerta', t: BOSSES[G.st.boss].n, s: BOSSES[G.st.boss].d, life: 5 };
       if (BOSSES[G.st.boss].worm) makeWorm(b);
       sfx.boss();
     }
@@ -414,7 +760,7 @@
     }
     // a resposta Th2 chega
     G.wep.eos = Math.min(5, (G.wep.eos || 0) + 2); G.wt.eos = .5;
-    setTimeout(() => { if (G && !G.ended) G.banner = { t: '🔶 Resposta Th2: eosinófilos a caminho!', s: 'Linfócitos Th2 liberam IL-5 e chamam eosinófilos; a IgE marca o verme. Fagocitar não adianta.', life: 6 }; }, 5200);
+    setTimeout(() => { if (G && !G.ended) G.banner = { ic: 'eosinofilo', t: 'Resposta Th2: eosinófilos a caminho!', s: 'Linfócitos Th2 liberam IL-5 e chamam eosinófilos; a IgE marca o verme. Fagocitar não adianta.', life: 6 }; }, 5200);
   }
   function wormStep(e, dt) {
     const p = G.p, dist = Math.hypot(p.y - e.y, p.x - e.x);
@@ -443,7 +789,7 @@
       e.detached++;
       const live = e.segs.filter(s => s.hp > 0), cut = live.slice(-7);
       for (const s of cut) { s.hp = 0; const q = spawnEnemy('proglote', s.x, s.y, { child: true, rf: Math.min(s.r, 70) / 18 * .6 }); q.ang = s.ang; }
-      G.banner = { t: '🥚 Proglotes grávidas se soltaram!', s: 'Cada segmento da ponta carrega milhares de ovos. Elimine-os antes que se espalhem.', life: 3.5 };
+      G.banner = { ic: 'ovo', t: 'Proglotes grávidas se soltaram!', s: 'Cada segmento da ponta carrega milhares de ovos. Elimine-os antes que se espalhem.', life: 3.5 };
     }
   }
   // ---------------- dano ----------------
@@ -467,10 +813,12 @@
       if (T.includes('intra')) m *= S.ifng ? 1 + .1 * S.ifng : .15;
       else if (S.ifng) m *= 1 + .1 * S.ifng;
     }
-    if (src === 'lisozima') m *= T.includes('g+') ? 2 : T.includes('g-') ? .6 : T.includes('virus') ? .3 : 1;
+    if (src === 'lisozima') m *= temFus('mbl')
+      ? (T.includes('g+') || T.includes('g-') ? 2 : T.includes('virus') ? .6 : 1.3)   // a MBL reconhece o açúcar de qualquer micróbio
+      : (T.includes('g+') ? 2 : T.includes('g-') ? .6 : T.includes('virus') ? .3 : 1);
     if (src === 'anticorpo' && T.includes('virus')) m *= 2;
     if (src === 'interferon') m *= T.includes('virus') ? 3 : .5;
-    if (src === 'ros' && (e.k === 'biofilme' || e.k === 'mega')) m *= .4;
+    if (src === 'ros' && (e.k === 'biofilme' || e.k === 'mega') && !temFus('oxidativo')) m *= .4;
     // biofilme gigante protege quem está perto
     if (G.boss && G.boss.hp > 0 && BOSSES[G.boss.k].shield && e !== G.boss && dist2(e, G.boss) < 160 * 160) m *= .5;
     if (e.boss && G.resist[src]) m *= .25;
@@ -496,14 +844,15 @@
     if (e.boss) {
       sfx.bossDie();
       const alive = G.en.some(x => x.boss && x.hp > 0 && x !== e);
-      if (!alive) { G.cleared = true; G.ended = true; for (let i = 0; i < 30; i++) G.fx.push({ k: 'pt', x: e.x, y: e.y, vx: rnd(-200, 200), vy: rnd(-200, 200), life: 1, c: D.col }); }
+      if (!alive && G.st.inf) { G.bossOn = false; G.boss = null; G.banner = { ic: 'trofeu', t: 'Chefe derrubado!', s: 'A próxima onda já vem vindo.', life: 4 }; }
+      else if (!alive) { G.cleared = true; G.ended = true; for (let i = 0; i < 30; i++) G.fx.push({ k: 'pt', x: e.x, y: e.y, vx: rnd(-200, 200), vy: rnd(-200, 200), life: 1, c: D.col }); }
     } else sfx.kill(src);
   }
   function hurtPlayer(d) {
     const p = G.p; if (p.inv > 0 || G.ended) return;
     p.hp -= d; p.inv = .45; p.hurt = .25; sfx.hurt();
     if (p.hp <= 0) {
-      if (metaLv('vacina') && !G.revived) { G.revived = true; p.hp = stats().maxhp / 2; p.inv = 2; G.banner = { t: '💉 A vacina salvou você!', s: 'Células de memória responderam a tempo.', life: 3 }; for (const e of G.en) if (dist2(e, p) < 250 * 250 && !e.boss) hit(e, 9999, 'vacina'); return; }
+      if (metaLv('vacina') && !G.revived) { G.revived = true; p.hp = stats().maxhp / 2; p.inv = 2; G.banner = { ic: 'vacina', t: 'A vacina salvou você!', s: 'Células de memória responderam a tempo.', life: 3 }; for (const e of G.en) if (dist2(e, p) < 250 * 250 && !e.boss) hit(e, 9999, 'vacina'); return; }
       G.ended = true; G.cleared = false;
     }
   }
@@ -520,10 +869,11 @@
     if (k === 'fago') {
       const tg = nearest(L.cnt, L.r);
       for (const e of tg) { G.fx.push({ k: 'tend', x: e.x, y: e.y, life: .22, e }); hit(e, L.dmg, 'fago'); }
+      if (temFus('fagolisossomo') && tg.length) p.hp = Math.min(stats().maxhp, p.hp + 2 * tg.length);   // digestão devolve vida
       if (tg.length) sfx.gulp();
       return tg.length > 0;
     }
-    if (k === 'ros') { for (const e of G.en) if (e.hp > 0 && dist2(e, p) < (L.r + e.r) ** 2) hit(e, L.dmg, 'ros'); return true; }
+    if (k === 'ros') { for (const e of G.en) if (e.hp > 0 && dist2(e, p) < (L.r + e.r) ** 2) { hit(e, L.dmg, 'ros'); if (temFus('oxidativo')) { e.slow = Math.max(e.slow, .6); e.sf = .55; } } return true; }
     if (k === 'lisozima') {
       const a0 = Math.atan2(p.fy, p.fx);
       G.fx.push({ k: 'cone', a: a0, r: L.r, arc: L.arc, life: .25 });
@@ -565,14 +915,14 @@
   }
   function updWeapons(dt, S) {
     for (const [k, lv] of Object.entries(G.wep)) {
-      const W = WEAPONS[k], L = W.L(lv);
+      const W = WEAPONS[k], L = wL(k, lv);
       if (k === 'cd8') continue;
       G.wt[k] = (G.wt[k] ?? .3) - dt;
       if (G.wt[k] <= 0) { const ok = fire(k, L, S); G.wt[k] = ok ? L.cd * S.cd : .15; }
     }
     // linfócitos CD8 em órbita
     if (G.wep.cd8) {
-      const L = WEAPONS.cd8.L(G.wep.cd8); G.orbA += L.spd * dt;
+      const L = wL('cd8'); G.orbA += L.spd * dt;
       G.orbs = [];
       for (let i = 0; i < L.cnt; i++) {
         const a = G.orbA + i * 2 * Math.PI / L.cnt, o = { x: G.p.x + Math.cos(a) * L.r, y: G.p.y + Math.sin(a) * L.r, r: 12 };
@@ -629,7 +979,7 @@
       if (G.adaptT >= 15) {
         G.adaptT = 0; const w = {}; for (const [t, s, d] of G.bossWin) if (G.t - t < 15) w[s] = (w[s] || 0) + d;
         const top = Object.entries(w).sort((a, b) => b[1] - a[1])[0];
-        if (top) { const ks = Object.keys(G.resist); if (ks.length >= 2) delete G.resist[ks[0]]; G.resist[top[0]] = true; G.banner = { t: `🧬 A superbactéria ficou resistente a: ${(WEAPONS[top[0]] || { n: top[0] }).n}`, s: 'Seleção natural: as que resistem sobrevivem. Use outros mecanismos!', life: 4 }; sfx.adapt(); }
+        if (top) { const ks = Object.keys(G.resist); if (ks.length >= 2) delete G.resist[ks[0]]; G.resist[top[0]] = true; G.banner = { ic: 'dna', t: `A superbactéria ficou resistente a: ${(WEAPONS[top[0]] || { n: top[0] }).n}`, s: 'Seleção natural: as que resistem sobrevivem. Use outros mecanismos!', life: 4 }; sfx.adapt(); }
         G.bossWin = G.bossWin.filter(x => G.t - x[0] < 15);
       }
     }
@@ -718,21 +1068,41 @@
     }
   }
   // ---------------- subir de nível ----------------
+  // fusões disponíveis agora: arma no nível 5 + a outra peça no nível pedido
+  function fusoesProntas() {
+    const out = [];
+    for (const [f, F] of Object.entries(FUSOES)) {
+      if (temFus(f)) continue;
+      if ((G.wep[F.de] || 0) < 5) continue;
+      const outro = F.p ? (G.pas[F.p] || 0) : (G.wep[F.w] || 0);
+      if (outro < F.lv) continue;
+      out.push({ t: 'f', k: f });
+    }
+    return out;
+  }
   function choices() {
     const out = [], nW = Object.keys(G.wep).length, nP = Object.keys(G.pas).length;
+    const fus = fusoesProntas();
     for (const [k, W] of Object.entries(WEAPONS)) { const lv = G.wep[k] || 0; if (lv >= 5) continue; if (W.only && W.only !== G.st.id) continue; if (!lv && nW >= 6 && !W.only) continue; out.push({ t: 'w', k, lv, w: W.only ? 4 : lv ? 3 : 2 }); }
     for (const [k, P] of Object.entries(PASSIVES)) { const lv = G.pas[k] || 0; if (lv >= P.max) continue; if (!lv && nP >= 6) continue; out.push({ t: 'p', k, lv, w: (k === 'ifng' && (G.st.id === 3 || G.st.id === 4) ? 5 : 2) }); }
     const res = [];
+    if (fus.length) res.push(fus[Math.floor(Math.random() * fus.length)]);   // a fusão vem sempre na frente
     while (res.length < 3 && out.length) { let tot = out.reduce((a, c) => a + c.w, 0), r = Math.random() * tot; for (let i = 0; i < out.length; i++) { r -= out[i].w; if (r <= 0) { res.push(out.splice(i, 1)[0]); break; } } }
     if (!res.length) res.push({ t: 'heal' });
     return res;
   }
   function applyChoice(c) {
-    if (c.t === 'w') G.wep[c.k] = (G.wep[c.k] || 0) + 1;
-    else if (c.t === 'p') { G.pas[c.k] = (G.pas[c.k] || 0) + 1; if (c.k === 'lisossomo') G.p.hp += 20; }
+    if (c.t === 'f') { G.fus[c.k] = true; vistoNaImuno('f:' + c.k); G.banner = { ic: FUSOES[c.k].i, t: FUSOES[c.k].n, s: FUSOES[c.k].ef, life: 5 }; sfx.win && sfx.win(); }
+    else if (c.t === 'w') { G.wep[c.k] = (G.wep[c.k] || 0) + 1; vistoNaImuno('w:' + c.k); }
+    else if (c.t === 'p') { G.pas[c.k] = (G.pas[c.k] || 0) + 1; vistoNaImuno('p:' + c.k); if (c.k === 'lisossomo') G.p.hp += 20; }
     else G.p.hp = Math.min(stats().maxhp, G.p.hp + 40);
     G.pending--;
   }
+  // a Imunopédia também guarda o que você usou: armas, habilidades e fusões
+  function vistoNaImuno(id) {
+    if (!prog.codex.includes(id)) { prog.codex.push(id); saveProg(); }
+  }
+  function totalImuno() { return Object.keys(ENEMIES).length + Object.keys(BOSSES).length + Object.keys(WEAPONS).length + Object.keys(PASSIVES).length + Object.keys(FUSOES).length; }
   function memEarned() { return Math.floor(G.kills / 10 + G.lvl * 2 + (G.cleared ? 25 * G.st.id : Math.min(G.t, G.st.T) / 20)); }
   // =====================================================================
   // DESENHO
@@ -743,17 +1113,19 @@
   function resize() {
     if (!CV) return;
     const box = CV.parentElement.getBoundingClientRect();
-    VW = Math.max(300, box.width); VH = VW < 700 ? Math.max(320, Math.min(window.innerHeight - 150, VW * 1.45)) : Math.max(320, Math.min(window.innerHeight - 110, VW * .62));
+    VW = Math.max(300, box.width); VH = VW < 700 ? Math.max(320, Math.min(window.innerHeight - 190, VW * 1.45)) : Math.max(320, Math.min(window.innerHeight - 152, VW * .62));
     DPR = Math.min(2, window.devicePixelRatio || 1);
     CV.width = VW * DPR; CV.height = VH * DPR; CV.style.height = VH + 'px';
     ZOOM = clamp(Math.min(VW / 1050, VH / 640), .55, 1.1);
   }
+  const ESC = 3;   // 1 pixel do jogo = 3 pixels na tela
   // ---------- sprites prontos ----------
   const SPR = {};
   function sprite(k, r) {
     const key = k + ':' + Math.round(r); if (SPR[key]) return SPR[key];
-    const D = ENEMIES[k] || BOSSES[k], s = Math.ceil(r * 2.8) + 8, c = document.createElement('canvas'); c.width = c.height = s;
-    const g = c.getContext('2d'); g.translate(s / 2, s / 2); g.lineWidth = Math.max(1.5, r / 9); g.strokeStyle = 'rgba(0,0,0,.55)';
+    const D = ENEMIES[k] || BOSSES[k], s = Math.ceil((r * 2.8 + 8) / ESC), c = document.createElement('canvas'); c.width = c.height = s;
+    const g = c.getContext('2d'); g.translate(s / 2, s / 2); g.scale(1 / ESC, 1 / ESC);  // desenha no tamanho do mundo, grava em baixa resolução
+    g.lineWidth = Math.max(1.5, r / 9) * ESC * .6; g.strokeStyle = 'rgba(0,0,0,.55)';
     const col = D.col, base = k.replace(/^(staph)$/, 'coco').replace(/^(sepse|super)$/, 'bacilo').replace(/^tbboss$/, 'tb').replace(/^mega$/, 'biofilme');
     const circ = (x, y, rr, f) => { g.beginPath(); g.arc(x, y, rr, 0, 6.283); g.fillStyle = f; g.fill(); g.stroke(); };
     if (base === 'coco') { const q = r * .55; [[-q * .6, -q * .5], [q * .6, -q * .4], [0, q * .55], [-q * .9, q * .5], [q * .9, q * .5]].slice(0, k === 'staph' ? 5 : 4).forEach(([x, y]) => circ(x, y, q, col)); }
@@ -767,30 +1139,124 @@
     SPR[key] = c; return c;
   }
   // ---------- fundo ----------
+  // cada fase tem uma textura de tecido própria, desenhada uma vez num ladrilho
+  const PAL = {
+    1: { base: '#1d1016', c1: '#4a2831', c2: '#351d25', mem: 'rgba(255,186,170,.16)', nuc: 'rgba(120,70,95,.5)', fib: 'rgba(255,190,170,.055)' },
+    2: { base: '#190710', c1: '#8d1f2c', c2: '#6b1621', mem: 'rgba(255,140,140,.2)', nuc: 'rgba(60,8,16,.55)', fib: 'rgba(255,120,130,.05)' },
+    3: { base: '#101625', c1: '#2b3758', c2: '#1b2438', mem: 'rgba(170,200,255,.17)', nuc: 'rgba(90,120,170,.4)', fib: 'rgba(160,200,255,.05)' },
+    4: { base: '#081a21', c1: '#164050', c2: '#0e2b36', mem: 'rgba(150,235,255,.16)', nuc: 'rgba(90,190,210,.45)', fib: 'rgba(140,230,255,.05)' },
+    5: { base: '#171308', c1: '#43391a', c2: '#2d2610', mem: 'rgba(255,225,150,.15)', nuc: 'rgba(150,120,50,.45)', fib: 'rgba(255,220,150,.05)' }
+  };
   const BGT = {};
   function bgTile(st) {
     if (BGT[st.id]) return BGT[st.id];
-    const s = 512, c = document.createElement('canvas'); c.width = c.height = s; const g = c.getContext('2d');
-    g.fillStyle = st.bg[0]; g.fillRect(0, 0, s, s);
-    const rndS = (() => { let x = st.id * 9973; return () => (x = (x * 16807) % 2147483647) / 2147483647; })();
-    for (let i = 0; i < 26; i++) {
-      const x = rndS() * s, y = rndS() * s, r = 20 + rndS() * 45;
-      for (const [dx, dy] of [[0, 0], [s, 0], [-s, 0], [0, s], [0, -s]]) {
-        g.beginPath();
-        if (st.id === 2) g.ellipse(x + dx, y + dy, r * .9, r * .55, rndS() * 3, 0, 6.283); else g.arc(x + dx, y + dy, r, 0, 6.283);
-        g.fillStyle = i % 2 ? st.bg[1] : st.bg[2]; g.globalAlpha = .4; g.fill(); g.globalAlpha = .25; g.strokeStyle = '#000'; g.lineWidth = 2; g.stroke(); g.globalAlpha = 1;
-        if (st.id !== 2) { g.beginPath(); g.arc(x + dx + r * .2, y + dy - r * .1, r * .25, 0, 6.283); g.fillStyle = 'rgba(0,0,0,.15)'; g.fill(); }
-      }
+    const s = 768 / ESC, c = document.createElement('canvas'); c.width = c.height = s;   // 256 pixels = 768 unidades do mundo
+    const g = c.getContext('2d'), P = PAL[st.id] || PAL[1];
+    let x = st.id * 9973 + 17; const R = () => (x = (x * 16807) % 2147483647) / 2147483647;
+    const RR = (a, b) => a + R() * (b - a);
+    // base chapada: um degradê de canto a canto deixaria emenda entre os ladrilhos
+    g.fillStyle = P.base; g.fillRect(0, 0, s, s);
+    // as formas são sorteadas UMA vez e redesenhadas nas 9 posições; é isso que faz o ladrilho emendar
+    const sorteia = (n, fn) => { const L = []; for (let i = 0; i < n; i++) L.push(fn(i)); return L; };
+    const wrap = (lista, desenha) => {
+      for (const dx of [-s, 0, s]) for (const dy of [-s, 0, s]) { g.save(); g.translate(dx, dy); for (const o of lista) desenha(o); g.restore(); }
+    };
+    const blob = (cx, cy, r, n, rug, fase) => {
+      g.beginPath();
+      for (let i = 0; i <= n; i++) { const a = i / n * 6.283, rr = r * (1 + rug * Math.sin(a * 3 + fase) + rug * .6 * Math.sin(a * 5.3 + fase * 1.7)); const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr; i ? g.lineTo(px, py) : g.moveTo(px, py); }
+      g.closePath();
+    };
+    // manchas largas de luz e sombra, para o campo não ficar uniforme
+    wrap(sorteia(7, i => ({ x: RR(0, s), y: RR(0, s), r: RR(50, 110), claro: i % 2 === 0 })), o => {
+      const gr = g.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+      gr.addColorStop(0, o.claro ? P.c2 : '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.globalAlpha = o.claro ? .5 : .26; g.fillStyle = gr; g.beginPath(); g.arc(o.x, o.y, o.r, 0, 6.283); g.fill(); g.globalAlpha = 1;
+    });
+    const fibras = (n, w) => wrap(sorteia(n, () => ({ x: RR(-14, s + 14), y: RR(-14, s + 14), a: RR(0, 6.283), L: RR(30, 100), d1: RR(-14, 14), d2: RR(-14, 14) })), o => {
+      g.strokeStyle = P.fib; g.lineWidth = w; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(o.x, o.y);
+      g.bezierCurveTo(o.x + Math.cos(o.a) * o.L * .4, o.y + Math.sin(o.a) * o.L * .4 + o.d1, o.x + Math.cos(o.a) * o.L * .7, o.y + Math.sin(o.a) * o.L * .7 + o.d2, o.x + Math.cos(o.a) * o.L, o.y + Math.sin(o.a) * o.L);
+      g.stroke();
+    });
+    if (st.id === 1) {               // tecido conjuntivo: células irregulares e fibras de colágeno
+      fibras(46, 1);
+      wrap(sorteia(30, () => ({ x: RR(0, s), y: RR(0, s), r: RR(9, 23), f: RR(0, 6.283), nx: RR(-.2, .2), ny: RR(-.2, .2), na: RR(0, 3) })), o => {
+        blob(o.x, o.y, o.r, 18, .14, o.f);
+        const gr = g.createRadialGradient(o.x - o.r * .3, o.y - o.r * .3, o.r * .1, o.x, o.y, o.r);
+        gr.addColorStop(0, P.c1); gr.addColorStop(1, P.c2);
+        g.fillStyle = gr; g.globalAlpha = .55; g.fill(); g.globalAlpha = 1;
+        g.strokeStyle = P.mem; g.lineWidth = 1; g.stroke();
+        g.beginPath(); g.ellipse(o.x + o.nx * o.r, o.y + o.ny * o.r, o.r * .26, o.r * .2, o.na, 0, 6.283); g.fillStyle = P.nuc; g.fill();
+      });
+    } else if (st.id === 2) {        // sangue: hemácias bicôncavas
+      wrap(sorteia(46, () => ({ x: RR(0, s), y: RR(0, s), r: RR(5, 9), a: RR(0, 3.14), ac: RR(.55, 1) })), o => {
+        g.save(); g.translate(o.x, o.y); g.rotate(o.a); g.scale(1, o.ac);
+        const gr = g.createRadialGradient(0, 0, o.r * .1, 0, 0, o.r);
+        gr.addColorStop(0, P.nuc); gr.addColorStop(.55, P.c2); gr.addColorStop(1, P.c1);
+        g.beginPath(); g.arc(0, 0, o.r, 0, 6.283); g.fillStyle = gr; g.globalAlpha = .78; g.fill(); g.globalAlpha = 1;
+        g.strokeStyle = P.mem; g.lineWidth = 1; g.stroke(); g.restore();
+      });
+      fibras(20, 1);               // fios de fibrina
+    } else if (st.id === 3) {        // pulmão: favo de alvéolos
+      wrap(sorteia(26, () => ({ x: RR(0, s), y: RR(0, s), r: RR(16, 31), f: RR(0, 6.283) })), o => {
+        const gr = g.createRadialGradient(o.x, o.y, o.r * .2, o.x, o.y, o.r);
+        gr.addColorStop(0, 'rgba(0,0,0,.25)'); gr.addColorStop(.8, P.c2); gr.addColorStop(1, P.c1);
+        blob(o.x, o.y, o.r, 16, .07, o.f); g.fillStyle = gr; g.globalAlpha = .62; g.fill(); g.globalAlpha = 1;
+        g.strokeStyle = P.mem; g.lineWidth = 1; g.stroke();
+      });
+      fibras(40, 1);               // capilares
+    } else if (st.id === 4) {        // linfonodo: folículos cheios de linfócitos
+      wrap(sorteia(20, () => ({ x: RR(0, s), y: RR(0, s), r: RR(13, 27), f: RR(0, 6.283), pts: sorteia(26, () => [RR(0, 6.283), Math.sqrt(R()), RR(1, 1.6), RR(.35, .75)]) })), o => {
+        blob(o.x, o.y, o.r, 16, .1, o.f); g.fillStyle = P.c2; g.globalAlpha = .6; g.fill(); g.globalAlpha = 1;
+        g.strokeStyle = P.mem; g.lineWidth = 1; g.stroke();
+        for (const [a, d, rr, al] of o.pts) { g.beginPath(); g.arc(o.x + Math.cos(a) * d * o.r * .88, o.y + Math.sin(a) * d * o.r * .88, rr, 0, 6.283); g.fillStyle = P.nuc; g.globalAlpha = al; g.fill(); g.globalAlpha = 1; }
+      });
+      fibras(24, 1);                 // seios linfáticos
+    } else {                         // intestino: vilosidades
+      wrap(sorteia(34, () => ({ x: RR(0, s), y: RR(0, s), w: RR(5, 9), h: RR(20, 43), a: RR(-.5, .5), pts: sorteia(5, () => [RR(-.5, .5), RR(-.35, .35), RR(1, 1.4)]) })), o => {
+        g.save(); g.translate(o.x, o.y); g.rotate(o.a);
+        const gr = g.createLinearGradient(-o.w, 0, o.w, 0);
+        gr.addColorStop(0, P.c2); gr.addColorStop(.5, P.c1); gr.addColorStop(1, P.c2);
+        g.beginPath(); g.moveTo(-o.w, o.h / 2); g.quadraticCurveTo(-o.w * 1.1, -o.h / 2, 0, -o.h / 2 - o.w * .5); g.quadraticCurveTo(o.w * 1.1, -o.h / 2, o.w, o.h / 2); g.closePath();
+        g.fillStyle = gr; g.globalAlpha = .64; g.fill(); g.globalAlpha = 1;
+        g.strokeStyle = P.mem; g.lineWidth = 1; g.stroke();
+        for (const [px, py, rr] of o.pts) { g.beginPath(); g.arc(px * o.w, py * o.h, rr, 0, 6.283); g.fillStyle = P.nuc; g.fill(); }
+        g.restore();
+      });
+      fibras(28, 1);
     }
+    // grão fino por cima, para tirar o aspecto de vetor liso
+    const im = g.getImageData(0, 0, s, s), d = im.data;
+    for (let i = 0; i < d.length; i += 4) { const n = (R() - .5) * 12; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+    g.putImageData(im, 0, 0);
     BGT[st.id] = c; return c;
   }
+  let VIG = null, vigW = 0, vigH = 0;
+  function vinheta(g) {
+    if (!VIG || vigW !== VW || vigH !== VH) {
+      vigW = VW; vigH = VH;
+      VIG = g.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * .3, VW / 2, VH / 2, Math.max(VW, VH) * .75);
+      VIG.addColorStop(0, 'rgba(0,0,0,0)'); VIG.addColorStop(.6, 'rgba(0,0,0,.2)'); VIG.addColorStop(1, 'rgba(0,0,0,.62)');
+    }
+    g.fillStyle = VIG; g.fillRect(0, 0, VW, VH);
+  }
   function drawBG(g, cx, cy) {
-    const t = bgTile(G.st), s = 512, ox = G.st.flow ? (G.t * 40) % s : 0;
+    const t = bgTile(G.st), s = 768, ox = G.st.flow ? Math.round(G.t * 40 / ESC) * ESC % s : 0;
     const Z = EZ(), x0 = Math.floor((cx - VW / 2 / Z - ox) / s) * s + ox, y0 = Math.floor((cy - VH / 2 / Z) / s) * s;
-    for (let x = x0; x < cx + VW / 2 / Z; x += s) for (let y = y0; y < cy + VH / 2 / Z; y += s) g.drawImage(t, x, y);
+    g.imageSmoothingEnabled = false;
+    for (let x = x0; x < cx + VW / 2 / Z; x += s) for (let y = y0; y < cy + VH / 2 / Z; y += s) g.drawImage(t, x, y, s, s);
+  }
+  // sombra macia sob os corpos, para dar relevo
+  function sombra(g, x, y, r) {
+    g.beginPath(); g.ellipse(x + r * .12, y + r * .42, r * .95, r * .42, 0, 0, 6.283);
+    g.fillStyle = 'rgba(0,0,0,.32)'; g.fill();
   }
   function drawPlayer(g, p) {
     const S = stats(), r = p.r, t = p.wob;
+    const halo = g.createRadialGradient(p.x, p.y, r * .4, p.x, p.y, r * 2.1);
+    halo.addColorStop(0, 'rgba(150,210,255,.18)'); halo.addColorStop(1, 'rgba(150,210,255,0)');
+    g.fillStyle = halo; g.beginPath(); g.arc(p.x, p.y, r * 2.1, 0, 6.283); g.fill();
+    sombra(g, p.x, p.y, r);
     g.save(); g.translate(p.x, p.y);
     // pseudópode na direção do movimento
     g.beginPath();
@@ -840,33 +1306,60 @@
     // barra de vida sobre a cabeça
     g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(e.x - r, e.y - r - 16, r * 2, 6); g.fillStyle = '#ff6b81'; g.fillRect(e.x - r, e.y - r - 16, r * 2 * clamp(e.hp / e.maxhp, 0, 1), 6);
   }
+  // tela de baixa resolução: tudo o que é mundo é desenhado aqui e depois ampliado
+  let BUF = null, BX = null;
+  function buffer() {
+    const w = Math.ceil(VW / ESC), h = Math.ceil(VH / ESC);
+    if (!BUF) { BUF = document.createElement('canvas'); BX = BUF.getContext('2d'); }
+    if (BUF.width !== w || BUF.height !== h) { BUF.width = w; BUF.height = h; }
+    return BX;
+  }
   function render(rdt) {
-    const g = CX; if (!G) return;
+    if (!G) return;
     const p = G.p, cx = p.x, cy = p.y;
-    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const g = buffer();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, BUF.width, BUF.height);
     const wormOn = G.boss && G.boss.worm && G.boss.hp > 0; G.zm = lerp(G.zm || 1, wormOn ? .78 : 1, Math.min(1, (rdt || .016) * 1.5));
     const Z = ZOOM * G.zm;
-    g.save(); g.translate(VW / 2, VH / 2); g.scale(Z, Z); g.translate(-cx, -cy);
+    g.save(); g.translate(VW / 2 / ESC, VH / 2 / ESC); g.scale(Z / ESC, Z / ESC); g.translate(-cx, -cy);
     drawBG(g, cx, cy);
     const S = stats();
     // células do tecido
-    for (const c of G.cells) { g.beginPath(); g.arc(c.x, c.y, c.r, 0, 6.283); g.fillStyle = c.inf ? 'rgba(255,90,120,.55)' : 'rgba(255,220,230,.22)'; g.fill(); g.lineWidth = 2; g.strokeStyle = c.inf ? '#ff6b81' : 'rgba(255,255,255,.35)'; g.stroke(); g.beginPath(); g.arc(c.x - 4, c.y - 3, 8, 0, 6.283); g.fillStyle = c.inf ? '#a8324e' : 'rgba(120,80,140,.45)'; g.fill(); if (c.inf) { g.font = '700 12px system-ui'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText('🦠', c.x + 8, c.y + 12); } }
+    for (const c of G.cells) {
+      const pul = c.inf ? 1 + .06 * Math.sin(G.t * 6 + c.x) : 1, r = c.r * pul;
+      const gr = g.createRadialGradient(c.x - r * .35, c.y - r * .35, r * .15, c.x, c.y, r);
+      if (c.inf) { gr.addColorStop(0, 'rgba(255,140,160,.75)'); gr.addColorStop(1, 'rgba(150,25,55,.5)'); }
+      else { gr.addColorStop(0, 'rgba(255,245,250,.3)'); gr.addColorStop(1, 'rgba(190,160,200,.14)'); }
+      g.beginPath();
+      for (let i = 0; i <= 16; i++) { const a = i / 16 * 6.283, rr = r * (1 + .05 * Math.sin(a * 3 + c.x * .05)); const px = c.x + Math.cos(a) * rr, py = c.y + Math.sin(a) * rr; i ? g.lineTo(px, py) : g.moveTo(px, py); }
+      g.closePath(); g.fillStyle = gr; g.fill();
+      g.lineWidth = 2; g.strokeStyle = c.inf ? 'rgba(255,107,129,.9)' : 'rgba(255,255,255,.3)'; g.stroke();
+      g.beginPath(); g.ellipse(c.x - r * .12, c.y - r * .08, r * .3, r * .24, .4, 0, 6.283);
+      g.fillStyle = c.inf ? 'rgba(120,20,45,.85)' : 'rgba(130,95,155,.5)'; g.fill();
+      if (c.inf) { // fábrica de vírus: partículas girando dentro da célula
+        g.fillStyle = 'rgba(255,190,200,.9)';
+        for (let i = 0; i < 5; i++) { const a = G.t * 1.4 + i * 1.25; g.beginPath(); g.arc(c.x + Math.cos(a) * r * .6, c.y + Math.sin(a) * r * .55, 2.2, 0, 6.283); g.fill(); }
+      }
+    }
     // redes de neutrófilos e nuvens de LPS
     for (const n of G.nets) { g.globalAlpha = Math.min(.6, n.life / 2); g.strokeStyle = '#a8d4ff'; g.lineWidth = 1.2; for (let i = 0; i < 8; i++) { const a = i * .785; g.beginPath(); g.moveTo(n.x - Math.cos(a) * n.r, n.y - Math.sin(a) * n.r); g.lineTo(n.x + Math.cos(a) * n.r, n.y + Math.sin(a) * n.r); g.stroke(); } g.beginPath(); g.arc(n.x, n.y, n.r * .6, 0, 6.283); g.stroke(); g.globalAlpha = 1; }
     for (const c of G.clouds) { const gr = g.createRadialGradient(c.x, c.y, 2, c.x, c.y, c.r); gr.addColorStop(0, 'rgba(180,255,90,.35)'); gr.addColorStop(1, 'rgba(180,255,90,0)'); g.fillStyle = gr; g.globalAlpha = Math.min(1, c.life); g.beginPath(); g.arc(c.x, c.y, c.r, 0, 6.283); g.fill(); g.globalAlpha = 1; }
     // aura de ROS
-    if (G.wep.ros) { const L = WEAPONS.ros.L(G.wep.ros); g.beginPath(); g.arc(p.x, p.y, L.r, 0, 6.283); g.fillStyle = `rgba(255,143,171,${.08 + .04 * Math.sin(G.t * 8)})`; g.fill(); g.strokeStyle = 'rgba(255,143,171,.35)'; g.lineWidth = 2; g.stroke(); }
+    if (G.wep.ros) { const L = wL('ros'); g.beginPath(); g.arc(p.x, p.y, L.r, 0, 6.283); g.fillStyle = `rgba(255,143,171,${.08 + .04 * Math.sin(G.t * 8)})`; g.fill(); g.strokeStyle = 'rgba(255,143,171,.35)'; g.lineWidth = 2; g.stroke(); }
     // antígenos
     for (const gm of G.gems) { const s = gm.big ? 9 : gm.v >= 10 ? 7 : gm.v >= 3 ? 5.5 : 4.5; g.save(); g.translate(gm.x, gm.y); g.rotate(.785); g.fillStyle = gm.big ? '#ff4d6d' : gm.v >= 10 ? '#ffd166' : gm.v >= 3 ? '#7bd3ff' : '#5fe3a1'; g.fillRect(-s / 2, -s / 2, s, s); g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 1; g.strokeRect(-s / 2, -s / 2, s, s); g.restore(); }
-    for (const k of G.picks) { g.font = '20px system-ui'; g.textAlign = 'center'; g.fillText(k.k === 'glicose' ? '🍬' : k.k === 'quimio' ? '🧲' : '🎁', k.x, k.y + 7); }
+    for (const k of G.picks) PX.mundo(g, k.k === 'glicose' ? 'glicose' : k.k === 'quimio' ? 'ima' : 'presente', k.x, k.y, ESC);
     // tênia (desenhada da cauda para a cabeça)
     for (const e of G.en) if (e.worm && e.hp > 0) drawWorm(g, e);
     // inimigos
     for (const e of G.en) {
       if (e.par || e.worm) continue;
-      const spr = sprite(e.k, e.r);
+      const spr = sprite(e.k, e.r), sw = spr.width * ESC;
+      sombra(g, e.x, e.y, e.r);
       g.save(); g.translate(e.x, e.y); g.rotate(e.ang * .3);
-      g.drawImage(spr, -spr.width / 2, -spr.height / 2);
+      g.imageSmoothingEnabled = false;
+      g.drawImage(spr, -sw / 2, -sw / 2, sw, sw);
       g.restore();
       if (e.elite || e.boss) { g.beginPath(); g.arc(e.x, e.y, e.r + 5, 0, 6.283); g.strokeStyle = e.boss ? 'rgba(255,80,120,.8)' : 'rgba(255,215,0,.8)'; g.lineWidth = 2.5; g.stroke(); }
       if (e.flash > 0) { g.beginPath(); g.arc(e.x, e.y, e.r, 0, 6.283); g.fillStyle = 'rgba(255,255,255,.6)'; g.fill(); }
@@ -891,42 +1384,81 @@
       else if (f.k === 'cone') { g.beginPath(); g.moveTo(p.x, p.y); g.arc(p.x, p.y, f.r, f.a - f.arc / 2, f.a + f.arc / 2); g.closePath(); g.fillStyle = `rgba(155,231,255,${f.life * 1.4})`; g.fill(); }
     }
     drawPlayer(g, p);
-    for (const n of G.nums) { g.globalAlpha = Math.min(1, n.life * 2.5); g.font = '800 13px system-ui'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText(n.v, n.x, n.y); g.fillStyle = n.c; g.fillText(n.v, n.x, n.y); g.globalAlpha = 1; }
     g.restore();
+    // amplia o buffer para a tela, em blocos
+    const t = CX;
+    t.setTransform(DPR, 0, 0, DPR, 0, 0);
+    t.imageSmoothingEnabled = false;
+    t.clearRect(0, 0, VW, VH);
+    t.drawImage(BUF, 0, 0, BUF.width, BUF.height, 0, 0, BUF.width * ESC, BUF.height * ESC);
+    // os números de dano ficam legíveis: desenhados depois, no tamanho da tela
+    t.save(); t.translate(VW / 2, VH / 2); t.scale(Z, Z); t.translate(-cx, -cy);
+    for (const n of G.nums) { t.globalAlpha = Math.min(1, n.life * 2.5); t.font = '20px VP, ui-monospace, monospace'; t.textAlign = 'center'; t.lineWidth = 3; t.strokeStyle = 'rgba(0,0,0,.7)'; t.strokeText(n.v, n.x, n.y); t.fillStyle = n.c; t.fillText(n.v, n.x, n.y); t.globalAlpha = 1; }
+    t.restore();
+    vinheta(t);
     // tela: febre, seta para o chefe
-    if (G.flash) { g.fillStyle = `rgba(255,120,60,${G.flash * .6})`; g.fillRect(0, 0, VW, VH); }
+    if (G.flash) { t.fillStyle = `rgba(255,120,60,${G.flash * .6})`; t.fillRect(0, 0, VW, VH); }
     if (G.boss && G.boss.hp > 0) {
       const dx = G.boss.x - cx, dy = G.boss.y - cy;
-      if (Math.abs(dx) * Z > VW / 2 || Math.abs(dy) * Z > VH / 2) { const a = Math.atan2(dy, dx), rr = Math.min(VW, VH) / 2 - 28; g.save(); g.translate(VW / 2 + Math.cos(a) * rr, VH / 2 + Math.sin(a) * rr); g.rotate(a); g.fillStyle = '#ff6b81'; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -9); g.lineTo(-8, 9); g.closePath(); g.fill(); g.restore(); }
+      if (Math.abs(dx) * Z > VW / 2 || Math.abs(dy) * Z > VH / 2) { const a = Math.atan2(dy, dx), rr = Math.min(VW, VH) / 2 - 28; t.save(); t.translate(VW / 2 + Math.cos(a) * rr, VH / 2 + Math.sin(a) * rr); t.rotate(a); t.fillStyle = '#ff6b81'; t.beginPath(); t.moveTo(14, 0); t.lineTo(-8, -9); t.lineTo(-8, 9); t.closePath(); t.fill(); t.restore(); }
     }
-    hud(g);
+    hud(t);
   }
   function hud(g) {
-    const S = stats();
-    // barra de experiência
-    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, VW, 14);
-    g.fillStyle = '#5fe3a1'; g.fillRect(0, 0, VW * clamp(G.xp / xpNext(G.lvl), 0, 1), 14);
-    g.font = '800 11px system-ui'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(`Nível ${G.lvl}`, VW / 2, 11);
-    // tempo e abates
-    const left = Math.max(0, G.st.T - G.t), mm = Math.floor(left / 60), ss = Math.floor(left % 60);
-    g.font = '900 24px ui-monospace, monospace'; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.6)';
-    const tt = G.bossOn ? 'CHEFE!' : `${mm}:${String(ss).padStart(2, '0')}`;
-    g.strokeText(tt, VW / 2, 44); g.fillStyle = G.bossOn ? '#ff6b81' : '#fff'; g.fillText(tt, VW / 2, 44);
-    g.textAlign = 'right'; g.font = '800 14px system-ui'; g.strokeText(`🦠 ${G.kills}`, VW - 12, 34); g.fillStyle = '#fff'; g.fillText(`🦠 ${G.kills}`, VW - 12, 34);
+    const pill = (x, y, w, h, r, f) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = f; g.fill(); };
+    const txt = (t, x, y, f, col, al) => { g.font = f; g.textAlign = al || 'center'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); };
+    // barra de experiência no topo
+    const xpf = clamp(G.xp / xpNext(G.lvl), 0, 1);
+    pill(0, 0, VW, 9, 0, 'rgba(0,0,0,.6)');
+    if (xpf > 0) { const gr = g.createLinearGradient(0, 0, VW, 0); gr.addColorStop(0, '#39b981'); gr.addColorStop(1, '#8ff0c0'); g.fillStyle = gr; g.fillRect(0, 0, VW * xpf, 9); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, 7, VW * xpf, 2); }
+    // nível
+    pill(10, 14, 74, 22, 11, 'rgba(8,14,20,.72)');
+    txt(`NIVEL ${G.lvl}`, 47, 30, '10px VP, ui-monospace, monospace', '#9ff3c6');
+    // relógio
+    const inf = !!G.st.inf;
+    const seg = inf ? G.t : Math.max(0, G.st.T - G.t), mm = Math.floor(seg / 60), ss = Math.floor(seg % 60);
+    const relogio = `${mm}:${String(ss).padStart(2, '0')}`;
+    const tt = inf ? relogio : (G.bossOn ? 'CHEFE!' : relogio), tw = (!inf && G.bossOn) ? 112 : 92;
+    pill(VW / 2 - tw / 2, 14, tw, 34, 17, G.bossOn ? 'rgba(70,10,24,.8)' : 'rgba(8,14,20,.72)');
+    txt(tt, VW / 2, 39, '30px VP, ui-monospace, monospace', G.bossOn ? '#ff8095' : '#fff');
+    if (inf) { pill(VW / 2 - 46, 50, 92, 18, 9, 'rgba(8,14,20,.72)'); txt(`ONDA ${Math.floor(G.t / 120) + 1}`, VW / 2, 63, '10px VP, ui-monospace, monospace', '#ffd166'); }
+    // abates
+    pill(VW - 92, 14, 82, 26, 13, 'rgba(8,14,20,.72)');
+    PX.draw(g, 'bacteria', VW - 76, 27, 16);
+    txt(`${G.kills}`, VW - 18, 33, '20px VP, ui-monospace, monospace', '#fff', 'right');
     // armas e passivas
-    g.textAlign = 'left'; let x = 10;
-    for (const [k, lv] of Object.entries(G.wep)) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x, 20, 32, 32); g.font = '20px system-ui'; g.fillText(WEAPONS[k].i, x + 5, 44); g.font = '800 10px system-ui'; g.fillStyle = G.resist[k] ? '#ff6b81' : '#ffd166'; g.fillText(lv, x + 24, 50); x += 35; }
+    let x = 10;
+    for (const [k, lv] of Object.entries(G.wep)) {
+      pill(x, 44, 38, 38, 10, 'rgba(8,14,20,.72)');
+      g.beginPath(); g.roundRect(x + .5, 44.5, 37, 37, 10); g.lineWidth = 1.5; g.strokeStyle = G.resist[k] ? 'rgba(255,107,129,.8)' : 'rgba(255,255,255,.16)'; g.stroke();
+      PX.draw(g, wIcone(k), x + 19, 62, 32);
+      pill(x + 24, 68, 15, 13, 6, G.resist[k] ? '#8d2440' : 'rgba(0,0,0,.75)');
+      g.font = '10px VP, ui-monospace, monospace'; g.textAlign = 'center'; g.fillStyle = G.resist[k] ? '#ffd0da' : '#ffd166'; g.fillText(lv, x + 31.5, 78);
+      x += 42;
+    }
     x = 10;
-    for (const [k, lv] of Object.entries(G.pas)) { g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x, 56, 24, 24); g.font = '15px system-ui'; g.fillText(PASSIVES[k].i, x + 4, 74); g.font = '800 9px system-ui'; g.fillStyle = '#9be7ff'; g.fillText(lv, x + 17, 78); x += 27; }
+    for (const [k, lv] of Object.entries(G.pas)) {
+      pill(x, 88, 26, 26, 7, 'rgba(8,14,20,.6)');
+      PX.draw(g, PASSIVES[k].i, x + 13, 101, 16);
+      g.font = '10px VP, ui-monospace, monospace'; g.textAlign = 'center'; g.fillStyle = '#9be7ff'; g.fillText(lv, x + 21, 112);
+      x += 29;
+    }
     // chefe
     if (G.boss && G.en.some(e => e.boss)) {
-      const tot = G.en.filter(e => e.boss).reduce((a, e) => a + Math.max(0, e.hp), 0), mx = G.boss.maxhp;
-      g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(VW * .2, VH - 30, VW * .6, 14); g.fillStyle = '#ff6b81'; g.fillRect(VW * .2, VH - 30, VW * .6 * clamp(tot / mx, 0, 1), 14);
-      g.font = '800 12px system-ui'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(BOSSES[G.boss.k].n + (Object.keys(G.resist).length ? `  ·  resistente a: ${Object.keys(G.resist).map(k => WEAPONS[k] ? WEAPONS[k].i : k).join(' ')}` : ''), VW / 2, VH - 36);
+      const tot = G.en.filter(e => e.boss).reduce((a, e) => a + Math.max(0, e.hp), 0), f = clamp(tot / G.boss.maxhp, 0, 1);
+      const bx = VW * .2, bw = VW * .6;
+      pill(bx, VH - 32, bw, 16, 8, 'rgba(0,0,0,.72)');
+      if (f > 0) { const gr = g.createLinearGradient(bx, 0, bx + bw, 0); gr.addColorStop(0, '#b7203c'); gr.addColorStop(1, '#ff6b81'); g.fillStyle = gr; g.beginPath(); g.roundRect(bx + 2, VH - 30, Math.max(4, (bw - 4) * f), 12, 6); g.fill(); }
+      txt(BOSSES[G.boss.k].n + (Object.keys(G.resist).length ? `  ·  resistente a: ${Object.keys(G.resist).map(k => WEAPONS[k] ? WEAPONS[k].n : k).join(', ')}` : ''), VW / 2, VH - 40, '10px VP, ui-monospace, monospace', '#ffd9e0');
     }
     if (G.banner) {
-      g.globalAlpha = Math.min(1, G.banner.life); g.fillStyle = 'rgba(10,20,30,.82)'; g.fillRect(VW / 2 - 300, 64, 600, 54);
-      g.textAlign = 'center'; g.font = '800 17px system-ui'; g.fillStyle = '#ffd166'; g.fillText(G.banner.t, VW / 2, 86); g.font = '13px system-ui'; g.fillStyle = '#ddd'; g.fillText(G.banner.s, VW / 2, 106); g.globalAlpha = 1;
+      g.globalAlpha = Math.min(1, G.banner.life);
+      pill(VW / 2 - 300, 70, 600, 56, 14, 'rgba(10,18,26,.88)');
+      g.beginPath(); g.roundRect(VW / 2 - 299.5, 70.5, 599, 55, 14); g.lineWidth = 1; g.strokeStyle = 'rgba(255,209,102,.3)'; g.stroke();
+      g.textAlign = 'center'; g.font = '20px VP, ui-monospace, monospace'; g.fillStyle = '#ffd166';
+      if (G.banner.ic) PX.draw(g, G.banner.ic, VW / 2 - g.measureText(G.banner.t).width / 2 - 24, 88, 32);
+      g.fillText(G.banner.t, VW / 2, 94);
+      g.font = '10px VP, ui-monospace, monospace'; g.fillStyle = '#cfd8e0'; g.fillText(G.banner.s, VW / 2, 114); g.globalAlpha = 1;
     }
     if (joy.on) { g.beginPath(); g.arc(joy.ox, joy.oy, 46, 0, 6.283); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 3; g.stroke(); g.beginPath(); g.arc(joy.ox + joy.dx * 40, joy.oy + joy.dy * 40, 20, 0, 6.283); g.fillStyle = 'rgba(255,255,255,.35)'; g.fill(); }
   }
@@ -1004,31 +1536,64 @@
     screen = 'menu'; G = null; setMusic(SONG_MENU);
     $('#main').innerHTML = `<div class="hero"><h2>GULP!</h2><p class="sub">a jornada de um macrófago</p>
       <p>Você é um <b>macrófago</b>, o "grande comedor" do sistema imune. Sobreviva às ondas de bactérias, vírus e fungos, colete antígenos e evolua seus mecanismos de defesa: fagocitose, explosão respiratória, complemento, anticorpos, neutrófilos, interferon, febre e linfócitos T.</p></div>
-      <div class="stages">${STAGES.map(st => { const ok = st.id <= prog.unlocked, b = prog.best[st.id]; return `<button class="stc" data-act="stage" data-v="${st.id}" ${ok ? '' : 'disabled'} style="--a:${st.bg[2]}"><span class="num">FASE ${st.id}</span><b>${st.n}</b><span class="meta">${st.sub}</span><span class="stx">${ok ? (b ? (b.clear ? '✅ vencida' : `melhor: ${Math.floor(b.t / 60)}:${String(Math.floor(b.t % 60)).padStart(2, '0')}`) : 'nova') : '🔒'}</span></button>`; }).join('')}</div>
+      <div class="stages">${TODAS().map(st => { const ok = st.id <= prog.unlocked, b = prog.best[st.id]; return `<button class="stc" data-act="stage" data-v="${st.id}" ${ok ? '' : 'disabled'} style="--a:${st.inf ? '#5a3a7a' : ((PAL[st.id] || {}).c1 || st.bg[2])}"><span class="num">${st.inf ? 'SEM FIM' : 'FASE ' + st.id}</span><b>${st.n}</b><span class="meta">${st.sub}</span><span class="stx">${ok ? (b ? (st.inf || !b.clear ? `melhor: ${Math.floor(b.t / 60)}:${String(Math.floor(b.t % 60)).padStart(2, '0')}` : `${PX.img('check', 16)} vencida`) : 'nova') : PX.img('cadeado', 16)}</span></button>`; }).join('')}</div>
       <div class="row2">
-        <div class="panel"><h3>🧠 Memória imunológica <span class="mem">${prog.mem} pontos</span></h3><p class="meta">Cada partida deixa células de memória. Gaste em melhorias permanentes.</p>
-          <div class="shop">${Object.entries(META).map(([k, M]) => { const l = metaLv(k), c = M.cost(l); return `<div class="si"><span class="ic">${M.i}</span><div><b>${M.n}</b> <span class="meta">${'●'.repeat(l)}${'○'.repeat(M.max - l)}</span><br><span class="meta">${M.d}</span></div><button class="btn" data-act="buy" data-v="${k}" ${l >= M.max || prog.mem < c ? 'disabled' : ''}>${l >= M.max ? 'máx.' : c + ' 🧠'}</button></div>`; }).join('')}</div></div>
-        <div class="panel"><h3>📖 Imunopédia</h3><p class="meta">${prog.codex.length} de ${Object.keys(ENEMIES).length + Object.keys(BOSSES).length} patógenos encontrados.</p>
+        <div class="panel"><h3>${PX.img('cerebro', 16)} Memória imunológica <span class="mem">${prog.mem} pontos</span></h3><p class="meta">Cada partida deixa células de memória. Gaste em melhorias permanentes.</p>
+          <div class="shop">${Object.entries(META).map(([k, M]) => { const l = metaLv(k), c = M.cost(l); return `<div class="si"><span class="ic">${PX.img(M.i, 32)}</span><div><b>${M.n}</b> <span class="pips">${'●'.repeat(l)}${'○'.repeat(M.max - l)}</span><br><span class="meta">${M.d}</span></div><button class="btn" data-act="buy" data-v="${k}" ${l >= M.max || prog.mem < c ? 'disabled' : ''}>${l >= M.max ? 'máx.' : c + ' 🧠'}</button></div>`; }).join('')}</div></div>
+        <div class="panel"><h3>${PX.img('livro', 16)} Imunopédia <span class="mem">${achadosImuno()}/${totalImuno()}</span></h3>
+          <p class="meta">Cada patógeno derrotado entra na coleção.</p>
+          ${gruposImuno().map(([t, itens]) => `<div class="patg"><span class="meta">${t} ${itens.filter(i => prog.codex.includes(i.id)).length}/${itens.length}</span>
+            <div class="grid-pat">${itens.map(it => prog.codex.includes(it.id)
+              ? (it.spr ? `<div class="pat" title="${esc(it.n)}"><canvas data-spr="${it.spr}" width="44" height="44"></canvas></div>`
+                        : `<div class="pat" title="${esc(it.n)}">${PX.img(it.ic, 32)}</div>`)
+              : `<div class="pat vazio" title="ainda não descoberto"><span>?</span></div>`).join('')}</div></div>`).join('')}
           <div class="btns"><button class="btn" data-act="codex">Abrir a Imunopédia</button><button class="btn" data-act="help">Como jogar</button></div></div>
       </div>`;
+    pintaSprites();
   }
+  // preenche qualquer <canvas data-spr> já presente na tela
+  function pintaSprites() {
+    document.querySelectorAll('canvas[data-spr]').forEach(cv => {
+      const k = cv.dataset.spr, D = ENEMIES[k] || BOSSES[k]; if (!D) return;
+      const w = cv.width, s = sprite(k, Math.min(w * .32, D.r)), g = cv.getContext('2d');
+      const d = Math.min(w, s.width * ESC);
+      g.clearRect(0, 0, w, cv.height); g.imageSmoothingEnabled = false;
+      g.drawImage(s, (w - d) / 2, (cv.height - d) / 2, d, d);
+    });
+  }
+  // tudo o que a Imunopédia coleciona, em grupos
+  function gruposImuno() {
+    return [
+      ['Patógenos', Object.entries({ ...ENEMIES, ...BOSSES }).map(([k, D]) => ({ id: k, n: D.n, d: D.d, spr: k, chefe: !!BOSSES[k] }))],
+      ['Defesas', Object.entries(WEAPONS).map(([k, W]) => ({ id: 'w:' + k, n: W.n, d: W.d, ic: W.i }))],
+      ['Habilidades', Object.entries(PASSIVES).map(([k, P]) => ({ id: 'p:' + k, n: P.n, d: P.d, ic: P.i }))],
+      ['Fusões', Object.entries(FUSOES).map(([k, F]) => ({ id: 'f:' + k, n: F.n, ic: F.i,
+        d: `${F.d} <b>Como conseguir:</b> ${WEAPONS[F.de].n} no nível 5 + ${F.p ? PASSIVES[F.p].n : WEAPONS[F.w].n} no nível ${F.lv}. <b>Efeito:</b> ${F.ef}.` }))]
+    ];
+  }
+  const achadosImuno = () => gruposImuno().reduce((a, [, is]) => a + is.filter(i => prog.codex.includes(i.id)).length, 0);
   function codex() {
-    const all = { ...ENEMIES, ...BOSSES };
-    openModal(`<h2>📖 Imunopédia</h2>
-      <h3>Patógenos</h3><div class="cdx">${Object.entries(all).map(([k, D]) => prog.codex.includes(k) ? `<div class="ce"><canvas data-spr="${k}" width="56" height="56"></canvas><div><b>${D.n}</b>${BOSSES[k] ? ' <span class="tag">chefe</span>' : ''}<br><span class="meta">${D.d}</span></div></div>` : `<div class="ce lock"><span class="q">?</span><div><b>???</b><br><span class="meta">Ainda não encontrado.</span></div></div>`).join('')}</div>
-      <h3>Mecanismos de defesa</h3><div class="cdx">${Object.entries(WEAPONS).map(([k, W]) => `<div class="ce"><span class="q">${W.i}</span><div><b>${W.n}</b><br><span class="meta">${W.d}</span></div></div>`).join('')}${Object.entries(PASSIVES).map(([k, W]) => `<div class="ce"><span class="q">${W.i}</span><div><b>${W.n}</b><br><span class="meta">${W.d}</span></div></div>`).join('')}</div>
+    const grupos = gruposImuno();
+    const item = it => {
+      const tem = prog.codex.includes(it.id);
+      if (!tem) return `<div class="ce lock"><span class="q">?</span><div><b>???</b><br><span class="meta">${it.spr ? 'Ainda não encontrado.' : 'Ainda não usada nesta jornada.'}</span></div></div>`;
+      const fig = it.spr ? `<canvas data-spr="${it.spr}" width="56" height="56"></canvas>` : `<span class="q">${PX.img(it.ic, 32)}</span>`;
+      return `<div class="ce">${fig}<div><b>${it.n}</b>${it.chefe ? ' <span class="tag">chefe</span>' : ''}<br><span class="meta">${it.d}</span></div></div>`;
+    };
+    openModal(`<h2>${PX.img('livro', 32)} Imunopédia <span class="mem">${achadosImuno()}/${totalImuno()}</span></h2>
+      ${grupos.map(([t, itens]) => `<h3>${t} <span class="meta">${itens.filter(i => prog.codex.includes(i.id)).length}/${itens.length}</span></h3><div class="cdx">${itens.map(item).join('')}</div>`).join('')}
       ${Object.values(CODEX_EXTRA).map(([t, h]) => lessonBox(t, h)).join('')}
       <div class="btns"><button class="btn primary" data-act="close">Fechar</button></div>`, true);
     document.querySelectorAll('canvas[data-spr]').forEach(cv => { const k = cv.dataset.spr, D = ENEMIES[k] || BOSSES[k], s = sprite(k, Math.min(18, D.r)), g = cv.getContext('2d'); g.drawImage(s, (56 - s.width) / 2, (56 - s.height) / 2); });
   }
   function help() {
     openModal(`<h2>Como jogar</h2>
-      <p>🕹️ <b>Mover:</b> WASD ou setas. No celular, toque e arraste em qualquer lugar da tela. <b>Esc</b> ou <b>P</b> pausa.</p>
-      <p>⚔️ As armas disparam <b>sozinhas</b>. Você só precisa se mover, desviar e se posicionar.</p>
-      <p>💎 Patógenos derrotados deixam <b>antígenos</b>. Colete para subir de nível e escolher um novo mecanismo de defesa ou melhorar um que já tem (até o nível 5). Você pode ter até 6 armas e 6 passivas.</p>
-      <p>⏱️ Cada fase dura 4 minutos. Depois chega o <b>chefe</b>: derrote-o para liberar a próxima fase.</p>
-      <p>🧬 Preste atenção nas fraquezas: lisozima contra Gram-positivas, anticorpos e complemento contra encapsuladas, interferon e linfócitos T contra vírus, IFN-γ contra a tuberculose.</p>
-      <p>🎁 Bactérias douradas (elite) deixam um presente: um nível grátis. 🍬 Glicose cura, 🧲 quimiocina atrai todos os antígenos.</p>
+      <p>${PX.img('joystick', 16)} <b>Mover:</b> WASD ou setas. No celular, toque e arraste em qualquer lugar da tela. <b>Esc</b> ou <b>P</b> pausa.</p>
+      <p>${PX.img('dano', 16)} As armas disparam <b>sozinhas</b>. Você só precisa se mover, desviar e se posicionar.</p>
+      <p>${PX.img('antigeno', 16)} Patógenos derrotados deixam <b>antígenos</b>. Colete para subir de nível e escolher um novo mecanismo de defesa ou melhorar um que já tem (até o nível 5). Você pode ter até 6 armas e 6 passivas.</p>
+      <p>${PX.img('relogio', 16)} Cada fase dura 4 minutos. Depois chega o <b>chefe</b>: derrote-o para liberar a próxima fase.</p>
+      <p>${PX.img('dna', 16)} Preste atenção nas fraquezas: lisozima contra Gram-positivas, anticorpos e complemento contra encapsuladas, interferon e linfócitos T contra vírus, IFN-γ contra a tuberculose.</p>
+      <p>${PX.img('presente', 16)} Bactérias douradas (elite) deixam um presente: um nível grátis. ${PX.img('glicose', 16)} Glicose cura, ${PX.img('ima', 16)} quimiocina atrai todos os antígenos.</p>
       <div class="btns"><button class="btn primary" data-act="close">Entendi</button></div>`);
   }
 
@@ -1036,8 +1601,9 @@
   function startStage(id) {
     newRun(id); screen = 'play'; paused = false;
     $('#main').innerHTML = `<div class="gamewrap"><canvas id="cv"></canvas></div>
-      <div class="ctrl"><button class="ghost" data-act="pause">⏸ Pausar (Esc)</button><button class="ghost" data-act="quit">Desistir</button><span class="meta">${G.st.n}</span></div>`;
+      <div class="ctrl"><button class="ghost" data-act="pause">Pausar (Esc)</button><button class="ghost" data-act="quit">Desistir</button><span class="meta">${G.st.n}</span></div>`;
     CV = $('#cv'); CX = CV.getContext('2d'); resize(); bindJoy();
+    if (document.fonts && document.fonts.load) document.fonts.load('20px VP').catch(() => {});
     const st = G.st;
     openModal(`<h2>Fase ${st.id}: ${st.n}</h2><p class="meta">${st.sub}</p><p>${st.intro}</p>
       <div class="btns"><button class="btn primary big" data-act="go">Começar</button></div>`);
@@ -1045,14 +1611,19 @@
   function levelUp() {
     curChoices = choices(); sfx.lvl();
     const card = c => {
-      if (c.t === 'heal') return `<button class="lu" data-act="choose" data-v="0"><span class="li">🍬</span><b>Glicose</b><span class="meta">Recupera 40 de vida.</span></button>`;
-      const W = c.t === 'w' ? WEAPONS[c.k] : PASSIVES[c.k], i = curChoices.indexOf(c);
+      if (c.t === 'heal') return `<button class="lu" data-act="choose" data-v="0"><span class="li">${PX.img('glicose', 32)}</span><b>Glicose</b><span class="meta">Recupera 40 de vida.</span></button>`;
+      const i = curChoices.indexOf(c);
+      if (c.t === 'f') { const F = FUSOES[c.k];
+        return `<button class="lu fus" data-act="choose" data-v="${i}"><span class="li">${PX.img(F.i, 32)}</span><span class="fustag">FUSÃO</span><b>${F.n}</b>
+          <span class="lvl">${WEAPONS[F.de].n} + ${F.p ? PASSIVES[F.p].n : WEAPONS[F.w].n}</span>
+          <span class="meta">${F.ef}.</span><span class="key">${i + 1}</span></button>`; }
+      const W = c.t === 'w' ? WEAPONS[c.k] : PASSIVES[c.k];
       const nl = c.lv + 1;
-      return `<button class="lu ${c.lv ? '' : 'new'}" data-act="choose" data-v="${i}"><span class="li">${W.i}</span><b>${W.n}</b><span class="lvl">${c.lv ? `nível ${c.lv} → ${nl}` : c.t === 'w' ? 'NOVA ARMA' : 'NOVA PASSIVA'}</span>
+      return `<button class="lu ${c.lv ? '' : 'new'}" data-act="choose" data-v="${i}"><span class="li">${PX.img(W.i, 32)}</span><b>${W.n}</b><span class="lvl">${c.lv ? `nível ${c.lv} → ${nl}` : c.t === 'w' ? 'NOVA ARMA' : 'NOVA PASSIVA'}</span>
         <span class="meta">${c.lv && c.t === 'w' ? W.up[c.lv] + '. ' : ''}${c.lv ? '' : W.d}</span><span class="key">${i + 1}</span></button>`;
     };
-    openModal(`<h2>⬆️ Nível ${G.lvl}!</h2><p class="meta">Escolha uma melhoria (teclas 1, 2, 3).</p><div class="lus">${curChoices.map(card).join('')}</div>
-      ${G.rerolls ? `<div class="btns"><button class="btn" data-act="reroll">🎲 Trocar opções (${G.rerolls})</button></div>` : ''}`, true);
+    openModal(`<h2>${PX.img('nivel', 32)} Nível ${G.lvl}!</h2><p class="meta">Escolha uma melhoria (teclas 1, 2, 3).</p><div class="lus">${curChoices.map(card).join('')}</div>
+      ${G.rerolls ? `<div class="btns"><button class="btn" data-act="reroll">${PX.img('reroll', 16)} Trocar opções (${G.rerolls})</button></div>` : ''}`, true);
   }
   function pickChoice(i) {
     if (!curChoices || !curChoices[i]) return;
@@ -1063,26 +1634,28 @@
     prog.mem += earned;
     const b = prog.best[st.id] || { t: 0, clear: false };
     prog.best[st.id] = { t: Math.max(b.t, G.t), clear: b.clear || won };
-    if (won && st.id === prog.unlocked && st.id < STAGES.length) prog.unlocked = st.id + 1;
+    if (won && st.id === prog.unlocked && st.id < STAGES.length + 1) prog.unlocked = st.id + 1;
     saveProg();
     won ? sfx.win() : sfx.lose();
     const tot = Object.values(G.dmgBy).reduce((a, b) => a + b, 0) || 1;
-    const rows = Object.entries(G.dmgBy).filter(([k]) => WEAPONS[k]).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="dbar"><span>${WEAPONS[k].i} ${WEAPONS[k].n}</span><span class="bb"><i style="width:${(v / tot * 100).toFixed(1)}%;background:${WEAPONS[k].col}"></i></span><span class="meta">${Math.round(v / tot * 100)}%</span></div>`).join('');
+    const rows = Object.entries(G.dmgBy).filter(([k]) => WEAPONS[k]).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="dbar"><span>${PX.img(wIcone(k), 16)} ${wNome(k)}</span><span class="bb"><i style="width:${(v / tot * 100).toFixed(1)}%;background:${WEAPONS[k].col}"></i></span><span class="meta">${Math.round(v / tot * 100)}%</span></div>`).join('');
     const mm = Math.floor(G.t / 60), ss = Math.floor(G.t % 60);
-    openModal(`<h2>${won ? `✅ ${st.n}: infecção controlada!` : '💀 O macrófago caiu'}</h2>
-      <p>${won ? st.outro : 'Macrófagos morrem aos montes numa infecção: o pus é feito, em boa parte, de células de defesa mortas. Outros virão no seu lugar, e mais preparados.'}</p>
+    const ondas = st.inf ? Math.floor(G.t / 120) + 1 : 0;
+    openModal(`<h2>${st.inf ? `${PX.img('relogio', 32)} ${mm}:${String(ss).padStart(2, '0')} de resistência` : won ? `${PX.img('check', 32)} ${st.n}: infecção controlada!` : `${PX.img('caveira', 32)} O macrófago caiu`}</h2>
+      <p>${st.inf ? `Você aguentou <b>${ondas}</b> onda${ondas > 1 ? 's' : ''}. ${st.outro}` : won ? st.outro : 'Macrófagos morrem aos montes numa infecção: o pus é feito, em boa parte, de células de defesa mortas. Outros virão no seu lugar, e mais preparados.'}</p>
       <p class="meta">Tempo: ${mm}:${String(ss).padStart(2, '0')} · nível ${G.lvl} · ${G.kills} patógenos eliminados${G.cured ? ` · ${G.cured} células curadas pelo interferon` : ''}${G.killedCells ? ` · ${G.killedCells} células infectadas eliminadas pelos linfócitos T` : ''}</p>
       <h3>Quem fez o trabalho</h3>${rows || '<p class="meta">—</p>'}
-      <p class="memg">🧠 +${earned} pontos de memória imunológica</p>
+      <p class="memg">${PX.img('cerebro', 16)} +${earned} pontos de memória imunológica</p>
       ${won && st.id === STAGES.length ? lessonBox(...CODEX_EXTRA.memoria) : ''}
-      <div class="btns">${won && st.id < STAGES.length ? `<button class="btn primary big" data-act="stage" data-v="${st.id + 1}">Próxima fase →</button>` : ''}<button class="btn ${won ? '' : 'primary'}" data-act="stage" data-v="${st.id}">↻ Jogar de novo</button><button class="btn" data-act="menu">Menu</button></div>`, true);
+      <div class="btns">${won && st.id < STAGES.length ? `<button class="btn primary big" data-act="stage" data-v="${st.id + 1}">Próxima fase →</button>`
+        : won && st.id === STAGES.length ? `<button class="btn primary big" data-act="stage" data-v="6">Modo infinito →</button>` : ''}<button class="btn ${won ? '' : 'primary'}" data-act="stage" data-v="${st.id}">↻ Jogar de novo</button><button class="btn" data-act="menu">Menu</button></div>`, true);
     screen = 'over';
   }
   function pauseMenu() {
     paused = true;
-    openModal(`<h2>⏸ Pausa</h2>
-      <h3>Armas</h3>${Object.entries(G.wep).map(([k, lv]) => `<p>${WEAPONS[k].i} <b>${WEAPONS[k].n}</b> (nível ${lv}): <span class="meta">${WEAPONS[k].d}</span></p>`).join('')}
-      ${Object.keys(G.pas).length ? `<h3>Passivas</h3>${Object.entries(G.pas).map(([k, lv]) => `<p>${PASSIVES[k].i} <b>${PASSIVES[k].n}</b> (nível ${lv}): <span class="meta">${PASSIVES[k].d}</span></p>`).join('')}` : ''}
+    openModal(`<h2>${PX.img('pause', 16)} Pausa</h2>
+      <h3>Armas</h3>${Object.entries(G.wep).map(([k, lv]) => `<p>${PX.img(WEAPONS[k].i, 16)} <b>${WEAPONS[k].n}</b> (nível ${lv}): <span class="meta">${WEAPONS[k].d}</span></p>`).join('')}
+      ${Object.keys(G.pas).length ? `<h3>Passivas</h3>${Object.entries(G.pas).map(([k, lv]) => `<p>${PX.img(PASSIVES[k].i, 16)} <b>${PASSIVES[k].n}</b> (nível ${lv}): <span class="meta">${PASSIVES[k].d}</span></p>`).join('')}` : ''}
       <div class="btns"><button class="btn primary" data-act="resume">Continuar</button><button class="btn" data-act="quit">Desistir</button></div>`, true);
   }
 
@@ -1095,7 +1668,7 @@
       let ix = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), iy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
       if (joy.on) { ix = joy.dx; iy = joy.dy; }
       step(dt, { x: ix, y: iy });
-      if (G.newCodex) { toast(`📖 Novo na Imunopédia: <b>${(ENEMIES[G.newCodex] || BOSSES[G.newCodex]).n}</b>`); G.newCodex = null; }
+      if (G.newCodex) { toast(`${PX.img('livro', 16)} Novo na Imunopédia: <b>${(ENEMIES[G.newCodex] || BOSSES[G.newCodex]).n}</b>`); G.newCodex = null; }
       if (G.ended) { render(dt); endRun(); return; }
       if (G.pending > 0) levelUp();
     }
@@ -1138,7 +1711,8 @@
       case 'quit': paused = false; closeModal(); G.ended = true; G.cleared = false; endRun(); break;
     }
   });
-  window.__G = { sim(sec, pickRandom) { for (let i = 0; i < sec * 30 && !G.ended; i++) { const p = G.p; let vx = 0, vy = 0, near = null, nd = 1e9; for (const e of G.en) { const dx = p.x - e.x, dy = p.y - e.y, d2 = dx * dx + dy * dy; if (d2 < nd) { nd = d2; near = e; } const R = 55 + e.r; if (d2 < R * R) { const w = 1 / Math.max(Math.sqrt(d2), 5); vx += dx * w; vy += dy * w; } } let ix = vx * 3, iy = vy * 3; if (near && Math.hypot(ix, iy) < .3) { const d = Math.sqrt(nd), dx = near.x - p.x, dy = near.y - p.y; if (d > 85) { ix += dx / d; iy += dy / d; } } else if (!near) { let gx = 0, gy = 0, gb = 1e9; for (const g of G.gems) { const d2 = dist2(g, p); if (d2 < gb) { gb = d2; gx = g.x - p.x; gy = g.y - p.y; } } const gl = Math.hypot(gx, gy) || 1; ix += gx / gl; iy += gy / gl; } step(1 / 30, { x: ix, y: iy }); while (G.pending > 0) { const c = choices(); applyChoice(pickRandom ? pick(c) : c[0]); } } return { t: G.t, lvl: G.lvl, kills: G.kills, hp: G.p.hp, en: G.en.length, ended: G.ended, cleared: G.cleared, wep: G.wep, pas: G.pas, boss: G.boss && Math.round(G.boss.hp) }; }, get G() { return G; }, startStage, get prog() { return prog; }, pickChoice, get choices() { return curChoices; } };
+  window.__G = { get G() { return G; }, FUSOES, WEAPONS, PASSIVES, cartas: () => choices(), applyChoice, fusoesProntas, wL,
+    sim(sec, pickRandom) { for (let i = 0; i < sec * 30 && !G.ended; i++) { const p = G.p; let vx = 0, vy = 0, near = null, nd = 1e9; for (const e of G.en) { const dx = p.x - e.x, dy = p.y - e.y, d2 = dx * dx + dy * dy; if (d2 < nd) { nd = d2; near = e; } const R = 55 + e.r; if (d2 < R * R) { const w = 1 / Math.max(Math.sqrt(d2), 5); vx += dx * w; vy += dy * w; } } let ix = vx * 3, iy = vy * 3; if (near && Math.hypot(ix, iy) < .3) { const d = Math.sqrt(nd), dx = near.x - p.x, dy = near.y - p.y; if (d > 85) { ix += dx / d; iy += dy / d; } } else if (!near) { let gx = 0, gy = 0, gb = 1e9; for (const g of G.gems) { const d2 = dist2(g, p); if (d2 < gb) { gb = d2; gx = g.x - p.x; gy = g.y - p.y; } } const gl = Math.hypot(gx, gy) || 1; ix += gx / gl; iy += gy / gl; } step(1 / 30, { x: ix, y: iy }); while (G.pending > 0) { const c = choices(); applyChoice(pickRandom ? pick(c) : c[0]); } } return { t: G.t, lvl: G.lvl, kills: G.kills, hp: G.p.hp, en: G.en.length, ended: G.ended, cleared: G.cleared, wep: G.wep, pas: G.pas, boss: G.boss && Math.round(G.boss.hp) }; }, get G() { return G; }, startStage, get prog() { return prog; }, pickChoice, get choices() { return curChoices; } };
   renderMenu();
   requestAnimationFrame(frame);
 
