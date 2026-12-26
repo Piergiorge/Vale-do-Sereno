@@ -165,6 +165,8 @@
     return { alterna, monta };
   })();
 
+
+
   // ---------- ilustrações vetoriais viram pixel art ----------
   // rasteriza o SVG numa grade pequena e amplia sem suavização
   const PXSVG = (() => {
@@ -351,7 +353,14 @@
   // ================= Som (gerado por código com a Web Audio API) =================
   // Versão com instrumentos "orquestrais" simples: harpa, cordas, coro, flauta, tímpano e reverb.
   const Sound = (() => {
-    let ac = null, master = null, musicBus = null, muted = false, timer = null, step = 0, nextTime = 0, song = null;
+    let ac = null, master = null, musicBus = null, sfxBus = null, muted = false, timer = null, step = 0, nextTime = 0, song = null;
+    let vozes = 0, janelaVoz = 0;
+    // com dezenas de inimigos morrendo juntos, os efeitos somavam e estouravam a saída
+    function podeTocar() {
+      const agora = ac.currentTime;
+      if (agora - janelaVoz > .05) { janelaVoz = agora; vozes = 0; }
+      return ++vozes <= 7;
+    }
     let C = null, BUS = null; // contexto e barramento usados pelas vozes da música (trocados na renderização offline)
     try { muted = localStorage.getItem('gulp-mudo') === '1'; } catch (e) {}
     function makeReverb(ctx, secs = 3.2, decay = 2.6) {
@@ -375,7 +384,15 @@
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return;
           ac = new AC();
-          master = ac.createGain(); master.gain.value = muted ? 0 : 0.5; master.connect(ac.destination);
+          master = ac.createGain(); master.gain.value = muted ? 0 : 0.5;
+          // limitador na saída: segura os picos quando muita coisa toca ao mesmo tempo
+          const lim = ac.createDynamicsCompressor();
+          lim.threshold.value = -8; lim.knee.value = 3; lim.ratio.value = 14; lim.attack.value = .003; lim.release.value = .18;
+          master.connect(lim); lim.connect(ac.destination);
+          sfxBus = ac.createGain(); sfxBus.gain.value = .85;
+          const scomp = ac.createDynamicsCompressor();
+          scomp.threshold.value = -18; scomp.knee.value = 6; scomp.ratio.value = 8; scomp.attack.value = .002; scomp.release.value = .12;
+          sfxBus.connect(scomp); scomp.connect(master);
           musicBus = makeBus(ac, master, .5);
           C = ac; BUS = musicBus;
         }
@@ -383,7 +400,7 @@
       } catch (e) { ac = null; }
     }
     function tone(freq, dur, o = {}) {
-      if (!ac || muted) return;
+      if (!ac || muted || !podeTocar()) return;
       const t = ac.currentTime + (o.delay || 0), vol = o.vol ?? 0.25;
       const osc = ac.createOscillator(), g = ac.createGain();
       osc.type = o.type || 'square';
@@ -392,11 +409,11 @@
       g.gain.setValueAtTime(0.0001, t);
       g.gain.linearRampToValueAtTime(vol, t + (o.attack || 0.005));
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      osc.connect(g); g.connect(master);
+      osc.connect(g); g.connect(sfxBus || master);
       osc.start(t); osc.stop(t + dur + 0.03);
     }
     function noise(dur, o = {}) {
-      if (!ac || muted) return;
+      if (!ac || muted || !podeTocar()) return;
       const t = ac.currentTime + (o.delay || 0);
       const len = Math.max(1, Math.ceil(ac.sampleRate * dur));
       const buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
@@ -405,7 +422,7 @@
       const f = ac.createBiquadFilter(); f.type = o.filter || 'bandpass'; f.frequency.setValueAtTime(o.freq || 1200, t); f.Q.value = o.q || 1;
       if (o.sweep) f.frequency.exponentialRampToValueAtTime(o.sweep, t + dur);
       const g = ac.createGain(); g.gain.setValueAtTime(o.vol ?? 0.25, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      src.connect(f); f.connect(g); g.connect(master);
+      src.connect(f); f.connect(g); g.connect(sfxBus || master);
       src.start(t); src.stop(t + dur + 0.03);
     }
     const arp = (notes, gap, o = {}) => notes.forEach((n, i) => tone(midi(n), o.dur || 0.14, { ...o, delay: (o.delay || 0) + i * gap }));

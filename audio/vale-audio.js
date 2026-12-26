@@ -36,10 +36,22 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
     const VOL_MESTRE = cfg.volume == null ? 0.5 : cfg.volume;
     const VOL_MUSICA = cfg.volumeMusica == null ? 0.16 : cfg.volumeMusica;
     const PRE = !!cfg.preRender;              // grava o ciclo uma vez e repete (leve no celular)
-    const ARQUIVOS = cfg.arquivos || {};      // trilha -> arquivo de áudio já gravado
+    // trilha -> arquivo de áudio gravado. Por padrão procura em audio/musicas/<id>.mp3;
+    // se o arquivo não existir (ou a página estiver aberta direto do disco), a trilha é sintetizada.
+    const PASTA = cfg.pastaMusicas !== undefined ? cfg.pastaMusicas : '../audio/musicas/';
+    const GRAVADAS = ['arena', 'casas', 'clareira', 'feira', 'forquilha', 'geracoes', 'instituto', 'intron', 'mar', 'molde', 'okazaki', 'orbita', 'plantao', 'plantio', 'porto', 'rio', 'telomero'];
+    const ARQUIVOS = cfg.arquivos || (PASTA ? Object.fromEntries(GRAVADAS.map(i => [i, PASTA + i + '.mp3'])) : {});
+
     const LIMITE_PRE = cfg.limitePreRender == null ? 60 : cfg.limitePreRender;  // segundos
 
-    let ac = null, master = null, musicBus = null, muted = false;
+    let ac = null, master = null, musicBus = null, sfxBus = null, muted = false;
+    let vozes = 0, janelaVoz = 0;
+    // muitos efeitos ao mesmo tempo somavam e estouravam a saída
+    function podeTocar() {
+      const agora = ac.currentTime;
+      if (agora - janelaVoz > .05) { janelaVoz = agora; vozes = 0; }
+      return ++vozes <= 7;
+    }
     let timer = null, step = 0, nextTime = 0, song = null, tocando = false, ritmo = 0;
     let loopSrc = null, loopGain = null, loopId = null, preparando = false;
     let molhado = null, conv = null;
@@ -60,7 +72,14 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!cfg.contexto && !AC) return null;
           ac = cfg.contexto || new AC();
-          master = ac.createGain(); master.gain.value = muted ? 0 : VOL_MESTRE; master.connect(ac.destination);
+          master = ac.createGain(); master.gain.value = muted ? 0 : VOL_MESTRE;
+          const lim = ac.createDynamicsCompressor();
+          lim.threshold.value = -8; lim.knee.value = 3; lim.ratio.value = 14; lim.attack.value = .003; lim.release.value = .18;
+          master.connect(lim); lim.connect(ac.destination);
+          sfxBus = ac.createGain(); sfxBus.gain.value = .85;
+          const scomp = ac.createDynamicsCompressor();
+          scomp.threshold.value = -18; scomp.knee.value = 6; scomp.ratio.value = 8; scomp.attack.value = .002; scomp.release.value = .12;
+          sfxBus.connect(scomp); scomp.connect(master);
           musicBus = ac.createGain(); musicBus.gain.value = VOL_MUSICA; musicBus.connect(master);
           molhado = ac.createGain(); molhado.gain.value = 0; molhado.connect(master);
         }
@@ -84,7 +103,7 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
     // ---------------------------------------------------------------- efeitos
     function tone(freq, dur, o) {
       o = o || {};
-      if (!ac || muted) return;
+      if (!ac || muted || !podeTocar()) return;
       const t = ac.currentTime + (o.delay || 0), vol = o.vol == null ? 0.25 : o.vol;
       const osc = ac.createOscillator(), g = ac.createGain();
       osc.type = o.type || 'square';
@@ -93,13 +112,13 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
       g.gain.setValueAtTime(0.0001, t);
       g.gain.linearRampToValueAtTime(vol, t + (o.attack || 0.005));
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      osc.connect(g); g.connect(master);
+      osc.connect(g); g.connect(sfxBus || master);
       osc.start(t); osc.stop(t + dur + 0.03);
     }
 
     function noise(dur, o) {
       o = o || {};
-      if (!ac || muted) return;
+      if (!ac || muted || !podeTocar()) return;
       const t = ac.currentTime + (o.delay || 0);
       const len = Math.max(1, Math.ceil(ac.sampleRate * dur));
       const buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
@@ -112,7 +131,7 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
       const g = ac.createGain();
       g.gain.setValueAtTime(o.vol == null ? 0.25 : o.vol, t);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      src.connect(f); f.connect(g); g.connect(master);
+      src.connect(f); f.connect(g); g.connect(sfxBus || master);
       src.start(t); src.stop(t + dur + 0.03);
     }
 
@@ -257,13 +276,14 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
       return { buf, n };
     }
 
+    // o arquivo gravado é exatamente um ciclo da trilha: o loop é o arquivo inteiro
     async function carregaArquivo(url, tr) {
       if (location.protocol === 'file:') throw new Error('arquivo solto: sem fetch');
       const res = await fetch(url); if (!res.ok) throw new Error('sem arquivo');
       const ab = await res.arrayBuffer();
       const buf = await new Promise((ok, no) => ac.decodeAudioData(ab, ok, no));
-      const d = 60 / bpmDe(tr) / 2;
-      return { buf, n: Math.round((tr.ciclo || 32) * d * buf.sampleRate), start: 0.5 };
+      const d = 60 / bpmDe(tr) / 2, esperado = Math.round((tr.ciclo || 32) * d * buf.sampleRate);
+      return { buf, n: Math.min(buf.length, esperado || buf.length), start: 0 };
     }
 
     function tocaBuffer(r) {
@@ -660,13 +680,14 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
   ];
 
   // Grava uma trilha num contexto offline. Útil para conferir e para gerar arquivo.
-  async function gravar(id, segundos, sampleRate) {
+  async function gravar(id, segundos, sampleRate, opc) {
     const tr = typeof id === 'object' ? id : TRILHAS.find(t => t.id === id);
     if (!tr) throw new Error('trilha desconhecida: ' + id);
     const sr = sampleRate || 44100;
     const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     const oc = new OAC(2, Math.ceil(sr * segundos), sr);
-    const S = criar({ jogo: 'gravacao', contexto: oc, volume: 1, volumeMusica: 0.9 });
+    const S = criar({ jogo: 'gravacao', contexto: oc, pastaMusicas: null,
+      volume: (opc && opc.volume) || 1, volumeMusica: (opc && opc.volumeMusica) || 0.9 });
     S.ensure();
     const bpm = typeof tr.bpm === 'function' ? tr.bpm({ ritmo: .5 }) : tr.bpm, d = 60 / bpm / 2;
     let t = 0.05, st = 0, eventos = 0;

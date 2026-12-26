@@ -210,234 +210,7 @@
 <div class="toast-box" id="toasts"></div>
 <div id="modalRoot"></div>
 <!-- VALE-AUDIO:INI -->
-<script>
-  // ---------- botão de tela cheia ----------
-  const PXFS = (() => {
-    const el = () => document.documentElement;
-    const pede = el().requestFullscreen || el().webkitRequestFullscreen || el().mozRequestFullScreen || el().msRequestFullscreen;
-    const sai = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
-    const cheia = () => !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement);
-    function alterna() {
-      try { cheia() ? sai.call(document) : pede.call(el()); } catch (e) {}
-    }
-    function pinta(b) {
-      const ic = typeof PX !== 'undefined' ? PX.img(cheia() ? 'janela' : 'telacheia', 16) + ' ' : '';
-      b.innerHTML = ic + (cheia() ? 'Sair da tela cheia (F)' : 'Tela cheia (F)');
-      b.setAttribute('aria-pressed', String(cheia()));
-    }
-    function monta() {
-      if (!pede || document.getElementById('fsBtn')) return;
-      const b = document.createElement('button');
-      b.id = 'fsBtn'; b.type = 'button';
-      b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); alterna(); });
-      const som = document.getElementById('soundBtn');
-      if (som && som.parentNode) {            // ao lado do botão de som, com o mesmo estilo do jogo
-        b.className = (som.className ? som.className + ' ' : '') + 'fsbtn';
-        som.parentNode.insertBefore(b, som);
-      } else {                                 // jogos sem interface em HTML: botão discreto no canto
-        b.className = 'fsbtn';
-        b.style.cssText = 'position:fixed;top:8px;right:8px;z-index:99999;background:#14111c;color:#d8d2e4;' +
-          'border:2px solid #4a3e5c;padding:5px 9px;font:600 12px ui-monospace,monospace;cursor:pointer;opacity:.45;transition:opacity .15s';
-        b.addEventListener('mouseenter', () => b.style.opacity = '1');
-        b.addEventListener('mouseleave', () => b.style.opacity = '.45');
-        document.body.appendChild(b);
-      }
-      pinta(b);
-      for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => pinta(b));
-    }
-    // F liga e desliga, desde que não esteja digitando
-    document.addEventListener('keydown', e => {
-      if (e.key !== 'f' && e.key !== 'F') return;
-      const a = document.activeElement;
-      if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      alterna();
-    });
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', monta); else monta();
-    return { alterna, monta };
-  })();
-
-  // ---------- ilustrações vetoriais viram pixel art ----------
-  // rasteriza o SVG numa grade pequena e amplia sem suavização
-  const PXSVG = (() => {
-    function pixeliza(sel, fator) {
-      fator = fator || 4;
-      for (const svg of document.querySelectorAll(sel)) {
-        if (svg.dataset.pxfeito) continue;
-        svg.dataset.pxfeito = '1';
-        const r = svg.getBoundingClientRect();
-        const w = Math.max(16, Math.round(r.width || svg.clientWidth || 300));
-        const h = Math.max(16, Math.round(r.height || svg.clientHeight || 120));
-        try {
-          const copia = svg.cloneNode(true);
-          copia.setAttribute('width', w); copia.setAttribute('height', h);
-          const txt = new XMLSerializer().serializeToString(copia);
-          const img = new Image();
-          img.onload = () => {
-            const pw = Math.max(8, Math.round(w / fator)), ph = Math.max(8, Math.round(h / fator));
-            const c = document.createElement('canvas'); c.width = pw; c.height = ph;
-            const g = c.getContext('2d'); g.drawImage(img, 0, 0, pw, ph);
-            const o = document.createElement('canvas'); o.width = w; o.height = h;
-            const og = o.getContext('2d'); og.imageSmoothingEnabled = false;
-            og.drawImage(c, 0, 0, w, h);
-            const saida = document.createElement('img');
-            saida.src = o.toDataURL(); saida.width = w; saida.height = h;
-            saida.className = 'pxsvg'; saida.alt = '';
-            saida.style.cssText = 'image-rendering:pixelated;display:block;max-width:100%;' + (svg.style.margin ? 'margin:' + svg.style.margin + ';' : '');
-            if (svg.parentNode) svg.parentNode.replaceChild(saida, svg);
-          };
-          img.onerror = () => {};
-          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(txt);
-        } catch (e) {}
-      }
-    }
-    return { pixeliza };
-  })();
-  // ilustrações do cabeçalho em pixel art
-  (function(){ const ir = () => PXSVG.pixeliza('.brand svg, header svg', 4);
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(ir, 60)); else setTimeout(ir, 60);
-    setTimeout(ir, 800); })();
-
-  // ---------- ícones em pixel art (16x16) ----------
-  const PX = (() => {
-    const PALETA = {"K": "#140f1c", "D": "#2e2740", "W": "#ffffff", "L": "#cfdae6", "G": "#8795a6", "S": "#4a5568", "R": "#ff5d6c", "r": "#b3243a", "O": "#ff9f43", "o": "#c96a12", "Y": "#ffd166", "y": "#c08a1e", "V": "#5fe3a1", "v": "#2a8f5f", "B": "#7bd3ff", "b": "#2f7fb8", "P": "#c3a6ff", "p": "#7b5ea7", "I": "#ff8fab", "C": "#f8efba", "N": "#a9733f", "n": "#5e3c1c", "T": "#3bd1c7", "M": "#ff4d6d"};
-    const MAPA = {"vida": ["", "", "..KKK.....KKK", ".KRRRK...KRRRK", "KRWRRRK.KRRRRRK", "KRWRRRRKRRRRRRK", "KRRRRRRRRRRRRRK", ".KRRRRRRRRRRRK", "..KRRRRRRRRRK", "...KRRRRRRRK", "....KRRRRRK", ".....KRRRK", "......KRK", ".......K"], "dano": ["", ".KK..........KK", "KLLK........KLLK", ".KLLK......KLLK", "..KLLK....KLLK", "...KLLK..KLLK", "....KLLKKLLK", ".....KLLLLK", "....KYYKKYYK", "...KYLLK.KLLYK", "..KKLLK...KLLKK", "..KnnK.....KnnK", "...KK.......KK"], "veloc": ["", "...K......K", "...KK.....KK", "...KBK....KBK", "...KBBK...KBBK", "...KBBBK..KBBBK", "...KBBBBK.KBBBBK", "...KBBBK..KBBBK", "...KBBK...KBBK", "...KBK....KBK", "...KK.....KK", "...K......K"], "xp": ["...........KKKK", "..........KVVVK", ".........KKVKKK", "........KVVK", "......KKVVK", ".....KVVVK", "...KKVVKK", "..KVVVK", "KKVVKK", "KVVK...KK...KK", "KVKKK.KBK..KBK", "KKKBK.KBK.KBK", "..KBK.KBK.KBK", ".KKKKKKKKKKKKKK"], "reroll": ["", "..KKKKKKKKKK", ".KWWWWWWWWWWK", "KWWKKWWWWWWWWK", "KWWKKWWWKKWWWK", "KWWWWWWWKKWWWK", "KWWWKKWWWWWWWK", "KWWWKKWWWKKWWK", "KWWWWWWWKKWWWK", "KWWKKWWWWWWWWK", "KWWKKWWWWWWWWK", ".KWWWWWWWWWWK", "..KKKKKKKKKK"], "vacina": ["......KK", ".....KLLK", "....KLLLLK", ".....KLLK", "....KKKKKK", "....KBBBBK", "....KBKBBK", "....KBBBBK", "....KBKBBK", "....KBBBBK", "....KKKKKK", ".....KLLK", "......KK", "......K"], "cerebro": ["", ".....KKKKK", "...KKIIIIIKK", "..KIIKIIKIIIK", ".KIIIIKIIKIIK", ".KIKIIIKIIIIK", "KIIIKIIIKIIIIK", "KIIKIIIKIIKIIK", "KIIIIKIIIKIIIK", ".KIIKIIIKIIIK", "..KIIIKIIIIK", "...KKIIIIKK", ".....KKKK"], "livro": ["", "...KKKKKKKKKK", "..KNNNKKKKNNNK", ".KNCCCNKKNCCCNK", "KNCLLCNKKNCLLCNK", "KNCCCCNKKNCCCCNK", "KNCLLLCKKCLLLCNK", "KNCCCCNKKNCCCCNK", "KNCLLCNKKNCLLCNK", "KNCCCCNKKNCCCCNK", ".KNNNNNKKNNNNNK", "..KKKKKKKKKKKK"], "bacteria": ["", "..........KKK", ".......KKKVVVK", ".....KKVVVVVvK", "..KKKVVVVVVvK", ".KVVVVVvVVvK", "KVVvVVVVvKKK", "KVVVVVvKKK", ".KKVVvKK...KK", "...KKK....K", ".........K...K", "..........K.K"], "presente": ["", "....KK....KK", "...KRRK..KRRK", "....KRRKKRRK", "..KKKKKRRKKKKK", "..KYYYKRRKYYYK", "..KKKKKRRKKKKK", "..KYYYKRRKYYYK", "..KYYYKRRKYYYK", "..KYYYKRRKYYYK", "..KYYYKRRKYYYK", "..KKKKKKKKKKKK"], "glicose": ["", ".....KKKK", "....KYYYYK", "...KYYYYYYK", "..KYYYKKYYYK", ".KYYYK..KYYYK", ".KYYK....KYYK", ".KYYYK..KYYYK", "..KYYYKKYYYK", "...KYYYYYYK", "....KYYYYK", ".....KKKK"], "ima": ["", "...KKK....KKK", "..KGGGK..KGGGK", ".KGGGGGKKGGGGGK", "KGGGKKGGGGKKGGGK", "KGGK..KKKK..KGGK", "KGGK........KGGK", "KGGK........KGGK", "KRRK........KRRK", "KRRK........KRRK", "KRRK........KRRK", ".KKK........KKK"], "nivel": ["", ".......KK", "......KVVK", ".....KVVVVK", "....KVVVVVVK", "...KVVVVVVVVK", "..KVVKKVVKKVVK", ".KKKK.KVVK.KKKK", "......KVVK", "......KVVK", "......KVVK", "......KKKK"], "antigeno": ["", ".......KK", "......KBBK", ".....KBWBBK", "....KBWBBBBK", "...KBWBBBBBBK", "..KBWBBBBBBBBK", "...KBBBBBBBBK", "....KBBBBBBK", ".....KBBBBK", "......KBBK", ".......KK"], "caveira": ["", "...KKKKKKKK", "..KLLLLLLLLK", ".KLLLLLLLLLLK", ".KLKKLLLKKLLK", ".KLKKLLLKKLLK", ".KLLLLKLLLLLK", ".KLLLKKKLLLLK", "..KLLLLLLLLK", "...KLKLKLKLK", "...KKKKKKKK"], "check": ["", ".............KK", "............KVK", "...........KVVK", "..K.......KVVK", ".KVK.....KVVK", ".KVVK...KVVK", "..KVVK.KVVK", "...KVVKVVK", "....KVVVK", ".....KVK", "......K"], "cross": ["", "..KK.......KK", ".KRRK.....KRRK", "..KRRK...KRRK", "...KRRK.KRRK", "....KRRKRRK", ".....KRRRK", "....KRRKRRK", "...KRRK.KRRK", "..KRRK...KRRK", ".KRRK.....KRRK", "..KK.......KK"], "cadeado": ["", ".....KKKKK", "....KGGGGGK", "...KGGKKKGGK", "...KGK...KGK", "...KGK...KGK", "..KKKKKKKKKKK", "..KYYYYYYYYYK", "..KYYYKKKYYYK", "..KYYYKKKYYYK", "..KYYYYKKYYYK", "..KYYYYKKYYYK", "..KKKKKKKKKKK"], "relogio": ["", ".....KKKKK", "...KKLLLLLKK", "..KLLLLKLLLLK", ".KLLLLLKLLLLLK", ".KLLLLLKLLLLLK", "KLLKLLLKLLLLLLK", "KLLLLLLKKKKLLLK", "KLLLLLLLLLLLLLK", ".KLLLLLLLLLLLK", "..KLLLLLLLLLK", "...KKLLLLLKK", ".....KKKKK"], "pause": ["", "..KKKK...KKKK", ".KLLLLK.KLLLLK", ".KLLLLK.KLLLLK", ".KLLLLK.KLLLLK", ".KLLLLK.KLLLLK", ".KLLLLK.KLLLLK", ".KLLLLK.KLLLLK", ".KLLLLK.KLLLLK", ".KLLLLK.KLLLLK", "..KKKK...KKKK"], "avanca": ["", "..K.......K", "..KK......KK", "..KLK.....KLK", "..KLLK....KLLK", "..KLLLK...KLLLK", "..KLLLLK..KLLLLK", "..KLLLK...KLLLK", "..KLLK....KLLK", "..KLK.....KLK", "..KK......KK", "..K.......K"], "alerta": ["", ".......KK", "......KYYK", "......KYYK", ".....KYYYYK", ".....KYKKYK", "....KYYKKYYK", "....KYYKKYYK", "...KYYYKKYYYK", "...KYYYKKYYYK", "..KYYYYYYYYYYK", "..KYYYYKKYYYYK", ".KYYYYYYYYYYYYK", ".KKKKKKKKKKKKKK"], "dna": ["", "..KKK......KKK", "...KBBK..KVVK", "....KBBKKVVK", ".....KYYYYK", "....KVVKKBBK", "...KVVK..KBBK", "...KVK....KBK", "...KVVK..KBBK", "....KVVKKBBK", ".....KYYYYK", "....KBBKKVVK", "...KBBK..KVVK", "..KKK......KKK"], "ovo": ["", "......KKK", "....KKCCCKK", "...KCCCCCCCK", "..KCWWCCCCCCK", "..KCWCCCCCCCK", ".KCCCCCCCCCCK", ".KCCCCCCCCCCK", ".KCCCCCCCCCCK", "..KCCCCCCCCK", "...KKCCCCKK", ".....KKKK"], "reload": ["", ".....KKKKK..KK", "...KKVVVVVKKVK", "..KVVKKKKVVVVK", "..KVK....KVVVK", ".KVK......KKKK", ".KVK", ".KVK.......KVK", "..KVK.....KVVK", "..KVVKKKKKVVK", "...KKVVVVVKK", ".....KKKKK"], "estrela": ["", ".......KK", "......KYYK", "......KYYK", ".KKKKKKYYKKKKKK", ".KYYYYYYYYYYYYK", "..KYYYYYYYYYYK", "...KYYYYYYYYK", "....KYYYYYYK", "...KYYYKKYYYK", "..KYYKK..KKYYK", "..KKK......KKK"], "trofeu": ["", "..KKKKKKKKKKKK", ".KYYYYYYYYYYYYK", "KYKYYYYYYYYYYKYK", "KYKYYYYYYYYYYKYK", "KYKKYYYYYYYYKKYK", ".KK.KYYYYYYK.KK", ".....KYYYYK", "......KYYK", "....KKKYYKKK", "...KYYYYYYYYK", "...KKKKKKKKKK"], "bandeira": ["", "..KK", "..KLKKKKKKKK", "..KLKWWKKWWK", "..KLKKKWWKKK", "..KLKWWKKWWK", "..KLKKKWWKKK", "..KLKWWKKWWK", "..KLKKKKKKKK", "..KLK", "..KLK", ".KKLKK"], "microscopio": ["", ".........KKK", "........KSSSK", ".......KSSSK", "......KSSSK", "....KKSSKK", "...KBBSSK", "....KBSSK", ".....KSSK", "....KKSSKK", "..KKLLLLLLKK", ".KLLLLLLLLLLK", ".KKKKKKKKKKKK"], "placa": ["", "...KKKKKKKKKK", "..KLLLLLLLLLLK", ".KLCCCCCCCCCCLK", "KLCCVCCCCVCCCCLK", "KLCCCCCVCCCCVCLK", "KLCVCCCCCCVCCCLK", "KLCCCCVCCCCCCCLK", "KLCCCCCCCVCCCCLK", ".KLCCCCCCCCCCLK", "..KLLLLLLLLLLK", "...KKKKKKKKKK"], "frasco": ["", "....KKKKKK", "....KLLLLK", ".....KLLK", ".....KLLK", "....KLLLLK", "...KLBBBBLK", "..KLBBBBBBLK", "..KLBBBBBBLK", "..KLBBBBBBLK", "...KLBBBBLK", "....KKKKKK"], "explosao": ["", "...K...K....K", "..KYK.KOK..KYK", "...KYKOOKKKYK", "....KOOOOOOK", "KYKKOOWWWOOKKYK", ".KOOOWWWWWOOOK", ".KOOOWWWWWOOOK", "KYKKOOWWWOOKKYK", "....KOOOOOOK", "...KYKOOKKKYK", "..KYK.KOK..KYK"], "fago": ["", ".....KKKKKK", "...KKBBBBBBKK", "..KBBBBKKBBBBK", ".KBBBKK..KKBBBK", ".KBBK..KK..KBBK", "KBBK..KOOK..KBBK", "KBBK..KOOK..KBBK", ".KBBK..KK..KBBK", ".KBBBKK..KKBBBK", "..KBBBBKKBBBBK", "...KKBBBBBBKK", ".....KKKKKK"], "lanca": ["", "...........KK", "..........KPPK", ".........KPWPK", "........KPWPK", ".......KPWPK", "......KPWPK", ".....KPWPK", "....KPWPK", "...KKPPK", "..KpKKK", ".KpK"], "neutro": ["", ".....KKKKK", "...KKBBBBBKK", "..KBBBBBBBBBK", ".KBBpppBBpppBK", ".KBBpppBBpppBK", "KBBBBpKKpBBBBBK", "KBBBBBppBBBBBBK", "KBBBpppBBBBBBBK", ".KBBpppBBBBBBK", "..KKBBBBBBBKK", "....KKKKKKK"], "anticorpo": ["", "..KK........KK", "..KYK......KYK", "...KYK....KYK", "....KYK..KYK", ".....KYKKYK", "......KYYK", "......KYYK", "......KYYK", ".....KKYYKK", ".....KYYYYK", ".....KKKKKK"], "antena": ["", ".....KKKKKK", "...KKVVVVVVKK", "..KVVKKKKKKVVK", ".KVVK......KVVK", ".KVK...KK...KVK", "KVVK..KVVK..KVVK", "KVVK..KVVK..KVVK", ".KVK...KK...KVK", ".KVVK......KVVK", "..KVVKKKKKKVVK", "...KKVVVVVVKK", ".....KKKKKK"], "linfocito": ["", ".....KKKKK", "...KKVVVVVKK", "..KVVVVVVVVVK", ".KVVVvvvvvVVVK", ".KVVvvvvvvvVVK", "KVVVvvvvvvvVVVK", "KVVVvvvvvvvVVVK", ".KVVvvvvvvvVVK", ".KVVVvvvvvVVVK", "..KKVVVVVVVKK", "....KKKKKKK"], "eosinofilo": ["", ".....KKKKK", "...KKOOOOOKK", "..KOOoOOoOOOK", ".KOOOOOOOOoOOK", ".KOoOOppOOOOOK", "KOOOOppppOOoOK", "KOoOOppppOOOOK", ".KOOOOppOOoOOK", ".KOOoOOOOOOOK", "..KKOOOOOOKK", "....KKKKKK"], "termometro": ["", "......KKK", ".....KLLLK", ".....KLRLK", ".....KLRLK", ".....KLRLK", ".....KLRLK", "....KLLRLLK", "...KLRRRRRLK", "...KLRRRRRLK", "....KLRRRLK", ".....KKKKK"], "ondas": ["", "............KK", ".........KK.KLK", "......KK.KLK.KLK", "...KK.KLK.KLKKLK", "KK.KLK.KLKKLKKLK", "KLKKLKKLKKLKKLK", "KLKKLKKLKKLKKLK", "KLKKLKKLKKLKKLK", "KLKKLKKLKKLKKLK", "KKKKKKKKKKKKKK"], "lisossomo": ["", ".....KKKKK", "...KKPPPPPKK", "..KPPPPPPPPPK", ".KPPWPPPPPPPPK", ".KPWPPppPPpPPK", "KPPPPppppPPPPPK", "KPPPPppppPPpPPK", ".KPPpPppPPPPPK", ".KPPPPPPPPPPPK", "..KKPPPPPPPKK", "....KKKKKKK"], "alvo": ["", ".....KKKKK", "...KKLLLLLKK", "..KLLKKKKKLLK", ".KLLKRRRRRKLLK", ".KLKRRKKKRRKLK", "KLLKRKRRRKRKLLK", "KLLKRKRRRKRKLLK", ".KLKRRKKKRRKLK", ".KLLKRRRRRKLLK", "..KLLKKKKKLLK", "...KKLLLLLKK", ".....KKKKK"], "raio": ["", "........KKK", ".......KYYK", "......KYYK", ".....KYYK", "....KYYKKKK", "...KYYYYYYK", "...KKKKYYK", "......KYYK", ".....KYYK", "....KYYK", "....KKK"], "cracha": ["", "......KKKK", "..KKKKKKKKKKKK", ".KBBBBBBBBBBBBK", ".KBKKKKBBBBBBBK", ".KBKLLKBYYYYYBK", ".KBKLLKBBBBBBBK", ".KBKKKKBYYYYYBK", ".KBBBBBBBBBBBBK", ".KBYYYYYYYYYYBK", ".KBBBBBBBBBBBBK", "..KKKKKKKKKKKK"], "leite": ["", "....KKKKKKKK", "....KLLLLLLK", "....KWWWWWWK", "....KWWWWWWK", "....KWWWWWWK", ".....KWWWWK", ".....KWWWWK", ".....KWWWWK", ".....KWWWWK", ".....KLLLLK", ".....KKKKKK"], "frango": ["", "......KKKKK", "....KKNNNNNK", "...KNNNNNNNNK", "..KNNnNNNNNNK", "..KNNNNNNNNK", "..KNNNNNNNK", "...KNNNNKK", "....KNNK", "...KLKKLK", "..KLLKKLLK", "..KKK..KKK"], "pao": ["", "....KKKKKKK", "..KKNNNNNNNKK", ".KNNNNNNNNNNNK", "KNNnNNnNNnNNNNK", "KNNNNNNNNNNNNNK", "KNCCCCCCCCCCCNK", "KNCCCCCCCCCCCNK", "KNNCCCCCCCCCNNK", ".KNNNNNNNNNNNK", "..KKNNNNNNNKK", "....KKKKKKK"], "sorvete": ["", "....KKKKKK", "..KKIIIIIIKK", ".KIIIIIIIIIIK", ".KIIICCCIIIIK", ".KIIIIIIIIIIK", "..KKIIIIIIKK", "...KNNNNNNK", "....KNnNnNK", ".....KNnNK", "......KNK", ".......K"], "jejum": ["", "........KKKKKK", "........KWWWWK", "........KKKWWK", ".........KWWK", "........KWWKK", "........KWWWWK", "..KKKK..KKKKKK", "..KWWK", "..KKWK", "..KWKK", "..KWWK", "..KKKK"], "mouse": ["", ".....KKKK", "...KKLLLLKK", "..KLLLKLLLLK", "..KLLLKLLLLK", "..KLLKKKLLLK", "..KLLLLLLLLK", "..KLLLLLLLLK", "..KLLLLLLLLK", "...KLLLLLLK", "....KKKKKK"], "festa": ["", "..KK.....K", "..KRK...KYK..KK", "..KK..KK.K..KBK", ".....KVK.....KK", "..KK..KK...KK", ".KPK......KOK", "..KK.......KK", "....KK..KK", "...KIK.KVK", "....KK..KK"], "gota": ["", ".....KKKKK", "...KKYYYYYKK", "..KYWYYYYYYYK", "..KYWYYYYYYYK", ".KYYYYYYYYYYYK", ".KYYYYYYYYYYYK", ".KYYYYYYYYYYYK", "..KYYYYYYYYYK", "...KKYYYYYKK", ".....KKKKK"], "joystick": ["", ".......KK", "......KRRK", "......KRRK", "......KRRK", "...KKKKKKKKKK", "..KLLLLLLLLLLK", ".KLLKLKLLKKLLLK", ".KLKKKKLLKKKLLK", ".KLLKLKLLKKLLLK", "..KLLLLLLLLLLK", "...KKKKKKKKKK"], "som": ["", "......KK...K.K", ".....KLK..K...K", "...KKLLK.K.KK.K", "..KLLLLK.K.KK.K", "..KLLLLK.K.KK.K", "..KLLLLK..K...K", "...KKLLK...K.K", ".....KLK", "......KK"], "mudo": ["", "......KK", ".....KLK..K...K", "...KKLLK...K.K", "..KLLLLK....K", "..KLLLLK...K.K", "..KLLLLK..K...K", "...KKLLK", ".....KLK", "......KK"], "mao": ["", "....KK", "...KWWK.KK.KK", "...KWWKKWWKWWK", "...KWWKWWKWWKK", ".KK.KWWWWWWWWK", "KWWKKWWWWWWWWK", "KWWWWWWWWWWWWK", ".KWWWWWWWWWWK", "..KWWWWWWWWK", "...KWWWWWWK", "...KKKKKKKK"], "pseudopode": ["", "..........KKK", ".....KKKKKBBK", "...KKBBBBBBK", "..KBBBBBBKK", ".KBBBppBBBKKK", "KBBBppppBBBBBK", "KBBBppppBBBBBBK", ".KBBBppBBBBBKK", "..KBBBBBBBBK", "...KKBBBBKK", ".....KKKK"], "telacheia": ["", ".KKKKKK..KKKKKK", ".KLLLLK..KLLLLK", ".KLKKKK..KKKKLK", ".KLK........KLK", ".KKK........KKK", "", "", ".KKK........KKK", ".KLK........KLK", ".KLKKKK..KKKKLK", ".KLLLLK..KLLLLK", ".KKKKKK..KKKKKK"], "janela": ["", "....KKKK..KKKK", "....KLLK..KLLK", "....KLKKKKKKLK", "....KLLLLLLLLK", ".....KKKKKKKK", "", ".....KKKKKKKK", "....KLLLLLLLLK", "....KLKKKKKKLK", "....KLLK..KLLK", "....KKKK..KKKK"]};
-    const cache = {};
-    // devolve um canvas com o ícone desenhado em blocos inteiros (sem suavização)
-    function canvas(nome, px, trocas) {
-      const z = Math.max(1, Math.round((px || 16) / 16)), g = MAPA[nome];
-      const ch = nome + ':' + z + (trocas ? ':' + JSON.stringify(trocas) : '');
-      if (cache[ch]) return cache[ch];
-      const c = document.createElement('canvas'); c.width = c.height = 16 * z;
-      const x = c.getContext('2d');
-      if (g) for (let y = 0; y < g.length; y++) { const lin = g[y];
-        for (let i = 0; i < lin.length; i++) { const k = lin[i]; if (k === '.') continue;
-          const cor = (trocas && trocas[k]) || PALETA[k]; if (!cor) continue;
-          x.fillStyle = cor; x.fillRect(i * z, y * z, z, z); } }
-      cache[ch] = c; return c;
-    }
-    const urls = {};
-    function url(nome, px, trocas) {
-      const k = nome + ':' + px + (trocas ? ':' + JSON.stringify(trocas) : '');
-      return urls[k] || (urls[k] = canvas(nome, px, trocas).toDataURL());
-    }
-    // <img> pronto para usar no HTML
-    function img(nome, px, extra) {
-      const z = Math.max(1, Math.round((px || 16) / 16)), s = 16 * z;  // só escala inteira, senão borra
-      return `<img class="pxi" src="${url(nome, s)}" width="${s}" height="${s}" alt="" ${extra || ''}>`;
-    }
-    // desenha num contexto de jogo, alinhado ao pixel
-    function draw(g, nome, x, y, px, trocas) {
-      const c = canvas(nome, px, trocas), s = c.width;
-      const ant = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
-      g.drawImage(c, Math.round(x - s / 2), Math.round(y - s / 2));
-      g.imageSmoothingEnabled = ant;
-    }
-    // desenha no mundo com 1 pixel do ícone = 1 pixel do jogo
-    function mundo(g, nome, x, y, esc) {
-      const c = canvas(nome, 16), w = 16 * esc;
-      const ant = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
-      g.drawImage(c, Math.round(x - w / 2), Math.round(y - w / 2), w, w);
-      g.imageSmoothingEnabled = ant;
-    }
-    // gota de nutriente em outra cor (glicose amarela, lactose branca, triptofano roxo)
-    const gota = cor => `<img class="pxi" src="${url('gota', 16, { Y: cor, W: '#ffffff' })}" width="16" height="16" alt="">`;
-    // estrelas de desempenho: cheias e vazias, no mesmo desenho
-    const estrelas = (n, de, px) => { px = px || 16; const z = 16 * Math.max(1, Math.round(px / 16)); let h = '';
-      for (let i = 0; i < de; i++) h += `<img class="pxi" src="${url('estrela', px, i < n ? null : { Y: '#3c3446', y: '#2b2535', K: '#241f2e' })}" width="${z}" height="${z}" alt="">`;
-      return h; };
-    return { canvas, url, img, draw, mundo, gota, estrelas, PALETA, MAPA };
-  })();
-  // ---------- emoji em pixel art ----------
-  // desenha cada emoji numa grade pequena e amplia sem suavização;
-  // troca os emoji do texto por imagens, inclusive no conteúdo criado depois.
-  const PXE = (() => {
-    const cache = new Map();
-    const RE = /(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*)+/gu;
-    function url(ch, px) {
-      const grade = px <= 20 ? 12 : px <= 32 ? 14 : 16;
-      const k = ch + '|' + grade + '|' + px;
-      if (cache.has(k)) return cache.get(k);
-      let saida = null;
-      try {
-        const c = document.createElement('canvas'); c.width = c.height = grade;
-        const g = c.getContext('2d', { willReadFrequently: true });
-        g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.font = (grade - 1) + 'px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji","Twemoji Mozilla",sans-serif';
-        g.fillText(ch, grade / 2, grade / 2 + .5);
-        const im = g.getImageData(0, 0, grade, grade), d = im.data;
-        let acesos = 0;
-        for (let i = 0; i < d.length; i += 4) {
-          if (d[i + 3] < 90) { d[i + 3] = 0; continue; }
-          acesos++; d[i + 3] = 255;
-          d[i] = Math.round(d[i] / 48) * 48; d[i + 1] = Math.round(d[i + 1] / 48) * 48; d[i + 2] = Math.round(d[i + 2] / 48) * 48;
-        }
-        if (acesos > 2) {        // se o sistema não tem o emoji, deixa o texto como está
-          g.putImageData(im, 0, 0);
-          const o = document.createElement('canvas'); o.width = o.height = px;
-          const og = o.getContext('2d'); og.imageSmoothingEnabled = false;
-          og.drawImage(c, 0, 0, px, px);
-          saida = o.toDataURL();
-        }
-      } catch (e) {}
-      cache.set(k, saida); return saida;
-    }
-    function tamanho(no) {
-      const el = no.parentElement; if (!el) return 16;
-      const fs = parseFloat(getComputedStyle(el).fontSize) || 16;
-      return Math.max(12, Math.min(64, Math.round(fs * 1.15)));
-    }
-    const PULA = { SCRIPT: 1, STYLE: 1, CANVAS: 1, TEXTAREA: 1, SVG: 1, OPTION: 1, TITLE: 1 };
-    // dentro de <svg> não dá para pôr <img>: o conteúdo some. Esses emoji ficam como estão.
-    const dentroDeSVG = el => !!(el && (el.ownerSVGElement || el.namespaceURI === 'http://www.w3.org/2000/svg'));
-    function trocaNo(no) {
-      const t = no.nodeValue; if (!t || !RE.test(t)) { RE.lastIndex = 0; return; }
-      RE.lastIndex = 0;
-      const px = tamanho(no), frag = document.createDocumentFragment();
-      let i = 0, m, mudou = false;
-      while ((m = RE.exec(t))) {
-        if (m.index > i) frag.appendChild(document.createTextNode(t.slice(i, m.index)));
-        const u = url(m[0], px);
-        if (u) {
-          const img = document.createElement('img');
-          img.src = u; img.width = px; img.height = px; img.className = 'pxe';
-          img.alt = m[0]; frag.appendChild(img); mudou = true;
-        } else frag.appendChild(document.createTextNode(m[0]));
-        i = m.index + m[0].length;
-      }
-      if (i < t.length) frag.appendChild(document.createTextNode(t.slice(i)));
-      if (mudou) no.parentNode.replaceChild(frag, no);
-    }
-    let trabalhando = false;
-    function varre(raiz) {
-      if (!raiz || trabalhando) return;
-      trabalhando = true;
-      try {
-        const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, {
-          acceptNode: n => (n.parentElement && (PULA[n.parentElement.tagName] || dentroDeSVG(n.parentElement))) || !RE.test(n.nodeValue || '')
-            ? (RE.lastIndex = 0, NodeFilter.FILTER_REJECT) : (RE.lastIndex = 0, NodeFilter.FILTER_ACCEPT)
-        });
-        const alvos = []; let n;
-        while ((n = w.nextNode())) alvos.push(n);
-        for (const a of alvos) trocaNo(a);
-      } catch (e) {} finally { trabalhando = false; }
-    }
-    let pendente = false;
-    function agenda(raiz) {
-      if (pendente) return; pendente = true;
-      requestAnimationFrame(() => { pendente = false; varre(raiz || document.body); });
-    }
-    function liga() {
-      varre(document.body);
-      new MutationObserver(ms => {
-        if (trabalhando) return;
-        for (const m of ms) if (m.addedNodes.length || m.type === 'characterData') { agenda(); return; }
-      }).observe(document.body, { childList: true, subtree: true, characterData: true });
-    }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', liga); else liga();
-    return { url, varre, liga };
-  })();
-if (location.protocol !== "file:") document.write('<scr' + 'ipt src="../audio/vale-audio.js"><\/scr' + 'ipt>');</script>
+<script>if (location.protocol !== "file:") document.write('<scr' + 'ipt src="../audio/vale-audio.js"><\/scr' + 'ipt>');</script>
 <script>/* cópia embutida: usada quando o arquivo acima não está disponível */
 /* ============================================================================
    VALE DO SERENO · áudio compartilhado
@@ -477,10 +250,22 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
     const VOL_MESTRE = cfg.volume == null ? 0.5 : cfg.volume;
     const VOL_MUSICA = cfg.volumeMusica == null ? 0.16 : cfg.volumeMusica;
     const PRE = !!cfg.preRender;              // grava o ciclo uma vez e repete (leve no celular)
-    const ARQUIVOS = cfg.arquivos || {};      // trilha -> arquivo de áudio já gravado
+    // trilha -> arquivo de áudio gravado. Por padrão procura em audio/musicas/<id>.mp3;
+    // se o arquivo não existir (ou a página estiver aberta direto do disco), a trilha é sintetizada.
+    const PASTA = cfg.pastaMusicas !== undefined ? cfg.pastaMusicas : '../audio/musicas/';
+    const GRAVADAS = ['arena', 'casas', 'clareira', 'feira', 'forquilha', 'geracoes', 'instituto', 'intron', 'mar', 'molde', 'okazaki', 'orbita', 'plantao', 'plantio', 'porto', 'rio', 'telomero'];
+    const ARQUIVOS = cfg.arquivos || (PASTA ? Object.fromEntries(GRAVADAS.map(i => [i, PASTA + i + '.mp3'])) : {});
+
     const LIMITE_PRE = cfg.limitePreRender == null ? 60 : cfg.limitePreRender;  // segundos
 
-    let ac = null, master = null, musicBus = null, muted = false;
+    let ac = null, master = null, musicBus = null, sfxBus = null, muted = false;
+    let vozes = 0, janelaVoz = 0;
+    // muitos efeitos ao mesmo tempo somavam e estouravam a saída
+    function podeTocar() {
+      const agora = ac.currentTime;
+      if (agora - janelaVoz > .05) { janelaVoz = agora; vozes = 0; }
+      return ++vozes <= 7;
+    }
     let timer = null, step = 0, nextTime = 0, song = null, tocando = false, ritmo = 0;
     let loopSrc = null, loopGain = null, loopId = null, preparando = false;
     let molhado = null, conv = null;
@@ -501,7 +286,14 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!cfg.contexto && !AC) return null;
           ac = cfg.contexto || new AC();
-          master = ac.createGain(); master.gain.value = muted ? 0 : VOL_MESTRE; master.connect(ac.destination);
+          master = ac.createGain(); master.gain.value = muted ? 0 : VOL_MESTRE;
+          const lim = ac.createDynamicsCompressor();
+          lim.threshold.value = -8; lim.knee.value = 3; lim.ratio.value = 14; lim.attack.value = .003; lim.release.value = .18;
+          master.connect(lim); lim.connect(ac.destination);
+          sfxBus = ac.createGain(); sfxBus.gain.value = .85;
+          const scomp = ac.createDynamicsCompressor();
+          scomp.threshold.value = -18; scomp.knee.value = 6; scomp.ratio.value = 8; scomp.attack.value = .002; scomp.release.value = .12;
+          sfxBus.connect(scomp); scomp.connect(master);
           musicBus = ac.createGain(); musicBus.gain.value = VOL_MUSICA; musicBus.connect(master);
           molhado = ac.createGain(); molhado.gain.value = 0; molhado.connect(master);
         }
@@ -525,7 +317,7 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
     // ---------------------------------------------------------------- efeitos
     function tone(freq, dur, o) {
       o = o || {};
-      if (!ac || muted) return;
+      if (!ac || muted || !podeTocar()) return;
       const t = ac.currentTime + (o.delay || 0), vol = o.vol == null ? 0.25 : o.vol;
       const osc = ac.createOscillator(), g = ac.createGain();
       osc.type = o.type || 'square';
@@ -534,13 +326,13 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
       g.gain.setValueAtTime(0.0001, t);
       g.gain.linearRampToValueAtTime(vol, t + (o.attack || 0.005));
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      osc.connect(g); g.connect(master);
+      osc.connect(g); g.connect(sfxBus || master);
       osc.start(t); osc.stop(t + dur + 0.03);
     }
 
     function noise(dur, o) {
       o = o || {};
-      if (!ac || muted) return;
+      if (!ac || muted || !podeTocar()) return;
       const t = ac.currentTime + (o.delay || 0);
       const len = Math.max(1, Math.ceil(ac.sampleRate * dur));
       const buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
@@ -553,7 +345,7 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
       const g = ac.createGain();
       g.gain.setValueAtTime(o.vol == null ? 0.25 : o.vol, t);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      src.connect(f); f.connect(g); g.connect(master);
+      src.connect(f); f.connect(g); g.connect(sfxBus || master);
       src.start(t); src.stop(t + dur + 0.03);
     }
 
@@ -698,13 +490,14 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
       return { buf, n };
     }
 
+    // o arquivo gravado é exatamente um ciclo da trilha: o loop é o arquivo inteiro
     async function carregaArquivo(url, tr) {
       if (location.protocol === 'file:') throw new Error('arquivo solto: sem fetch');
       const res = await fetch(url); if (!res.ok) throw new Error('sem arquivo');
       const ab = await res.arrayBuffer();
       const buf = await new Promise((ok, no) => ac.decodeAudioData(ab, ok, no));
-      const d = 60 / bpmDe(tr) / 2;
-      return { buf, n: Math.round((tr.ciclo || 32) * d * buf.sampleRate), start: 0.5 };
+      const d = 60 / bpmDe(tr) / 2, esperado = Math.round((tr.ciclo || 32) * d * buf.sampleRate);
+      return { buf, n: Math.min(buf.length, esperado || buf.length), start: 0 };
     }
 
     function tocaBuffer(r) {
@@ -1101,13 +894,14 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
   ];
 
   // Grava uma trilha num contexto offline. Útil para conferir e para gerar arquivo.
-  async function gravar(id, segundos, sampleRate) {
+  async function gravar(id, segundos, sampleRate, opc) {
     const tr = typeof id === 'object' ? id : TRILHAS.find(t => t.id === id);
     if (!tr) throw new Error('trilha desconhecida: ' + id);
     const sr = sampleRate || 44100;
     const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     const oc = new OAC(2, Math.ceil(sr * segundos), sr);
-    const S = criar({ jogo: 'gravacao', contexto: oc, volume: 1, volumeMusica: 0.9 });
+    const S = criar({ jogo: 'gravacao', contexto: oc, pastaMusicas: null,
+      volume: (opc && opc.volume) || 1, volumeMusica: (opc && opc.volumeMusica) || 0.9 });
     S.ensure();
     const bpm = typeof tr.bpm === 'function' ? tr.bpm({ ritmo: .5 }) : tr.bpm, d = 60 / bpm / 2;
     let t = 0.05, st = 0, eventos = 0;
@@ -1127,6 +921,52 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
 
 
 <script>
+  // ---------- botão de tela cheia ----------
+  const PXFS = (() => {
+    const el = () => document.documentElement;
+    const pede = el().requestFullscreen || el().webkitRequestFullscreen || el().mozRequestFullScreen || el().msRequestFullscreen;
+    const sai = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+    const cheia = () => !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement);
+    function alterna() {
+      try { cheia() ? sai.call(document) : pede.call(el()); } catch (e) {}
+    }
+    function pinta(b) {
+      const ic = typeof PX !== 'undefined' ? PX.img(cheia() ? 'janela' : 'telacheia', 16) + ' ' : '';
+      b.innerHTML = ic + (cheia() ? 'Sair da tela cheia (F)' : 'Tela cheia (F)');
+      b.setAttribute('aria-pressed', String(cheia()));
+    }
+    function monta() {
+      if (!pede || document.getElementById('fsBtn')) return;
+      const b = document.createElement('button');
+      b.id = 'fsBtn'; b.type = 'button';
+      b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); alterna(); });
+      const som = document.getElementById('soundBtn');
+      if (som && som.parentNode) {            // ao lado do botão de som, com o mesmo estilo do jogo
+        b.className = (som.className ? som.className + ' ' : '') + 'fsbtn';
+        som.parentNode.insertBefore(b, som);
+      } else {                                 // jogos sem interface em HTML: botão discreto no canto
+        b.className = 'fsbtn';
+        b.style.cssText = 'position:fixed;top:8px;right:8px;z-index:99999;background:#14111c;color:#d8d2e4;' +
+          'border:2px solid #4a3e5c;padding:5px 9px;font:600 12px ui-monospace,monospace;cursor:pointer;opacity:.45;transition:opacity .15s';
+        b.addEventListener('mouseenter', () => b.style.opacity = '1');
+        b.addEventListener('mouseleave', () => b.style.opacity = '.45');
+        document.body.appendChild(b);
+      }
+      pinta(b);
+      for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => pinta(b));
+    }
+    // F liga e desliga, desde que não esteja digitando
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'f' && e.key !== 'F') return;
+      const a = document.activeElement;
+      if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      alterna();
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', monta); else monta();
+    return { alterna, monta };
+  })();
+
 (() => {
   // ================= Som (gerado por código com a Web Audio API) =================
   // som compartilhado do Vale
