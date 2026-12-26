@@ -32,9 +32,13 @@
     color: #c8d0a8; font: bold 12px monospace; letter-spacing: 3px; }
   .led { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #3cf05a; box-shadow: 0 0 6px #3cf05a; margin-left: 8px; }
   .vents { width: 30%; height: 8px; background: repeating-linear-gradient(90deg, #2c3424 0 3px, transparent 3px 7px); border-radius: 2px; }
+  a.backlink { position:fixed; top:9px; left:12px; z-index:40; color:#c8bfa8; font:12px monospace;
+    text-decoration:none; border:1px solid #5a5446; padding:3px 7px; background:rgba(0,0,0,.45); }
+  a.backlink:hover { color:#fff; border-color:#c8bfa8; }
 </style>
 </head>
 <body>
+<a class="backlink" id="backlink" href="../" hidden>&#8592; Todos os jogos</a>
 <div id="mon">
   <div class="bezel">
     <div class="screen">
@@ -1605,5 +1609,6 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
 
 })();
 </script>
+<script>(function(){for(const a of document.querySelectorAll(".backlink")) a.hidden = !/github\.io$/.test(location.hostname);})();</script>
 </body>
 </html>
