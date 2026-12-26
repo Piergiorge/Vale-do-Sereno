@@ -20,10 +20,12 @@ Todos se passam no mesmo lugar: o **Vale do Sereno**, uma cidade fictícia funda
 | 🦠 **Operon** | Simulação em tempo real | Regulação gênica em bactérias: óperons lac e trp, repressor, indutor, CAP-AMPc, diauxia, atenuação e diagnóstico de mutantes (IPTG, merodiploides F′) | [▶️ Jogar](https://piergiorge.github.io/Vale-do-Sereno/operon/) |
 | 🏝️ **Fundadores** | Estratégia por turnos (anos) | Genética de populações: efeito fundador, gargalo, deriva, endogamia, fluxo gênico, seleção balanceadora | [▶️ Jogar](https://piergiorge.github.io/Vale-do-Sereno/fundadores/) |
 | 🖥️ **Laudo** | Investigação (tela de computador de 8 bits) | Genética forense: STR, DNA degradado, misturas, Y-STR, mtDNA, paternidade, espécie por DNA, toxicologia e entomologia | [▶️ Jogar](https://piergiorge.github.io/Vale-do-Sereno/Laudo/) |
+| 🖥️ **Laudo II** | Investigação (continuação) | Genética forense em 2006: misturas e número mínimo de contribuintes, perfil parcial, busca familiar, linhagens de Y e de mtDNA, contaminação e controles | [▶️ Jogar](https://piergiorge.github.io/Vale-do-Sereno/laudo-2/) |
+| 🖥️ **Laudo III** | Investigação (continuação) | Genética forense em 2014: código de barras de espécie em fauna e madeira, extração diferencial, DNA de toque e limiar, banco de perfis, reexame de material antigo | [▶️ Jogar](https://piergiorge.github.io/Vale-do-Sereno/laudo-3/) |
 | 🗼 **Torre 3** | Investigação (uma tela, câmeras e rádio) | Ecologia e saúde: incêndio x neblina, identificação de fauna, caça e garimpo, febre amarela em bugios, armadilhas fotográficas e captura e recaptura | [▶️ Jogar](https://piergiorge.github.io/Vale-do-Sereno/torre-3/) |
 | 🌱 **Regen** | Clicker/idle | Ecologia: sucessão ecológica, pioneiras e espécies de sombra, dispersão de sementes pela fauna, diversidade (índice de Shannon), espécies invasoras e fogo | [▶️ Jogar](https://piergiorge.github.io/Vale-do-Sereno/regen/) |
 
-Todos os jogos têm efeitos sonoros e música gerados por código (a tecla **M** ou o botão de som liga e desliga) e funcionam no celular.
+Todos os jogos têm efeitos sonoros e música gerados por código, sem nenhum arquivo de áudio (a tecla **M** ou o botão de som liga e desliga), e funcionam no celular. Nos jogos de sessão mais longa há também um botão **♪** que abre a biblioteca de trilhas: dá para ouvir, em qualquer um deles, a música de qualquer outro.
 
 ### O mapa
 
@@ -38,7 +40,7 @@ O menu é um mapa ilustrado do vale ao anoitecer. Cada jogo é um lugar:
 | Hospital Regional | GULP! |
 | Rio Sereno | Operon |
 | Universidade do Sereno | Fita Molde e GenoBlocos |
-| Instituto de Criminalística | Laudo |
+| Instituto de Criminalística | Laudo, Laudo II e Laudo III |
 | Torre de vigia, na encosta da Serra da Bruma | Torre 3 |
 | A clareira queimada da Trilha | Regen |
 | A estrela de Kepler-Rubra | Locus Astra |
@@ -347,6 +349,45 @@ O modo professor mostra os genótipos escondidos de todos os colonos. O jogo é 
 A reviravolta que atravessa o jogo é a genética forense numa **população fundadora**: no Vale, um perfil de DNA compatível pesa bem menos do que no resto do país, e um Y-STR aponta uma família inteira. Os casos se liberam em sequência; um botão na lista de processos libera todos de uma vez, para uso em aula. O progresso fica salvo no navegador. Perfis, famílias e frequências alélicas são fictícios.
 
 ### ▶️ [Jogar o Laudo](https://piergiorge.github.io/Vale-do-Sereno/Laudo/)
+
+---
+
+# 🖥️ Laudo II
+
+**Segunda temporada da perita Lia Moura, nove anos depois.** É 2006, o SIPEC foi atualizado e o estado agora tem um banco regional de perfis genéticos. Seis casos, e a impressão, caso a caso, de que alguém não parou.
+
+| Caso | O que ensina |
+|---|---|
+| 001. A casa da estrada velha | Mistura de DNA, número mínimo de contribuintes, exclusão de suspeitos |
+| 002. O carro no acostamento | Perfil parcial de vestígio degradado, DNA de toque, ligação entre casos pelo banco |
+| 003. Fogo na serraria | Identificação em corpo carbonizado: mtDNA e antropologia forense |
+| 004. A terceira | Perfil completo, busca familiar e o peso estatístico de um acerto |
+| 005. A árvore dos Barreto | Linhagem paterna, exclusão entre irmãos pelo autossômico, limites éticos do laudo |
+| 006. O laudo | Contaminação, controles e o que o DNA não alcança |
+
+O jogo continua cobrando o que você **pode afirmar**, não o que você descobriu: dá para acertar o culpado e ainda assim escrever um laudo ruim.
+
+### ▶️ [Jogar o Laudo II](https://piergiorge.github.io/Vale-do-Sereno/laudo-2/)
+
+---
+
+# 🖥️ Laudo III
+
+**Terceira temporada, em 2014.** Sete casos, agora com fauna e madeira apreendidas, uma condenação de 1996 para rever, e um vestígio que aparece em todos eles sem nunca render um perfil.
+
+| Caso | O que ensina |
+|---|---|
+| 001. Gaiolas | Identificação de espécie por código de barras e parentesco em aves: filhotes que não são do casal declarado |
+| 002. A tora e o toco | Espécie da madeira contra a nota fiscal, e genotipagem vegetal ligando a tora ao toco |
+| 003. A blusa | Extração diferencial: separar a fração espermática; por que o Y aponta a família, não a pessoa |
+| 004. Abaixo do limiar | DNA de toque, quantificação, drop-out e drop-in: quando um perfil não inclui ninguém |
+| 005. Dois nomes | Parentesco com índice calculado; mtDNA é linhagem; controle negativo contaminado |
+| 006. Serra Nova, 1996 | Reexame de material de arquivo, o alcance do método antigo (DQ-alfa) e a exclusão |
+| 007. O último dia do aterro | Identificação por linhagem materna e antropologia, pressão institucional e o limite do exame |
+
+O fio que atravessa a temporada é um traço que sempre rende os mesmos dois locos e nunca mais do que isso. Há uma explicação de laboratório e uma explicação do Vale, e o jogo não fecha nenhuma das duas: o quesito certo, até o fim, continua sendo *insuficiente para qualquer atribuição*.
+
+### ▶️ [Jogar o Laudo III](https://piergiorge.github.io/Vale-do-Sereno/laudo-3/)
 
 ---
 
