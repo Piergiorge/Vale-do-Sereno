@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fita Molde — do gene à proteína</title>
 <style>
-  :root { --bg:#140b22; --panel:#1f1433; --panel2:#2a1d42; --line:#3a2d55; --text:#efe9f7; --muted:#a99bc0; --accent:#80deea;
+  :root { --bg:#140b22; --panel:#1f1433; --panel2:#2a1d42; --line:#3a2d55; --text:#efe9f7; --muted:#c4b8d8; --accent:#80deea;
           --A:#4caf50; --T:#ef5350; --U:#ff8a65; --C:#42a5f5; --G:#ffca28; --gold:#ffd54f; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font:14px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; display:flex; flex-direction:column; align-items:center; padding:14px; gap:10px; }
@@ -98,6 +98,9 @@
   .pxi, .pxe { image-rendering:pixelated; vertical-align:-.18em; }
   .hero h2, .brand h1 { filter:none !important; text-shadow:3px 3px 0 rgba(0,0,0,.6) !important; }
   .fsbtn { margin-right:6px; }
+  body { font-size:15px; }
+  .card p, .card li, .phase p, .lesson p, .lesson li, .note, .hint, .legend p, .legend span { font-size:15px !important; line-height:1.6 !important; }
+  small, .tag, .muted, .backlink { font-size:13px !important; }
   :fullscreen .wrap, :fullscreen body { max-width:none; }
 </style>
 </head>
@@ -448,8 +451,22 @@
   const BUF = document.createElement('canvas'); BUF.width = W / FESC; BUF.height = H / FESC;
   const BX = BUF.getContext('2d');
   let ctx = BX;
-  function comecaQuadro() { ctx = BX; BX.setTransform(FESC / FESC, 0, 0, 1, 0, 0); BX.setTransform(1, 0, 0, 1, 0, 0); BX.clearRect(0, 0, BUF.width, BUF.height); BX.save(); BX.scale(1 / FESC, 1 / FESC); BX.imageSmoothingEnabled = false; }
-  function terminaQuadro() { BX.restore(); ctxTela.setTransform(1, 0, 0, 1, 0, 0); ctxTela.imageSmoothingEnabled = false; ctxTela.clearRect(0, 0, W, H); ctxTela.drawImage(BUF, 0, 0, BUF.width, BUF.height, 0, 0, W, H); }
+  const filaTexto = [];   // textos saem do buffer e são desenhados em resolução cheia, para ficarem legíveis
+  function comecaQuadro() { filaTexto.length = 0; ctx = BX; BX.setTransform(FESC / FESC, 0, 0, 1, 0, 0); BX.setTransform(1, 0, 0, 1, 0, 0); BX.clearRect(0, 0, BUF.width, BUF.height); BX.save(); BX.scale(1 / FESC, 1 / FESC); BX.imageSmoothingEnabled = false; }
+  function terminaQuadro() {
+    BX.restore(); ctxTela.setTransform(1, 0, 0, 1, 0, 0); ctxTela.imageSmoothingEnabled = false;
+    ctxTela.clearRect(0, 0, W, H); ctxTela.drawImage(BUF, 0, 0, BUF.width, BUF.height, 0, 0, W, H);
+    for (const t of filaTexto) {
+      ctxTela.save();
+      ctxTela.setTransform(t.m.a * FESC, t.m.b * FESC, t.m.c * FESC, t.m.d * FESC, t.m.e * FESC, t.m.f * FESC);
+      ctxTela.font = t.font; ctxTela.textAlign = t.align; ctxTela.textBaseline = t.base;
+      ctxTela.globalAlpha = t.alpha;
+      if (t.traco) { ctxTela.lineWidth = 4; ctxTela.strokeStyle = t.traco; ctxTela.strokeText(t.txt, t.x, t.y); }
+      ctxTela.fillStyle = t.cor; ctxTela.fillText(t.txt, t.x, t.y);
+      ctxTela.restore();
+    }
+    filaTexto.length = 0;
+  }
   const rand = n => Math.floor(Math.random() * n);
   const pick = a => a[rand(a.length)];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -657,10 +674,11 @@
   }
   function circle(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); }
   function label(text, x, y, opts = {}) {
-    ctx.font = opts.font || '10px VP, ui-monospace, monospace';
+    const fonte = opts.font || '12px VP, ui-monospace, monospace';
+    ctx.font = fonte;
     ctx.textAlign = opts.align || 'left'; ctx.textBaseline = opts.base || 'alphabetic';
-    if (opts.stroke) { ctx.lineWidth = 4; ctx.strokeStyle = opts.stroke; ctx.strokeText(text, x, y); }
-    ctx.fillStyle = opts.color || '#efe9f7'; ctx.fillText(text, x, y);
+    filaTexto.push({ txt: String(text), x, y, font: fonte, align: opts.align || 'left', base: opts.base || 'alphabetic',
+                     cor: opts.color || '#efe9f7', traco: opts.stroke || null, alpha: ctx.globalAlpha, m: ctx.getTransform() });
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   }
   function baseTile(x, y, w, h, b, opts = {}) {
@@ -668,7 +686,7 @@
     ctx.fillStyle = opts.color || BASE_COLOR[b] || '#9e9e9e'; rr(x, y, w, h, Math.min(5, w / 4)); ctx.fill();
     if (opts.ring) { ctx.strokeStyle = opts.ring; ctx.lineWidth = 2.5; ctx.stroke(); }
     ctx.globalAlpha = 1;
-    label(b, x + w / 2, y + h / 2 + 1, { font: `700 ${Math.round(h * 0.6)}px system-ui, sans-serif`, align: 'center', base: 'middle', color: opts.text || '#1d1230' });
+    label(b, x + w / 2, y + h / 2 + 1, { font: `${Math.max(10, Math.round(h * 0.62))}px VP, ui-monospace, monospace`, align: 'center', base: 'middle', color: opts.text || '#1d1230' });
   }
   // textos flutuantes compartilhados (coordenadas de tela)
   let floats = [];
@@ -677,10 +695,10 @@
     for (const f of floats) {
       f.t += dt;
       ctx.globalAlpha = Math.max(0, 1 - f.t / 1.6);
-      ctx.font = '10px VP, ui-monospace, monospace';
+      ctx.font = '13px VP, ui-monospace, monospace';
       const tw = ctx.measureText(f.text).width;
       ctx.fillStyle = 'rgba(20,10,35,.75)'; rr(f.x - tw / 2 - 6, f.y - 14 - f.t * 24, tw + 12, 20, 6); ctx.fill();
-      label(f.text, f.x, f.y - f.t * 24, { font: '700 13px system-ui, sans-serif', align: 'center', color: f.color });
+      label(f.text, f.x, f.y - f.t * 24, { font: '13px VP, ui-monospace, monospace', align: 'center', color: f.color });
       ctx.globalAlpha = 1;
     }
     floats = floats.filter(f => f.t < 1.6);
@@ -887,7 +905,7 @@
       const y = n.y + Math.sin(now / 300 + n.phase) * 3;
       ctx.fillStyle = 'rgba(255,255,255,.12)'; circle(n.x, y, 14); ctx.fill();
       ctx.fillStyle = BASE_COLOR[n.base]; circle(n.x, y, 11); ctx.fill();
-      label(n.base, n.x, y + 1, { font: '700 13px system-ui, sans-serif', align: 'center', base: 'middle', color: '#1d1230' });
+      label(n.base, n.x, y + 1, { font: '13px VP, ui-monospace, monospace', align: 'center', base: 'middle', color: '#1d1230' });
     }
     function drawPhage(e, now) {
       const cx = e.x + e.w / 2;
@@ -907,7 +925,7 @@
       ctx.fillStyle = '#ff7043'; ctx.beginPath();
       for (let i = 0; i < 18; i++) { const a = rot + i * Math.PI / 9, rad = i % 2 ? 6 : 12; ctx.lineTo(r.x + Math.cos(a) * rad, r.y + Math.sin(a) * rad); }
       ctx.closePath(); ctx.fill();
-      label('•OH', r.x, r.y + 0.5, { font: '700 8px system-ui, sans-serif', align: 'center', base: 'middle' });
+      label('•OH', r.x, r.y + 0.5, { font: '10px VP, ui-monospace, monospace', align: 'center', base: 'middle' });
     }
     function drawInter(r, now) {
       // agente intercalante: molécula plana (anéis aromáticos) que se encaixa entre os pares de bases
@@ -920,7 +938,7 @@
     function drawCheckpoint(c) {
       ctx.fillStyle = '#d7ccc8'; ctx.fillRect(c.x + 6, c.y, 3, c.h);
       ctx.fillStyle = c.active ? '#9ccc65' : '#7e7491'; ctx.beginPath(); ctx.moveTo(c.x + 9, c.y + 2); ctx.lineTo(c.x + 48, c.y + 10); ctx.lineTo(c.x + 9, c.y + 20); ctx.fill();
-      label(c.label, c.x + 12, c.y + 14, { font: '700 9px system-ui, sans-serif', color: '#1d1230' });
+      label(c.label, c.x + 12, c.y + 14, { font: '10px VP, ui-monospace, monospace', color: '#1d1230' });
     }
     function drawGoal(now) {
       const g = L.goal, ready = idx() >= N;
@@ -928,7 +946,7 @@
       ctx.fillStyle = '#ab47bc'; rr(g.x + 10, g.y, g.w - 20, g.h, 20); ctx.fill();
       ctx.fillStyle = '#ce93d8'; for (let i = 0; i < 5; i++) ctx.fillRect(g.x + 10, g.y + 18 + i * 22, g.w - 20, 6);
       ctx.globalAlpha = 1;
-      label(ready ? L.goalLabel + ' ✓' : L.goalLabel, g.x + g.w / 2, g.y - 8 + Math.sin(now / 300) * 2, { font: '700 11px system-ui, sans-serif', align: 'center', color: ready ? '#ffd54f' : '#cbb8e0' });
+      label(ready ? L.goalLabel + ' ✓' : L.goalLabel, g.x + g.w / 2, g.y - 8 + Math.sin(now / 300) * 2, { font: '11px VP, ui-monospace, monospace', align: 'center', color: ready ? '#ffd54f' : '#cbb8e0' });
     }
     function drawPlayer() {
       const p = player; if (p.invuln > 0 && Math.floor(p.invuln * 12) % 2 === 0) return;
@@ -958,11 +976,11 @@
       const i0 = clamp(idx() - 6, 0, N - WIN);
       const totalW = labelW * 2 + cw * WIN + gap * 4, x0 = (W - totalW) / 2, y0 = 6;
       panel(x0 - 8, y0, totalW + 16, 74);
-      label(`Molde 3'${i0 > 0 ? ' …' : ''}`, x0 + labelW - 6, y0 + 22, { font: '600 11px system-ui, sans-serif', align: 'right', color: '#cbb8e0' });
-      label(`Nova 5'${i0 > 0 ? ' …' : ''}`, x0 + labelW - 6, y0 + 52, { font: '600 11px system-ui, sans-serif', align: 'right', color: '#cbb8e0' });
+      label(`Molde 3'${i0 > 0 ? ' …' : ''}`, x0 + labelW - 6, y0 + 22, { font: '11px VP, ui-monospace, monospace', align: 'right', color: '#cbb8e0' });
+      label(`Nova 5'${i0 > 0 ? ' …' : ''}`, x0 + labelW - 6, y0 + 52, { font: '11px VP, ui-monospace, monospace', align: 'right', color: '#cbb8e0' });
       const endX = x0 + labelW + cw * WIN + gap * 4 + 4;
-      label(i0 + WIN < N ? "… 5'" : "5'", endX, y0 + 22, { font: '600 11px system-ui, sans-serif', color: '#cbb8e0' });
-      label(i0 + WIN < N ? "… 3'" : "3'", endX, y0 + 52, { font: '600 11px system-ui, sans-serif', color: '#cbb8e0' });
+      label(i0 + WIN < N ? "… 5'" : "5'", endX, y0 + 22, { font: '11px VP, ui-monospace, monospace', color: '#cbb8e0' });
+      label(i0 + WIN < N ? "… 3'" : "3'", endX, y0 + 52, { font: '11px VP, ui-monospace, monospace', color: '#cbb8e0' });
       // mapeia posição do molde -> base da nova fita (ignorando inserções) e inserções após cada posição
       const nb = [], insAfter = {};
       let j = 0;
@@ -976,18 +994,19 @@
           const b = nb[i], ok = b === cfg.target[i];
           baseTile(cx + 1, y0 + 38, cw - 2, 20, b, { ring: ok ? null : '#ff5252' });
           if (ok) { ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.5; ctx.beginPath(); const k2 = HBONDS[b]; for (let q = 0; q < k2; q++) { const lx = cx + cw / 2 + (q - (k2 - 1) / 2) * 5; ctx.moveTo(lx, y0 + 30); ctx.lineTo(lx, y0 + 36); } ctx.stroke(); }
-          else label('✕', cx + cw / 2, y0 + 34, { font: '700 10px system-ui, sans-serif', align: 'center', base: 'middle', color: '#ff5252' });
+          else label('✕', cx + cw / 2, y0 + 34, { font: '10px VP, ui-monospace, monospace', align: 'center', base: 'middle', color: '#ff5252' });
         } else {
           ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); rr(cx + 1.5, y0 + 38.5, cw - 3, 19, 4); ctx.stroke(); ctx.setLineDash([]);
-          if (i === nb.length) { ctx.strokeStyle = `rgba(255,213,79,${0.4 + 0.6 * pulse})`; ctx.lineWidth = 2; rr(cx, y0 + 7, cw, 22, 5); ctx.stroke(); rr(cx, y0 + 37, cw, 22, 5); ctx.stroke(); label('?', cx + cw / 2, y0 + 49, { font: '700 12px system-ui, sans-serif', align: 'center', base: 'middle', color: '#ffd54f' }); }
+          if (i === nb.length) { ctx.strokeStyle = `rgba(255,213,79,${0.4 + 0.6 * pulse})`; ctx.lineWidth = 2; rr(cx, y0 + 7, cw, 22, 5); ctx.stroke(); rr(cx, y0 + 37, cw, 22, 5); ctx.stroke(); label('?', cx + cw / 2, y0 + 49, { font: '12px VP, ui-monospace, monospace', align: 'center', base: 'middle', color: '#ffd54f' }); }
         }
-        if (insAfter[i]) { ctx.fillStyle = '#ab47bc'; rr(cx + cw - 6, y0 + 58, 12, 12, 3); ctx.fill(); label('+', cx + cw, y0 + 65, { font: '700 10px system-ui, sans-serif', align: 'center', base: 'middle' }); }
+        if (insAfter[i]) { ctx.fillStyle = '#ab47bc'; rr(cx + cw - 6, y0 + 58, 12, 12, 3); ctx.fill(); label('+', cx + cw, y0 + 65, { font: '10px VP, ui-monospace, monospace', align: 'center', base: 'middle' }); }
       }
-      if (cfg.intron) label('íntron', x0 + totalW - 4, y0 + 70, { font: '10px system-ui, sans-serif', align: 'right', color: '#a99bc0' });
-      label(`${idx()}/${N}`, x0 + labelW / 2 - 6, y0 + 70, { font: '600 10px system-ui, sans-serif', align: 'center', color: '#a99bc0' });
+      if (cfg.intron) label('íntron', x0 + totalW - 4, y0 + 70, { font: '10px VP, ui-monospace, monospace', align: 'right', color: '#a99bc0' });
+      label(`${idx()}/${N}`, x0 + labelW / 2 - 6, y0 + 70, { font: '10px VP, ui-monospace, monospace', align: 'center', color: '#a99bc0' });
       const txt = `Erros: ${mutations}   Revisões: ${corrected}   Danos: ${hits}${insertions ? `   Inserções: ${insertions}` : ''}${hasHelicase ? '   Helicase ✓' : ''}`;
-      ctx.font = '10px VP, ui-monospace, monospace'; const w = ctx.measureText(txt).width + 20;
-      panel(10, H - 34, w, 24, 0.75); label(txt, 20, H - 18, { font: '600 12px system-ui, sans-serif' });
+      const fHud = '12px VP, ui-monospace, monospace';
+      ctx.font = fHud; const w = ctx.measureText(txt).width + 20;
+      panel(10, H - 34, w, 24, 0.75); label(txt, 20, H - 18, { font: fHud });
     }
 
     return {
@@ -1010,15 +1029,15 @@
         for (const c of checkpoints) drawCheckpoint(c);
         drawGoal(now);
         for (const n of nucs) if (n.active && n.x > cx - 40 && n.x < cx + W + 40) drawNuc(n, now);
-        if (helicase && !helicase.taken) { const y = helicase.y + Math.sin(now / 250) * 3; ctx.fillStyle = 'rgba(128,222,234,.25)'; circle(helicase.x, y, 18); ctx.fill(); for (let i = 0; i < 6; i++) { const a = now / 600 + i * Math.PI / 3; ctx.fillStyle = i % 2 ? '#4dd0e1' : '#80deea'; circle(helicase.x + Math.cos(a) * 8, y + Math.sin(a) * 8, 5); ctx.fill(); } label('helicase', helicase.x, y - 20, { font: '600 10px system-ui, sans-serif', align: 'center', color: '#e0f7fa' }); }
+        if (helicase && !helicase.taken) { const y = helicase.y + Math.sin(now / 250) * 3; ctx.fillStyle = 'rgba(128,222,234,.25)'; circle(helicase.x, y, 18); ctx.fill(); for (let i = 0; i < 6; i++) { const a = now / 600 + i * Math.PI / 3; ctx.fillStyle = i % 2 ? '#4dd0e1' : '#80deea'; circle(helicase.x + Math.cos(a) * 8, y + Math.sin(a) * 8, 5); ctx.fill(); } label('helicase', helicase.x, y - 20, { font: '10px VP, ui-monospace, monospace', align: 'center', color: '#e0f7fa' }); }
         for (const e of phages) drawPhage(e, now);
         for (const r of ros) drawROS(r, now);
         for (const r of inters) drawInter(r, now);
         drawTail(); drawPlayer();
         for (const t of texts) {
-          ctx.globalAlpha = Math.max(0, 1 - t.t / 1.8); ctx.font = '10px VP, ui-monospace, monospace';
+          ctx.globalAlpha = Math.max(0, 1 - t.t / 1.8); ctx.font = '13px VP, ui-monospace, monospace';
           const tw = ctx.measureText(t.text).width; ctx.fillStyle = 'rgba(20,10,35,.7)'; rr(t.x - tw / 2 - 6, t.y - 14, tw + 12, 20, 6); ctx.fill();
-          label(t.text, t.x, t.y, { font: '700 13px system-ui, sans-serif', align: 'center', color: t.color }); ctx.globalAlpha = 1;
+          label(t.text, t.x, t.y, { font: '13px VP, ui-monospace, monospace', align: 'center', color: t.color }); ctx.globalAlpha = 1;
         }
         ctx.restore();
         drawHUD(now);
@@ -1352,11 +1371,11 @@
           ctx.strokeStyle = shown && s.lesion === 'mm' ? '#ff5252' : 'rgba(255,255,255,.35)'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.moveTo(x, y1 + 14); ctx.lineTo(x, yBot - 14); ctx.stroke();
           if (pairOK) { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.4; ctx.beginPath(); const n = HBONDS[s.b]; for (let q = 0; q < n; q++) { const yy = TRACK_Y + (q - (n - 1) / 2) * 6; ctx.moveTo(x - 4, yy); ctx.lineTo(x + 4, yy); } ctx.stroke(); }
-          else if (shown && s.lesion === 'mm') label('≠', x + 9, TRACK_Y + 5, { font: '700 16px system-ui', color: '#ff5252' });
+          else if (shown && s.lesion === 'mm') label('≠', x + 9, TRACK_Y + 5, { font: '16px VP, ui-monospace, monospace', color: '#ff5252' });
           drawTile(x, y1, s.b, { ring: shown ? '#ff5252' : null, color: s.b === 'U' ? BASE_COLOR.U : null });
-          if (shown && s.lesion === 'oxoG') { ctx.fillStyle = '#ff5252'; circle(x + 11, y1 - 11, 6); ctx.fill(); label('O', x + 11, y1 - 10, { font: '700 8px system-ui', align: 'center', base: 'middle' }); }
-          if (shown && s.lesion === 'U') label('!', x + 12, y1 - 9, { font: '800 13px system-ui', color: '#ffeb3b' });
-          if (s.lesion === 'dimer' && (shown || slots[k + 1].seen)) { ctx.strokeStyle = '#e040fb'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x + 4, y1 - 2); ctx.lineTo(x + SW - 4, y1 - 2); ctx.stroke(); label('UV', x + SW / 2, y1 - 18, { font: '700 9px system-ui', align: 'center', color: '#e040fb' }); }
+          if (shown && s.lesion === 'oxoG') { ctx.fillStyle = '#ff5252'; circle(x + 11, y1 - 11, 6); ctx.fill(); label('O', x + 11, y1 - 10, { font: '10px VP, ui-monospace, monospace', align: 'center', base: 'middle' }); }
+          if (shown && s.lesion === 'U') label('!', x + 12, y1 - 9, { font: '13px VP, ui-monospace, monospace', color: '#ffeb3b' });
+          if (s.lesion === 'dimer' && (shown || slots[k + 1].seen)) { ctx.strokeStyle = '#e040fb'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x + 4, y1 - 2); ctx.lineTo(x + SW - 4, y1 - 2); ctx.stroke(); label('UV', x + SW / 2, y1 - 18, { font: '10px VP, ui-monospace, monospace', align: 'center', color: '#e040fb' }); }
           drawTile(x, yBot, s.t, { alpha: 0.85 });
         }
         // enzima de reparo
@@ -1371,26 +1390,26 @@
         if (busy) {
           ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(ex, ey, 30, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * busy.t / busy.dur); ctx.stroke();
           const stage = busy.path === 3 ? ['glicosilase remove a base', 'AP endonuclease corta', 'polimerase + ligase'] : busy.path === 2 ? ['reconhece a distorção', 'excisa ~30 nucleotídeos', 'polimerase + ligase'] : ['MutS reconhece o erro', 'remove o trecho da fita nova', 'polimerase + ligase'];
-          label(stage[Math.min(2, Math.floor(busy.t / busy.dur * 3))], ex, ey - 40, { font: '600 12px system-ui', align: 'center', stroke: 'rgba(20,10,35,.8)' });
+          label(stage[Math.min(2, Math.floor(busy.t / busy.dur * 3))], ex, ey - 40, { font: '12px VP, ui-monospace, monospace', align: 'center', stroke: 'rgba(20,10,35,.8)' });
         }
         ctx.restore();
         // HUD
         panel(10, 8, W - 20, 44);
-        label(`Checkpoint G2/M em ${Math.max(0, Math.ceil(timeLeft))} s`, 24, 28, { font: '700 14px system-ui' });
+        label(`Checkpoint G2/M em ${Math.max(0, Math.ceil(timeLeft))} s`, 24, 28, { font: '14px VP, ui-monospace, monospace' });
         ctx.fillStyle = 'rgba(255,255,255,.1)'; rr(24, 36, 260, 8, 4); ctx.fill();
         ctx.fillStyle = timeLeft < 15 ? '#ff7043' : '#80deea'; rr(24, 36, 260 * Math.max(0, timeLeft) / TIME, 8, 4); ctx.fill();
-        label(`Lesões restantes: ${lesionCount()}`, 330, 28, { font: '600 13px system-ui' });
-        label(`Reparadas: ${repaired.length}`, 330, 46, { font: '600 12px system-ui', color: '#9ccc65' });
-        if (lesionCount() === 0) label('DNA íntegro! Enter para liberar a célula', W - 24, 36, { font: '700 13px system-ui', align: 'right', color: '#ffd54f' });
+        label(`Lesões restantes: ${lesionCount()}`, 330, 28, { font: '13px VP, ui-monospace, monospace' });
+        label(`Reparadas: ${repaired.length}`, 330, 46, { font: '12px VP, ui-monospace, monospace', color: '#9ccc65' });
+        if (lesionCount() === 0) label('DNA íntegro! Enter para liberar a célula', W - 24, 36, { font: '13px VP, ui-monospace, monospace', align: 'right', color: '#ffd54f' });
         // mapa da hélice
         const mx = 24, mw = W - 48, my = H - 64;
         ctx.fillStyle = 'rgba(255,255,255,.08)'; rr(mx, my, mw, 8, 4); ctx.fill();
         slots.forEach((s, i) => { if (s.lesion && s.lesion !== 'dimer2' && s.seen) { ctx.fillStyle = s.lesion === 'mm' || s.lesion === 'ins' ? '#ffd54f' : s.lesion === 'dimer' ? '#e040fb' : '#9ccc65'; circle(mx + mw * i / slots.length, my + 4, 4); ctx.fill(); } });
         ctx.fillStyle = '#fff'; ctx.fillRect(mx + mw * curSlot() / slots.length - 1, my - 3, 3, 14);
         panel(10, H - 46, W - 20, 38);
-        label('1 MMR: pareamento incorreto e inserções', 24, H - 22, { font: '600 12px system-ui', color: '#ffd54f' });
-        label('2 NER: dímeros de timina', 300, H - 22, { font: '600 12px system-ui', color: '#e040fb' });
-        label('3 BER: uracila e 8-oxoG', 480, H - 22, { font: '600 12px system-ui', color: '#9ccc65' });
+        label('1 MMR: pareamento incorreto e inserções', 24, H - 22, { font: '12px VP, ui-monospace, monospace', color: '#ffd54f' });
+        label('2 NER: dímeros de timina', 300, H - 22, { font: '12px VP, ui-monospace, monospace', color: '#e040fb' });
+        label('3 BER: uracila e 8-oxoG', 480, H - 22, { font: '12px VP, ui-monospace, monospace', color: '#9ccc65' });
         drawFloats(dt);
       },
       debug: () => ({ slots, lesionCount: lesionCount(), timeLeft, px, setPx: v => { px = v; } }),
@@ -1481,15 +1500,15 @@
           baseTile(x - 13, ry - 13, 26, 26, cols[k].t, { alpha: k === i ? 1 : 0.8, ring: k === i ? '#ffd54f' : null });
           ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(x, ry + 16); ctx.lineTo(x, LANES[3] + 20); ctx.stroke(); ctx.setLineDash([]);
         }
-        label("DNA molde 3'→5'", 12, 76, { font: '600 12px system-ui', color: '#90caf9' });
+        label("DNA molde 3'→5'", 12, 76, { font: '12px VP, ui-monospace, monospace', color: '#90caf9' });
         // faixas
         for (let q = 0; q < 4; q++) { ctx.fillStyle = q % 2 ? 'rgba(255,255,255,.03)' : 'rgba(255,255,255,.06)'; ctx.fillRect(0, LANES[q] - 30, W, 60); }
         for (let k = Math.max(0, i); k < cols.length; k++) {
           const x = colX(k); if (x > W + 30) break;
           cols[k].lanes.forEach((b, q) => {
             const y = LANES[q] + Math.sin(now / 300 + k + q) * 3;
-            if (b === 'X') { ctx.fillStyle = '#8d6e63'; circle(x, y, 20); ctx.fill(); ctx.strokeStyle = '#d7ccc8'; ctx.lineWidth = 3; circle(x, y, 23); ctx.stroke(); ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 1.6); ctx.stroke(); label('histona', x, y + 34, { font: '9px system-ui', align: 'center', color: '#d7ccc8' }); }
-            else { ctx.fillStyle = BASE_COLOR[b]; circle(x, y, 17); ctx.fill(); label(b, x, y + 1, { font: '800 16px system-ui', align: 'center', base: 'middle', color: '#1d1230' }); }
+            if (b === 'X') { ctx.fillStyle = '#8d6e63'; circle(x, y, 20); ctx.fill(); ctx.strokeStyle = '#d7ccc8'; ctx.lineWidth = 3; circle(x, y, 23); ctx.stroke(); ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 1.6); ctx.stroke(); label('histona', x, y + 34, { font: '10px VP, ui-monospace, monospace', align: 'center', color: '#d7ccc8' }); }
+            else { ctx.fillStyle = BASE_COLOR[b]; circle(x, y, 17); ctx.fill(); label(b, x, y + 1, { font: '16px VP, ui-monospace, monospace', align: 'center', base: 'middle', color: '#1d1230' }); }
           });
         }
         // RNA saindo
@@ -1498,21 +1517,21 @@
           const y = laneY + 26 + Math.sin(now / 400 + k * 0.6) * 6 + (rna.length - 1 - k) * 2;
           ctx.fillStyle = BASE_COLOR[rna[k]]; circle(x, y, 9); ctx.fill();
           if (rna[k] !== expect[k]) { ctx.strokeStyle = '#ff5252'; ctx.lineWidth = 2; ctx.stroke(); }
-          label(rna[k], x, y + 1, { font: '700 10px system-ui', align: 'center', base: 'middle', color: '#1d1230' });
+          label(rna[k], x, y + 1, { font: '10px VP, ui-monospace, monospace', align: 'center', base: 'middle', color: '#1d1230' });
         }
         // RNA polimerase
         ctx.fillStyle = 'rgba(255,213,79,.2)'; rr(POLX - 40, laneY - 34, 80, 68, 26); ctx.fill();
         ctx.fillStyle = '#ffb300'; rr(POLX - 30, laneY - 26, 60, 52, 22); ctx.fill();
         ctx.fillStyle = '#ffe082'; rr(POLX - 6, laneY - 16, 30, 32, 12); ctx.fill();
         ctx.fillStyle = '#fff'; circle(POLX - 14, laneY - 8, 6); ctx.fill(); ctx.fillStyle = '#3e2723'; circle(POLX - 12, laneY - 7, 3); ctx.fill();
-        label('RNA pol II', POLX, laneY + 42, { font: '600 10px system-ui', align: 'center', color: '#ffe082' });
-        if (i < cols.length) { const need = cols[i].t; label(`molde ${need} → RNA ?`, POLX, LANES[0] - 44, { font: '700 13px system-ui', align: 'center', color: '#ffd54f', stroke: 'rgba(20,10,35,.8)' }); }
+        label('RNA pol II', POLX, laneY + 42, { font: '10px VP, ui-monospace, monospace', align: 'center', color: '#ffe082' });
+        if (i < cols.length) { const need = cols[i].t; label(`molde ${need} → RNA ?`, POLX, LANES[0] - 44, { font: '13px VP, ui-monospace, monospace', align: 'center', color: '#ffd54f', stroke: 'rgba(20,10,35,.8)' }); }
         // HUD
         panel(W - 250, 8, 240, 50);
-        label(`Transcritos: ${rna.length}/${cols.length}`, W - 236, 28, { font: '700 13px system-ui' });
-        label(`Erros: ${errors}   Nucleossomos: ${bumps}`, W - 236, 47, { font: '600 12px system-ui', color: '#a99bc0' });
-        if (intro > 0) { panel(W / 2 - 230, H / 2 - 40, 460, 80, 0.92); label('Promotor (TATA) reconhecido', W / 2, H / 2 - 8, { font: '700 18px system-ui', align: 'center', color: '#ffd54f' }); label('Fatores de transcrição posicionam a RNA polimerase II...', W / 2, H / 2 + 18, { font: '13px system-ui', align: 'center' }); }
-        if (i >= cols.length) { panel(W / 2 - 200, H / 2 - 30, 400, 60, 0.92); label('Terminador: a RNA polimerase se solta', W / 2, H / 2 + 6, { font: '700 16px system-ui', align: 'center', color: '#9ccc65' }); }
+        label(`Transcritos: ${rna.length}/${cols.length}`, W - 236, 28, { font: '13px VP, ui-monospace, monospace' });
+        label(`Erros: ${errors}   Nucleossomos: ${bumps}`, W - 236, 47, { font: '12px VP, ui-monospace, monospace', color: '#a99bc0' });
+        if (intro > 0) { panel(W / 2 - 230, H / 2 - 40, 460, 80, 0.92); label('Promotor (TATA) reconhecido', W / 2, H / 2 - 8, { font: '18px VP, ui-monospace, monospace', align: 'center', color: '#ffd54f' }); label('Fatores de transcrição posicionam a RNA polimerase II...', W / 2, H / 2 + 18, { font: '13px VP, ui-monospace, monospace', align: 'center' }); }
+        if (i >= cols.length) { panel(W / 2 - 200, H / 2 - 30, 400, 60, 0.92); label('Terminador: a RNA polimerase se solta', W / 2, H / 2 + 6, { font: '16px VP, ui-monospace, monospace', align: 'center', color: '#9ccc65' }); }
         drawFloats(dt);
       },
       debug: () => ({ cols, i, lane, setLane: v => { lane = v; }, LANES }),
@@ -1735,7 +1754,7 @@
         ctx.strokeStyle = '#7e57c2'; ctx.lineWidth = 3; circle(CX, CY, R + 8); ctx.stroke();
         ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 5;
         for (let k = 0; k < 5; k++) { ctx.beginPath(); for (let a = 0; a < 6.3; a += 0.3) ctx.lineTo(CX + Math.cos(a + k) * (40 + k * 28) + Math.sin(a * 3 + k) * 10, CY + Math.sin(a + k) * (30 + k * 25)); ctx.stroke(); }
-        if (step !== 4) { label('Processamento do RNA', CX, CY, { font: '700 18px system-ui', align: 'center', color: '#b39ddb' }); return; }
+        if (step !== 4) { label('Processamento do RNA', CX, CY, { font: '18px VP, ui-monospace, monospace', align: 'center', color: '#b39ddb' }); return; }
         for (const p of pores) {
           const x = CX + Math.cos(p.a) * (R + 4), y = CY + Math.sin(p.a) * (R + 4);
           ctx.fillStyle = p.open ? '#66bb6a' : '#6d4c41'; circle(x, y, 13); ctx.fill();
@@ -1745,22 +1764,22 @@
           ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.a);
           ctx.fillStyle = '#ef5350'; ctx.beginPath(); for (let k = 0; k < 9; k++) { const a = k * Math.PI * 2 / 9; ctx.lineTo(Math.cos(a) * 18, Math.sin(a) * 18); } ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#2d1f4a'; circle(0, 0, 7); ctx.fill(); ctx.restore();
-          label('exossomo', e.x, e.y + 32, { font: '9px system-ui', align: 'center', color: '#ff8a80' });
+          label('exossomo', e.x, e.y + 32, { font: '10px VP, ui-monospace, monospace', align: 'center', color: '#ff8a80' });
         }
         // mRNP
         if (!(inv > 0 && Math.floor(inv * 10) % 2)) {
           ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 4; ctx.beginPath();
           for (let k = 0; k < 14; k++) { const xx = mx - 26 + k * 4, yy = my + Math.sin(now / 200 + k * 0.7) * 5; if (k === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy); }
           ctx.stroke();
-          ctx.fillStyle = '#ffb300'; circle(mx - 28, my, 6); ctx.fill(); label('m⁷G', mx - 28, my - 12, { font: '700 9px system-ui', align: 'center', color: '#ffe082' });
+          ctx.fillStyle = '#ffb300'; circle(mx - 28, my, 6); ctx.fill(); label('m⁷G', mx - 28, my - 12, { font: '10px VP, ui-monospace, monospace', align: 'center', color: '#ffe082' });
           ctx.fillStyle = BASE_COLOR.A; for (let k = 0; k < Math.min(6, tail / 35); k++) { circle(mx + 30 + k * 5, my + Math.sin(now / 150 + k) * 3, 2.5); ctx.fill(); }
           ctx.fillStyle = 'rgba(128,222,234,.5)'; circle(mx - 6, my - 8, 6); ctx.fill(); circle(mx + 10, my + 8, 6); ctx.fill();
         }
         panel(10, 8, 250, 46);
-        label(`Integridade do mRNA: ${Math.max(0, Math.round(integ))}%`, 22, 28, { font: '700 13px system-ui' });
+        label(`Integridade do mRNA: ${Math.max(0, Math.round(integ))}%`, 22, 28, { font: '13px VP, ui-monospace, monospace' });
         ctx.fillStyle = 'rgba(255,255,255,.1)'; rr(22, 36, 220, 8, 4); ctx.fill();
         ctx.fillStyle = integ < 40 ? '#ef5350' : '#9ccc65'; rr(22, 36, 220 * Math.max(0, integ) / 100, 8, 4); ctx.fill();
-        label('Leve o mRNA até um poro aberto (verde)', W - 14, 28, { font: '600 12px system-ui', align: 'right', color: '#a5d6a7' });
+        label('Leve o mRNA até um poro aberto (verde)', W - 14, 28, { font: '12px VP, ui-monospace, monospace', align: 'right', color: '#a5d6a7' });
         drawFloats(dt);
       },
       debug: () => ({ step: () => step, pre: () => pre, sel: () => sel, setTail: v => { tail = v; }, mrnp: () => ({ mx, my }), setPos: (x, y) => { mx = x; my = y; }, pores: () => pores, exos: () => exos }),
@@ -1851,12 +1870,12 @@
       // corpo em "L" estilizado (folha de trevo)
       rr(x - 30, y - 40, 60, 62, 16); ctx.fill();
       ctx.fillStyle = opts.rf ? '#90a4ae' : '#a1887f'; circle(x - 26, y - 16, 10); ctx.fill(); circle(x + 26, y - 16, 10); ctx.fill();
-      if (opts.rf) { label('eRF1', x, y - 14, { font: '700 13px system-ui', align: 'center', base: 'middle' }); label('fator de liberação', x, y + 8, { font: '9px system-ui', align: 'center' }); }
+      if (opts.rf) { label('eRF1', x, y - 14, { font: '13px VP, ui-monospace, monospace', align: 'center', base: 'middle' }); label('fator de liberação', x, y + 8, { font: '10px VP, ui-monospace, monospace', align: 'center' }); }
       else {
         ctx.fillStyle = '#ffe082'; circle(x, y - 54, 15); ctx.fill();
-        label(AA3[aa], x, y - 53, { font: '700 11px system-ui', align: 'center', base: 'middle', color: '#3e2723' });
+        label(AA3[aa], x, y - 53, { font: '11px VP, ui-monospace, monospace', align: 'center', base: 'middle', color: '#3e2723' });
         ctx.strokeStyle = '#ffe082'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y - 40); ctx.lineTo(x, y - 39); ctx.stroke();
-        label("3'", x - 38, y + 22, { font: '9px system-ui', color: '#d7ccc8' }); label("5'", x + 32, y + 22, { font: '9px system-ui', color: '#d7ccc8' });
+        label("3'", x - 38, y + 22, { font: '10px VP, ui-monospace, monospace', color: '#d7ccc8' }); label("5'", x + 32, y + 22, { font: '10px VP, ui-monospace, monospace', color: '#d7ccc8' });
         anti.split('').forEach((b, k) => baseTile(x - 33 + k * 22, y + 8, 20, 22, b));
       }
       ctx.restore();
@@ -1898,13 +1917,13 @@
         for (let k = 0; k < codons.length; k++) {
           const x = baseX + k * CW; if (x < -CW || x > W + CW) continue;
           codons[k].split('').forEach((b, q) => baseTile(x + 2 + q * 22, MRNA_Y, 20, 22, b, { alpha: k < ci - 1 ? 0.5 : 1 }));
-          label(k === ci ? 'sítio A' : k === ci - 1 ? 'sítio P' : k === ci - 2 ? 'sítio E' : '', x + CW / 2, MRNA_Y + 46, { font: '600 11px system-ui', align: 'center', color: '#a99bc0' });
+          label(k === ci ? 'sítio A' : k === ci - 1 ? 'sítio P' : k === ci - 2 ? 'sítio E' : '', x + CW / 2, MRNA_Y + 46, { font: '11px VP, ui-monospace, monospace', align: 'center', color: '#a99bc0' });
         }
         label("5'", 8, MRNA_Y + 16, { color: '#ffd54f' }); label("3'", W - 20, MRNA_Y + 16, { color: '#ffd54f' });
         // ribossomo
         ctx.fillStyle = 'rgba(126,87,194,.55)'; rr(PX - CW * 1.6, MRNA_Y - 150, CW * 3.3, 150, 50); ctx.fill();
         ctx.fillStyle = 'rgba(149,117,205,.55)'; rr(PX - CW * 1.4, MRNA_Y + 34, CW * 2.9, 54, 26); ctx.fill();
-        label('ribossomo', PX - CW * 1.4 + 10, MRNA_Y + 80, { font: '600 11px system-ui', color: '#d1c4e9' });
+        label('ribossomo', PX - CW * 1.4 + 10, MRNA_Y + 80, { font: '11px VP, ui-monospace, monospace', color: '#d1c4e9' });
         ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
         rr(AX - CW / 2, MRNA_Y - 120, CW, 150, 12); ctx.stroke(); ctx.setLineDash([]);
         // tRNA no sítio P com a cadeia
@@ -1915,7 +1934,7 @@
             const j = peptide.length - 1 - k;
             const x = PX + shift - 22 - k * 26, y = MRNA_Y - 104 - k * 10 + Math.sin(now / 400 + k) * 4;
             ctx.fillStyle = isH(peptide[j]) ? '#ffb74d' : '#64b5f6'; circle(x, y, 13); ctx.fill();
-            label(peptide[j], x, y + 1, { font: '700 11px system-ui', align: 'center', base: 'middle', color: '#1d1230' });
+            label(peptide[j], x, y + 1, { font: '11px VP, ui-monospace, monospace', align: 'center', base: 'middle', color: '#1d1230' });
           }
         }
         if (epTRNA) drawTRNA(PX - CW + shift - epTRNA.t * 120, MRNA_Y - 34 - epTRNA.t * 60, epTRNA.anti, epTRNA.aa, { alpha: Math.max(0, 1 - epTRNA.t / 0.9) });
@@ -1928,13 +1947,13 @@
         // painel
         panel(10, 8, 330, 54);
         const codon = codons[ci];
-        label(codon ? `Sítio A: ${codon}` : 'Fim do mRNA', 22, 30, { font: '700 15px system-ui', color: '#ffd54f' });
-        label(codon ? `Precisa do anticódon 3'-${antiOf(codon)}-5'${codonAA(codon) === '*' ? ' … é um STOP!' : ''}` : '', 22, 50, { font: '600 12px system-ui', color: '#a99bc0' });
+        label(codon ? `Sítio A: ${codon}` : 'Fim do mRNA', 22, 30, { font: '15px VP, ui-monospace, monospace', color: '#ffd54f' });
+        label(codon ? `Precisa do anticódon 3'-${antiOf(codon)}-5'${codonAA(codon) === '*' ? ' … é um STOP!' : ''}` : '', 22, 50, { font: '12px VP, ui-monospace, monospace', color: '#a99bc0' });
         panel(W - 210, 8, 200, 54);
-        label(`Aminoácidos: ${peptide.length}`, W - 196, 30, { font: '700 13px system-ui' });
-        label(`Erros: ${mis}`, W - 196, 50, { font: '600 12px system-ui', color: mis ? '#ff8a80' : '#a99bc0' });
-        if (phase === 'init') { panel(W / 2 - 250, H / 2 - 120, 500, 64, 0.92); label('A subunidade menor varre o mRNA a partir do quepe...', W / 2, H / 2 - 92, { font: '700 15px system-ui', align: 'center', color: '#ffd54f' }); label('AUG encontrado! O tRNA iniciador traz a metionina (Met).', W / 2, H / 2 - 70, { font: '13px system-ui', align: 'center' }); }
-        if (phase === 'noaug') { panel(W / 2 - 220, H / 2 - 40, 440, 60, 0.92); label('Nenhum AUG encontrado: a tradução não começa.', W / 2, H / 2 - 4, { font: '700 15px system-ui', align: 'center', color: '#ff8a80' }); }
+        label(`Aminoácidos: ${peptide.length}`, W - 196, 30, { font: '13px VP, ui-monospace, monospace' });
+        label(`Erros: ${mis}`, W - 196, 50, { font: '12px VP, ui-monospace, monospace', color: mis ? '#ff8a80' : '#a99bc0' });
+        if (phase === 'init') { panel(W / 2 - 250, H / 2 - 120, 500, 64, 0.92); label('A subunidade menor varre o mRNA a partir do quepe...', W / 2, H / 2 - 92, { font: '15px VP, ui-monospace, monospace', align: 'center', color: '#ffd54f' }); label('AUG encontrado! O tRNA iniciador traz a metionina (Met).', W / 2, H / 2 - 70, { font: '13px VP, ui-monospace, monospace', align: 'center' }); }
+        if (phase === 'noaug') { panel(W / 2 - 220, H / 2 - 40, 440, 60, 0.92); label('Nenhum AUG encontrado: a tradução não começa.', W / 2, H / 2 - 4, { font: '15px VP, ui-monospace, monospace', align: 'center', color: '#ff8a80' }); }
         drawFloats(dt);
       },
       debug: () => ({ cur: () => curT, ci: () => ci, codons: () => codons, phase: () => phase, accept, reject, peptide: () => peptide }),
@@ -2077,16 +2096,16 @@
           const [x, y] = cpos(p);
           ctx.fillStyle = hp[i] ? '#ffb74d' : '#64b5f6'; circle(x, y, 15); ctx.fill();
           if (i === path.length - 1 && path.length < seq.length) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; circle(x, y, 18 + Math.sin(now / 200) * 2); ctx.stroke(); }
-          label(seq[i], x, y + 1, { font: '800 14px system-ui', align: 'center', base: 'middle', color: '#1d1230' });
-          if (i === 0) label('N', x - 20, y - 14, { font: '700 10px system-ui', color: '#a99bc0' });
+          label(seq[i], x, y + 1, { font: '14px VP, ui-monospace, monospace', align: 'center', base: 'middle', color: '#1d1230' });
+          if (i === 0) label('N', x - 20, y - 14, { font: '10px VP, ui-monospace, monospace', color: '#a99bc0' });
         });
         // painel
         panel(10, 8, W - 20, 46);
-        label(`Contatos hidrofóbicos: ${c} / máximo possível ${maxC}`, 22, 30, { font: '700 14px system-ui', color: c === maxC && path.length === seq.length ? '#9ccc65' : '#efe9f7' });
-        label(`Posicionados: ${path.length}/${seq.length}`, 22, 47, { font: '600 12px system-ui', color: '#a99bc0' });
+        label(`Contatos hidrofóbicos: ${c} / máximo possível ${maxC}`, 22, 30, { font: '14px VP, ui-monospace, monospace', color: c === maxC && path.length === seq.length ? '#9ccc65' : '#efe9f7' });
+        label(`Posicionados: ${path.length}/${seq.length}`, 22, 47, { font: '12px VP, ui-monospace, monospace', color: '#a99bc0' });
         const nextAA = seq[path.length];
-        if (nextAA) label(`Próximo: ${AA3[nextAA]} (${isH(nextAA) ? 'hidrofóbico' : 'polar'})`, W - 22, 30, { font: '700 13px system-ui', align: 'right', color: isH(nextAA) ? '#ffb74d' : '#64b5f6' });
-        else if (seq.length) label('Cadeia completa! Enter para concluir', W - 22, 30, { font: '700 13px system-ui', align: 'right', color: '#ffd54f' });
+        if (nextAA) label(`Próximo: ${AA3[nextAA]} (${isH(nextAA) ? 'hidrofóbico' : 'polar'})`, W - 22, 30, { font: '13px VP, ui-monospace, monospace', align: 'right', color: isH(nextAA) ? '#ffb74d' : '#64b5f6' });
+        else if (seq.length) label('Cadeia completa! Enter para concluir', W - 22, 30, { font: '13px VP, ui-monospace, monospace', align: 'right', color: '#ffd54f' });
         label('sequência: ' + seq.split('').map((a, i) => a).join(' '), W - 22, 47, { font: '600 12px ui-monospace, monospace', align: 'right', color: '#a99bc0' });
         drawFloats(dt);
       },
@@ -2250,9 +2269,9 @@
         ctx.fillStyle = 'rgba(200,230,255,.35)'; ctx.beginPath(); ctx.ellipse(fx - 30, fy - 16, 18, 8, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(fx - 14, fy - 18, 18, 8, 0.3, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#212121'; circle(fx - 50, fy - 2, 8); ctx.fill();
         for (const m of mols) {
-          if (m.type === 'lf') { ctx.fillStyle = '#ffd54f'; ctx.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + m.t * 0.3; ctx.lineTo(m.x + Math.cos(a) * 9, m.y + Math.sin(a) * 9); } ctx.closePath(); ctx.fill(); label('Lf', m.x, m.y + 1, { font: '700 8px system-ui', align: 'center', base: 'middle', color: '#3e2723' }); }
-          else if (m.type === 'atp') { ctx.fillStyle = '#ef5350'; for (let k = 0; k < 3; k++) { circle(m.x - 8 + k * 8, m.y, 4.5); ctx.fill(); } label('ATP', m.x, m.y + 13, { font: '700 8px system-ui', align: 'center', color: '#ffcdd2' }); }
-          else { ctx.fillStyle = '#9e9e9e'; rr(m.x - 8, m.y - 8, 16, 16, 4); ctx.fill(); label('✕', m.x, m.y + 1, { font: '700 10px system-ui', align: 'center', base: 'middle', color: '#424242' }); }
+          if (m.type === 'lf') { ctx.fillStyle = '#ffd54f'; ctx.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + m.t * 0.3; ctx.lineTo(m.x + Math.cos(a) * 9, m.y + Math.sin(a) * 9); } ctx.closePath(); ctx.fill(); label('Lf', m.x, m.y + 1, { font: '10px VP, ui-monospace, monospace', align: 'center', base: 'middle', color: '#3e2723' }); }
+          else if (m.type === 'atp') { ctx.fillStyle = '#ef5350'; for (let k = 0; k < 3; k++) { circle(m.x - 8 + k * 8, m.y, 4.5); ctx.fill(); } label('ATP', m.x, m.y + 13, { font: '10px VP, ui-monospace, monospace', align: 'center', color: '#ffcdd2' }); }
+          else { ctx.fillStyle = '#9e9e9e'; rr(m.x - 8, m.y - 8, 16, 16, 4); ctx.fill(); label('✕', m.x, m.y + 1, { font: '10px VP, ui-monospace, monospace', align: 'center', base: 'middle', color: '#424242' }); }
         }
         for (const f of flashes) { ctx.fillStyle = `rgba(230,255,140,${1 - f.t})`; circle(f.x, f.y, 10 + f.t * 60); ctx.fill(); }
         for (const E of [P, ...helpers]) {
@@ -2264,15 +2283,15 @@
           if (E.atp) { ctx.fillStyle = '#ef5350'; circle(14, 6, 5); ctx.fill(); }
           if (E.busy > 0) { ctx.strokeStyle = '#e6ff8c'; ctx.lineWidth = 3; circle(0, 0, 27 + Math.sin(now / 60) * 2); ctx.stroke(); }
           ctx.restore();
-          if (!E.ai) label('você', E.x, E.y + 36, { font: '600 10px system-ui', align: 'center', color: '#80deea' });
+          if (!E.ai) label('você', E.x, E.y + 36, { font: '10px VP, ui-monospace, monospace', align: 'center', color: '#80deea' });
         }
         panel(10, 8, 330, 56);
-        label(`Luz: ${light}/${GOAL} reações`, 22, 30, { font: '700 14px system-ui', color: '#e6ff8c' });
+        label(`Luz: ${light}/${GOAL} reações`, 22, 30, { font: '14px VP, ui-monospace, monospace', color: '#e6ff8c' });
         ctx.fillStyle = 'rgba(255,255,255,.1)'; rr(22, 40, 300, 10, 5); ctx.fill();
         ctx.fillStyle = '#e6ff8c'; rr(22, 40, 300 * glow, 10, 5); ctx.fill();
         panel(350, 8, 260, 56);
-        label(`Tempo: ${Math.max(0, Math.ceil(timeLeft))} s`, 362, 30, { font: '700 14px system-ui' });
-        label(`Atividade da enzima: ${Math.round(rep.act * 100)}%`, 362, 50, { font: '600 12px system-ui', color: rep.act > 0.7 ? '#9ccc65' : '#ffb74d' });
+        label(`Tempo: ${Math.max(0, Math.ceil(timeLeft))} s`, 362, 30, { font: '14px VP, ui-monospace, monospace' });
+        label(`Atividade da enzima: ${Math.round(rep.act * 100)}%`, 362, 50, { font: '12px VP, ui-monospace, monospace', color: rep.act > 0.7 ? '#9ccc65' : '#ffb74d' });
         drawFloats(dt);
       },
       debug: () => ({ P: () => P, mols: () => mols, light: () => light, setLight: v => { light = v; }, rep: () => rep }),

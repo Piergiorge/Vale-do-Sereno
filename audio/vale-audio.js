@@ -288,7 +288,8 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
 
     function tocaBuffer(r) {
       paraLoop();
-      loopGain = ac.createGain(); loopGain.gain.value = 1; loopGain.connect(musicBus);
+      // os mp3 são masterizados com folga (pico ~-5 dBFS), então sobem um pouco aqui
+      loopGain = ac.createGain(); loopGain.gain.value = 1.35; loopGain.connect(musicBus);
       loopSrc = ac.createBufferSource(); loopSrc.buffer = r.buf; loopSrc.loop = true;
       loopSrc.loopStart = r.start || 0;
       loopSrc.loopEnd = (r.start || 0) + r.n / r.buf.sampleRate;

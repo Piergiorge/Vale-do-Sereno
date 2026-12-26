@@ -74,6 +74,11 @@
   .hero h2, .brand h1 { filter:none !important; text-shadow:3px 3px 0 rgba(0,0,0,.6) !important; }
   .fsbtn { margin-right:6px; }
   :fullscreen .wrap, :fullscreen body { max-width:none; }
+  /* em tela cheia o tabuleiro cresce pela ALTURA da janela, senão fica gigante */
+  :fullscreen .stage { max-width:min(700px, calc((100vh - 135px) * 0.903), 94vw) !important; margin:0 auto; }
+  :fullscreen .topbar, :fullscreen .hint { max-width:1200px !important; }
+  :fullscreen .legend { display:none; }
+  :fullscreen body { justify-content:center; padding-top:4px; gap:6px; }
 </style>
 </head>
 <body>

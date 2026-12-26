@@ -41,8 +41,11 @@
   svg.board .pare { font:900 8.5px system-ui; fill:#fff; text-anchor:end; paint-order:stroke; stroke:#c0392b; stroke-width:3; letter-spacing:.5px; }
   svg.board .tage { font:800 10px system-ui; fill:#1d2433; opacity:.7; pointer-events:none; }
   svg.board .tokg { filter:drop-shadow(0 2px 1px rgba(0,0,0,.45)); }
-  .tokpick { display:flex; flex-wrap:wrap; gap:4px; width:100%; margin:4px 0 6px 18px; }
-  .tok { display:flex; flex-direction:column; align-items:center; background:#fff; border:2px solid #ddd; border-radius:10px; padding:2px 4px 3px; cursor:pointer; font:600 10px system-ui; color:#444; }
+  /* escolha do peão compacta: só o ícone, com o nome no título ao passar o mouse */
+  .tokpick { display:flex; flex-wrap:wrap; gap:3px; width:auto; margin:0 0 0 4px; align-items:center; }
+  .tok { display:flex; flex-direction:column; align-items:center; background:#fff; border:2px solid #ddd; border-radius:10px; padding:1px 2px; cursor:pointer; font:600 10px system-ui; color:#444; }
+  .tok span { display:none; }
+  .tok svg { width:26px; height:28px; display:block; }
   .tok.on { border-color:var(--c); box-shadow:0 0 0 2px var(--c); background:#fffbe8; }
   .tok:hover { border-color:var(--c); }
   svg.board .bl { fill:#fff; font:800 15px system-ui; paint-order:stroke; stroke:#1d4d30; stroke-width:4; }

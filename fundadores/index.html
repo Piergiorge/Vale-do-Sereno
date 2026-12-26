@@ -47,15 +47,24 @@
   table.t th, table.t td { border-bottom:1px solid #2a5161; padding:4px 6px; text-align:left; } table.t th { color:var(--muted); font-size:12px; }
   .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
   .layout { display:grid; grid-template-columns:minmax(0, 1fr) 470px; gap:12px; align-items:start; }
-  .jogo { display:grid; grid-template-columns:minmax(0, 1fr) 132px; gap:12px; align-items:start; }
-  .rail { display:flex; flex-direction:column; gap:8px; position:sticky; top:10px; }
-  .railb { display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 4px; background:#16303c; border:2px solid var(--line); color:var(--text); cursor:pointer; }
+  /* ícones à esquerda do mapa; o painel escolhido abre à direita */
+  .jogo { display:grid; grid-template-columns:54px minmax(0, 1fr); gap:10px; align-items:start; }
+  .jogo.compainel { grid-template-columns:54px minmax(0, 1fr) clamp(320px, 27vw, 440px); }
+  .rail { display:flex; flex-direction:column; gap:6px; position:sticky; top:10px; }
+  .railb { display:flex; align-items:center; justify-content:center; padding:8px 4px; background:#16303c; border:2px solid var(--line); color:var(--text); cursor:pointer; }
   .railb:hover { border-color:var(--warm); }
-  .railb .rai { font-size:26px; line-height:1; } .railb .ran { font-size:11px; }
+  .railb.on { border-color:var(--warm); background:#24505f; }
+  .railb .rai { font-size:24px; line-height:1; } .railb .ran { display:none; }
+  .lado { position:sticky; top:10px; max-height:calc(100vh - 96px); overflow:auto; background:#12303c; border:2px solid var(--line); }
+  .ladoh { display:flex; align-items:center; justify-content:space-between; gap:8px; position:sticky; top:0; background:#12303c; border-bottom:2px solid var(--line); padding:7px 10px; z-index:3; }
+  .ladoh b { font:800 15px system-ui; color:var(--sand); }
+  .ladob { padding:8px 10px; }
+  .ladob .panel { background:none; padding:0; }
+  .ladob table.t { font-size:11px; } .ladob table.t th, .ladob table.t td { padding:3px 4px; }
   .tileline { padding:6px 12px; max-height:84px; overflow:auto; }
   .tileline h3 { margin:0 0 2px; } .tileline p { margin:2px 0; }
   .bsel { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-  @media (max-width:760px) { .jogo { grid-template-columns:minmax(0,1fr); } .rail { flex-direction:row; flex-wrap:wrap; position:static; } .railb { flex:1 1 90px; } }
+  @media (max-width:860px) { .jogo, .jogo.compainel { grid-template-columns:minmax(0,1fr); } .rail { flex-direction:row; flex-wrap:wrap; position:static; } .railb { flex:1 1 44px; } .lado { position:static; max-height:none; } }
   @media (max-width:1100px) { .layout { grid-template-columns:minmax(0, 1fr); } }
   .mapwrap { border-radius:14px; overflow:hidden; border:1px solid var(--line); }
   /* o mapa cabe na altura da janela; o resto abre em janelas pelos ícones */
@@ -102,6 +111,11 @@
   .pn.M { border-color:#3b7fb5; } .pn.F { border-color:#b5487a; } .pn.dead { opacity:.6; } .pn.empty { cursor:default; border-style:dashed; }
   .buildbar { margin-bottom:10px; } .bbh { display:flex; justify-content:space-between; align-items:center; } .bbh h3 { margin:0 0 6px; }
   .bcat { display:flex; flex-wrap:wrap; gap:5px; align-items:stretch; margin:4px 0; } .bcn { width:100px; font-size:12px; color:var(--muted); align-self:center; }
+  .ladob .bcat { display:grid; grid-template-columns:repeat(auto-fill, minmax(84px, 1fr)); gap:5px; margin:2px 0 8px; }
+  .ladob .bcn { grid-column:1 / -1; width:auto; margin-top:4px; }
+  .ladob .bb { min-width:0; padding:3px 4px; }
+  .ladob .bstat, .ladob .upm { grid-column:1 / -1; }
+  .ladob .bstat { font-size:12px; } .ladob .bbh { margin-bottom:4px; }
   .bb { display:flex; flex-direction:column; align-items:center; min-width:82px; background:#0f2530; border:2px solid var(--line); border-radius:10px; padding:3px 7px; }
   .bb:hover:not(:disabled) { border-color:var(--warm); } .bb.on { border-color:var(--warm); background:#3a3214; box-shadow:0 0 0 2px rgba(242,201,107,.3); }
   .bb.done { opacity:.5; cursor:default; } .bb.poor .bc { color:#ff8f80; }
@@ -1414,6 +1428,7 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fmt = v => Math.round(v).toLocaleString('pt-BR');
   let bmode = null, bmsg = '';
+  let painel = null;   // painel aberto à direita do mapa (null = só o mapa)
   let screen = 'title', tab = 'colonia', sel = null, teacher = false, busy = false, pickedShip = null, pool = [], chosen = new Set(), personSel = null, filt = '';
   const SAVE = 'fundadores-v1';
 
@@ -1555,7 +1570,7 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
     // forma alguns casais já na viagem
     const men = shuffle(PEOPLE.filter(p => p.sex === 'M')), women = shuffle(PEOPLE.filter(p => p.sex === 'F'));
     for (let i = 0; i < Math.min(men.length, women.length) * .6; i++) { men[i].spouse = women[i].id; women[i].spouse = men[i].id; }
-    screen = 'game'; tab = 'genetica'; sel = S.T.find(t => t.home);
+    screen = 'game'; tab = 'genetica'; painel = null; sel = S.T.find(t => t.home);
     renderGame();
     const fr = S.founderFreq;
     const rows = LOCI.map(L => { const d = fr[L.k] - L.q; return `<tr><td><span class="dot" style="background:${L.col}"></span>${L.n}</td><td>${pct(L.q)}</td><td><b>${pct(fr[L.k])}</b></td><td class="${fr[L.k] === 0 ? 'meta' : d > 0 ? 'neg' : 'pos'}">${fr[L.k] === 0 ? 'não veio ninguém com o alelo' : (d > 0 ? '▲ ' : '▼ ') + (fr[L.k] / L.q).toFixed(1) + '×'}</td><td>${carriers(crew, L.k)}</td></tr>`; }).join('');
@@ -1575,36 +1590,42 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
     const L = living(), N = L.length, h = S.hist.at(-1), prod = produce(S.year + 1, {});
     let need = 0; for (const p of L) { const a = age(p, S.year + 1); need += a < 10 ? .5 : a < 15 ? .8 : a < 70 ? 1 : .8; }
     const bal = prod.food - need;
-    $('#hud').innerHTML = `<span class="pill big">📅 <b>${S.year}</b> <span class="meta">ano ${S.year - Y0}/${YEARS}</span></span>
+    $('#hud').innerHTML = `<span class="pill big" title="ano da colônia: a partida vai de ${Y0} a ${Y0 + YEARS}">📅 <b>${S.year}</b> <span class="meta">ano ${S.year - Y0}/${YEARS}</span></span>
       <span class="pill big" title="população / moradia">👥 <b>${N}</b> <span class="meta">/ ${housing()} 🏠</span></span>
       <span class="pill big" title="estoque de comida e saldo previsto">🍞 <b>${fmt(S.food)}</b> <span class="${bal >= 0 ? 'pos' : 'neg'}">${bal >= 0 ? '+' : ''}${fmt(bal)}/ano</span></span>
-      <span class="pill big">🪵 <b>${fmt(S.wood)}</b></span><span class="pill big">🌿 <b>${fmt(S.herbs)}</b></span>
+      <span class="pill big" title="madeira: paga as construções">🪵 <b>${fmt(S.wood)}</b></span><span class="pill big" title="ervas medicinais: a enfermaria e o boticário usam">🌿 <b>${fmt(S.herbs)}</b></span>
       <span class="pill" title="diversidade nos marcadores neutros">🧬 ${h.al}/64 alelos</span>
       <button class="ghost" data-act="menu">Menu</button>`;
   }
   function renderGame() {
     renderHUD();
-    $('#main').innerHTML = `<div class="jogo">
+    $('#main').innerHTML = `<div class="jogo ${painel ? 'compainel' : ''}">
+      <div class="rail">${RAIL.map(([k, e, n]) => `<button class="railb ${painel === k ? 'on' : ''}" data-act="painel" data-v="${k}" title="${n}"><span class="rai">${e}</span><span class="ran">${n}</span></button>`).join('')}</div>
       <div class="mapcol">
         <div class="mapwrap">${mapSVG()}</div>
-        <div class="advbar"><button class="btn primary big" data-act="adv" data-v="1" ${busy ? 'disabled' : ''}>Avançar 1 ano</button><button class="btn big" data-act="adv" data-v="5" ${busy ? 'disabled' : ''}>5 anos</button><button class="btn" data-act="adv" data-v="10" ${busy ? 'disabled' : ''}>10</button>
+        <div class="advbar"><button class="btn primary big" data-act="adv" data-v="1" title="passa um ano: as pessoas trabalham, casam, têm filhos e envelhecem" ${busy ? 'disabled' : ''}>Avançar 1 ano</button><button class="btn big" data-act="adv" data-v="5" title="passa cinco anos de uma vez" ${busy ? 'disabled' : ''}>5 anos</button><button class="btn" data-act="adv" data-v="10" title="passa dez anos de uma vez" ${busy ? 'disabled' : ''}>10</button>
           <span class="meta">Eventos importantes interrompem o avanço.</span></div>
         <div class="tileline panel" id="tileBox">${tileBox()}</div>
       </div>
-      <div class="rail">${RAIL.map(([k, e, n]) => `<button class="railb" data-act="painel" data-v="${k}" title="${n}"><span class="rai">${e}</span><span class="ran">${n}</span></button>`).join('')}</div>
+      ${painel ? ladoHTML() : ''}
     </div>`;
     if (bmode) dicaConstrucao();
+  }
+  // painel lateral: mostra só o que foi escolhido na barra de ícones
+  function ladoHTML() {
+    const r = RAIL.find(x => x[0] === painel); if (!r) return '';
+    const corpo = painel === 'construir' ? `<div id="buildBar">${buildBar()}</div>` : `<div class="panel" id="tabBox">${tabHTML()}</div>`;
+    return `<div class="lado"><div class="ladoh"><b>${r[1]} ${r[2]}</b><button class="ghost" data-act="painel" data-v="${painel}" title="Fechar (Esc)">✕</button></div><div class="ladob">${corpo}</div></div>`;
   }
   // barra lateral de ícones: cada um abre o seu painel numa janela
   const RAIL = [['construir', '\u{1F528}', 'Construir'], ['colonia', '\u{1F3D8}', 'Colônia'], ['genetica', '\u{1F9EC}', 'Genética'],
                 ['pessoas', '\u{1F46A}', 'Pessoas'], ['cronica', '\u{1F4DC}', 'Crônica'], ['consulta', '\u{1F4D6}', 'Consultar']];
   function abrePainel(k) {
-    if (k === 'construir') { openModal(`<div id="buildBar">${buildBar()}</div>`, null, true); return; }
-    if (k === 'consulta') { guide(); return; }
-    tab = k;
-    openModal(`<div class="tabs">${RAIL.filter(r => r[0] !== 'construir' && r[0] !== 'consulta').map(([t, e, n]) => `<button class="tab ${tab === t ? 'on' : ''}" data-act="tab" data-v="${t}">${e} ${n}</button>`).join('')}</div>
-      <div class="panel" id="tabBox">${tabHTML()}</div>`, null, true);
-    afterTab();
+    if (k === 'consulta') { guide(); return; }      // o guia é longo: continua em janela
+    painel = painel === k ? null : k;               // clicar de novo no ícone fecha o painel
+    if (painel && painel !== 'construir') tab = painel;
+    renderGame();
+    if (painel && painel !== 'construir') afterTab();
   }
   // linha de ajuda enquanto uma construção está escolhida
   function dicaConstrucao() {
@@ -1634,7 +1655,8 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
       if (t.t === 'mar' && t.rev) continue;
       if (!t.rev) { s += `<polygon points="${hex(t.x, t.y, HR)}" fill="url(#fog)" stroke="#16262d" stroke-width="1" data-act="tile" data-v="${t.r * COLS + t.c}" class="hx"/>`; continue; }
       const T = TER[t.t];
-      s += `<g class="hx ${sel === t ? 'sel' : ''}" data-act="tile" data-v="${t.r * COLS + t.c}"><polygon points="${hex(t.x, t.y, HR - .5)}" fill="${T.c}" stroke="${sel === t ? '#fff' : 'rgba(0,0,0,.25)'}" stroke-width="${sel === t ? 3 : 1}"/>`;
+      const dica = `${T.n}${t.home ? ' · acampamento' : t.b ? ` · ${BUILD[t.b].n}${(t.lv || 1) > 1 ? ` (nível ${t.lv})` : ''}` : ''}${t.find ? ` · ${FINDS[t.find].n}` : ''}`;
+      s += `<g class="hx ${sel === t ? 'sel' : ''}" data-act="tile" data-v="${t.r * COLS + t.c}"><title>${esc(dica)}</title><polygon points="${hex(t.x, t.y, HR - .5)}" fill="${T.c}" stroke="${sel === t ? '#fff' : 'rgba(0,0,0,.25)'}" stroke-width="${sel === t ? 3 : 1}"/>`;
       if (t.t === 'floresta' && !t.b) s += `<g fill="#2e6b2b">${[[-8, 2], [6, -4], [4, 9]].map(([dx, dy]) => `<path d="M${t.x + dx} ${t.y + dy - 9} l6 10 h-12z"/>`).join('')}</g>`;
       if (t.t === 'montanha') s += `<path d="M${t.x - 13} ${t.y + 8} l9 -16 l5 7 l5 -9 l9 18z" fill="#7a6f62" stroke="#5c5348"/><path d="M${t.x - 2} ${t.y - 4} l2 -4 l2 3z" fill="#fff"/>`;
       if (t.t === 'pantano' && !t.b) s += `<g stroke="#3f5c3c" stroke-width="1.5">${[-8, 0, 8].map(dx => `<path d="M${t.x + dx} ${t.y + 8} v-10"/>`).join('')}</g><ellipse cx="${t.x}" cy="${t.y + 9}" rx="11" ry="3" fill="#4d6d78" opacity=".6"/>`;
@@ -1664,7 +1686,8 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
     const lv = t.lv || 1, cost = upCost(t.b, lv); if (S.wood < cost) return false;
     S.wood -= cost; t.lv = lv + 1; sel = t;
     note(`⬆ ${BUILD[t.b].i} Melhoria: ${UP[t.b].names[lv]} (nível ${lv + 1}).`);
-    sfx.build(); bmode = null; refresh(); save(); toast(`⬆ ${BUILD[t.b].i} <b>${UP[t.b].names[lv]}</b> (nível ${lv + 1})`);
+    const segue = S.T.filter(canUp).length > 0;   // segue no modo melhoria enquanto houver o que melhorar
+    sfx.build(); bmode = segue ? 'up' : null; refresh(); save(); toast(`⬆ ${BUILD[t.b].i} <b>${UP[t.b].names[lv]}</b> (nível ${lv + 1})`);
     return true;
   }
   function canBuild(k, t) { const B = BUILD[k]; return t.rev && TER[t.t].land && !t.b && B.on.includes(t.t) && !(B.once && hasB(k)); }
@@ -1693,7 +1716,7 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
         <div>${S.wood < B.cost ? `<span class="neg">Falta madeira: você tem ${fmt(S.wood)}. Ponha mais gente cortando lenha.</span>` : valid ? `👉 Clique num dos <b>${valid}</b> hexágonos destacados no mapa.` : `<span class="neg">Nenhum lugar disponível. Explore a ilha para achar ${B.on.map(o => TER[o].n.toLowerCase()).join(' ou ')}.</span>`} ${bmsg ? `<span class="pos">${bmsg}</span>` : ''}</div>
         <button class="btn" data-act="bmode" data-v="">✕ Cancelar (Esc)</button></div>`;
     } else st = `<p class="meta">Escolha uma construção e depois clique no mapa, nos hexágonos destacados. Tudo custa madeira (🪵 ${fmt(S.wood)} agora).</p>`;
-    return `<div class="bbh"><h3>🔨 Construir</h3><button class="ghost" data-act="guide">📖 Como funcionam as construções</button></div>${rows}${upRow}${st}`;
+    return `<div class="bbh"><button class="ghost" data-act="guide">📖 Como funcionam</button></div>${rows}${upRow}${st}`;
   }
   function doBuild(k, t) {
     const B = BUILD[k];
@@ -1703,9 +1726,11 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
     if (k === 'dreno') { t.t = 'campo'; t.fert = .85; t.b = null; note('🚧 Um pântano foi drenado e virou campo.'); }
     else { t.b = k; t.since = S.year; note(`${B.i} Construído: ${B.n}.`); }
     if (k === 'escola') S.firsts.escola = true;
-    bmode = null; bmsg = '';
+    // a construção escolhida continua ativa: dá para levantar várias casas seguidas sem reabrir o painel
+    const repete = !B.once && S.wood >= B.cost && S.T.some(t2 => canBuild(k, t2));
+    bmode = repete ? k : null; bmsg = '';
     sfx.build(); sel = t; refresh(); save();
-    toast(`${B.i} Pronto: <b>${B.n}</b>`);
+    toast(`${B.i} Pronto: <b>${B.n}</b>${repete ? ' · clique noutro hexágono para repetir' : ''}`);
     return true;
   }
   function toast(h) { const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = h; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
@@ -1985,7 +2010,7 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
       case 'teacher': teacher = b.checked; refreshTab(); break;
     }
   });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && bmode) { bmode = null; bmsg = ''; refresh(); } });
+  addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (bmode) { bmode = null; bmsg = ''; refresh(); } else if (painel && !modalOpen) { painel = null; renderGame(); } });
   window.__F = { SONGS, Sound, get S() { return S; }, get PEOPLE() { return PEOPLE; }, advance, living, makePool, sail, SHIPS, renderShips, get busy() { return busy; }, set pickedShip(s) { pickedShip = s; } };
   renderTitle();
 

@@ -186,6 +186,9 @@
   .hero h2, .brand h1 { filter:none !important; text-shadow:3px 3px 0 rgba(0,0,0,.6) !important; }
   .fsbtn { margin-right:6px; }
   :fullscreen .wrap, :fullscreen body { max-width:none; }
+  /* em tela cheia: largura controlada e cabeçalho enxuto, para a estação caber na tela */
+  :fullscreen .wrap { max-width:1280px !important; margin:0 auto; padding-top:6px; padding-bottom:10px; }
+  :fullscreen .brand small, :fullscreen h1 small { display:none; }
 </style>
 </head>
 <body>
@@ -2534,6 +2537,30 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
   render();
   if (!S.intro) intro();
   window.__LA = { get S() { return S; }, cross, deduce, cands, gDisplay, ph, stats, wild: () => wild(PLANETS[0]), render, genContract, meets, MISSIONS, missionEvent, startMission, moveset, makeCensus, PLANETS, unlockGene };
+})();
+</script>
+<script>
+/* Ajuste de escala em tela cheia: se o conteúdo passar da altura da janela, a página
+   encolhe um pouco (até 70%) em vez de obrigar a rolar. Fora da tela cheia, nada muda. */
+(function () {
+  const raiz = document.documentElement;
+  let tmr = null, ocupado = false;
+  function ajusta() {
+    if (!document.fullscreenElement) { raiz.style.zoom = ''; return; }
+    if (ocupado) return;
+    ocupado = true;
+    raiz.style.zoom = '';
+    requestAnimationFrame(() => {
+      const alt = Math.max(document.body.scrollHeight, raiz.scrollHeight);
+      const z = Math.max(0.7, Math.min(1, (window.innerHeight - 4) / alt));
+      raiz.style.zoom = z > 0.995 ? '' : z.toFixed(3);
+      ocupado = false;
+    });
+  }
+  function marca() { clearTimeout(tmr); tmr = setTimeout(ajusta, 120); }
+  document.addEventListener('fullscreenchange', marca);
+  window.addEventListener('resize', marca);
+  new MutationObserver(marca).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 </body>
