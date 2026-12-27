@@ -1568,12 +1568,37 @@
       </div>`;
     pintaSprites();
   }
+  // a tênia é desenhada no mundo por drawWorm, segmento a segmento, e não tem sprite
+  // próprio: a Imunopédia precisa de um, senão o quadro dela fica vazio
+  function spriteVerme(n) {
+    const c = document.createElement('canvas'); c.width = c.height = n;
+    const g = c.getContext('2d'), u = n / 22;      // o desenho é pensado numa grade de 22x22
+    g.imageSmoothingEnabled = false;
+    const esc = '#4a3420', claro = '#f3e9ce', medio = '#d4bd92';
+    // corpo: um bloco escuro por baixo faz o contorno, e os proglotes claros ficam por cima
+    g.fillStyle = esc; g.fillRect(8.6 * u, 7 * u, 13 * u, 8 * u);
+    for (let i = 0; i < 5; i++) {
+      const x = 9.3 * u + i * 2.4 * u, h = (6.4 - i * .5) * u;
+      g.fillStyle = i % 2 ? medio : claro;
+      g.fillRect(x, 11 * u - h / 2, 1.7 * u, h);
+    }
+    g.fillStyle = esc;                             // escólex: contorno e miolo
+    g.beginPath(); g.ellipse(5.2 * u, 11 * u, 4.4 * u, 4 * u, 0, 0, 6.283); g.fill();
+    g.fillStyle = claro;
+    g.beginPath(); g.ellipse(5.2 * u, 11 * u, 3.3 * u, 2.9 * u, 0, 0, 6.283); g.fill();
+    g.fillStyle = esc;                             // ventosas
+    for (const [dx, dy] of [[-.3, -1.5], [-.3, 1.5], [1.8, 0]])
+      { g.beginPath(); g.arc((5.2 + dx) * u, (11 + dy) * u, 1.05 * u, 0, 6.283); g.fill(); }
+    g.fillRect(.4 * u, 10 * u, 1.6 * u, 2 * u);    // rostelo
+    return c;
+  }
   // preenche qualquer <canvas data-spr> já presente na tela
   function pintaSprites() {
     document.querySelectorAll('canvas[data-spr]').forEach(cv => {
       const k = cv.dataset.spr, D = ENEMIES[k] || BOSSES[k]; if (!D) return;
-      const w = cv.width, s = sprite(k, Math.min(w * .32, D.r)), g = cv.getContext('2d');
-      const d = Math.min(w, s.width * ESC);
+      const w = cv.width, g = cv.getContext('2d');
+      const s = D.worm ? spriteVerme(w) : sprite(k, Math.min(w * .32, D.r));
+      const d = Math.min(w, s.width * (D.worm ? 1 : ESC));
       g.clearRect(0, 0, w, cv.height); g.imageSmoothingEnabled = false;
       g.drawImage(s, (w - d) / 2, (cv.height - d) / 2, d, d);
     });
@@ -1601,7 +1626,7 @@
       ${grupos.map(([t, itens]) => `<h3>${t} <span class="meta">${itens.filter(i => prog.codex.includes(i.id)).length}/${itens.length}</span></h3><div class="cdx">${itens.map(item).join('')}</div>`).join('')}
       ${Object.values(CODEX_EXTRA).map(([t, h]) => lessonBox(t, h)).join('')}
       <div class="btns"><button class="btn primary" data-act="close">Fechar</button></div>`, true);
-    document.querySelectorAll('canvas[data-spr]').forEach(cv => { const k = cv.dataset.spr, D = ENEMIES[k] || BOSSES[k], s = sprite(k, Math.min(18, D.r)), g = cv.getContext('2d'); g.drawImage(s, (56 - s.width) / 2, (56 - s.height) / 2); });
+    pintaSprites();
   }
   function help() {
     openModal(`<h2>Como jogar</h2>
