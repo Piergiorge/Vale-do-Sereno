@@ -459,7 +459,8 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
 
     function tocaBuffer(r) {
       paraLoop();
-      loopGain = ac.createGain(); loopGain.gain.value = 1; loopGain.connect(musicBus);
+      // os mp3 são masterizados com folga (pico ~-5 dBFS), então sobem um pouco aqui
+      loopGain = ac.createGain(); loopGain.gain.value = 1.35; loopGain.connect(musicBus);
       loopSrc = ac.createBufferSource(); loopSrc.buffer = r.buf; loopSrc.loop = true;
       loopSrc.loopStart = r.start || 0;
       loopSrc.loopEnd = (r.start || 0) + r.n / r.buf.sampleRate;
@@ -479,12 +480,17 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
 
     function music(qual) {
       ensure();
-      paraLoop();
-      if (qual === null || qual === false) { tocando = false; song = null; return; }
+      if (qual === null || qual === false) { paraLoop(); tocando = false; song = null; return; }
+      let alvo;
       if (typeof qual === 'string') escolhida = qual;
-      if (qual && typeof qual === 'object' && qual.play) { song = qual; }
-      else { const alvo = (escolhida === 'auto' && AUTO) ? AUTO() : escolhida; song = TRILHAS.find(t => t.id === alvo) || null; }
-      if (!song || !ac) return;
+      if (qual && typeof qual === 'object' && qual.play) { alvo = qual; }
+      else { const id = (escolhida === 'auto' && AUTO) ? AUTO() : escolhida; alvo = TRILHAS.find(t => t.id === id) || null; }
+      // se a mesma trilha já está tocando, não recomeça: jogos que chamam music(true)
+      // a cada clique faziam a música voltar ao início o tempo todo
+      if (tocando && song && alvo && song.id && song.id === alvo.id) return;
+      paraLoop();
+      song = alvo;
+      if (!song || !ac) { tocando = false; return; }
       reverbEm(song.reverb || 0);
       tocando = true; step = 0; nextTime = ac.currentTime + 0.08;
       if (!timer) timer = setInterval(schedule, 50);
@@ -544,7 +550,17 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
       } else {
         btnEl.className = 'vale-mus';
         btnEl.style.top = opt.top || '9px';
-        if (opt.left) btnEl.style.left = opt.left; else btnEl.style.right = opt.right || '9px';
+        if (opt.left) { btnEl.style.left = opt.left; }
+        else {
+          // desvia do botão de tela cheia, que também fica solto no canto de cima
+          let dir = parseFloat(opt.right || '9') || 9;
+          const fs = document.getElementById('fsBtn');
+          if (fs && getComputedStyle(fs).position === 'fixed') {
+            const r = fs.getBoundingClientRect();
+            if (r.top < 60 && innerWidth - r.right < 60) dir += r.width + 8;
+          }
+          btnEl.style.right = dir + 'px';
+        }
       }
       btnEl.title = 'Escolher a música';
       btnEl.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); abreLista(); });
