@@ -50,6 +50,27 @@
   /* ícones à esquerda do mapa; o painel escolhido abre à direita */
   .jogo { display:grid; grid-template-columns:54px minmax(0, 1fr); gap:10px; align-items:start; }
   .jogo.compainel { grid-template-columns:54px minmax(0, 1fr) clamp(320px, 27vw, 440px); }
+  .jogo.construindo { grid-template-columns:54px 58px minmax(0, 1fr) clamp(300px, 25vw, 420px); }
+  .obras { display:flex; flex-direction:column; gap:3px; position:sticky; top:10px; max-height:calc(100vh - 96px); overflow:auto; }
+  .obras .sep { height:2px; background:var(--line); margin:3px 2px; }
+  .ob { display:flex; align-items:center; justify-content:center; height:42px; background:#0f2530; border:2px solid var(--line); color:var(--text); cursor:pointer; font-size:21px; line-height:1; padding:0; }
+  .ob:hover:not(:disabled) { border-color:var(--warm); }
+  .ob.on { border-color:var(--warm); background:#3a3214; }
+  .ob.done { opacity:.4; cursor:default; }
+  .ob.poor { opacity:.6; }
+  .obi { display:block; }
+  /* tela baixa: os 16 ícones não cabem numa coluna só, então viram duas */
+  @media (max-height:900px) {
+    .jogo.construindo { grid-template-columns:54px 106px minmax(0, 1fr) clamp(290px, 23vw, 400px); }
+    .obras { display:grid; grid-template-columns:repeat(2, 1fr); align-content:start; }
+    .obras .sep { grid-column:1 / -1; }
+  }
+  .infob { text-align:center; padding:4px 0 8px; }
+  .infob .big { font-size:40px; line-height:1.1; }
+  .infob h3 { margin:2px 0 0; font:800 17px system-ui; color:var(--sand); }
+  .infob .sub { color:var(--warm); font-size:13px; }
+  .ficha { display:flex; flex-wrap:wrap; gap:4px; margin:8px 0; }
+  .ficha span { background:#0f2530; border:2px solid var(--line); padding:2px 6px; font-size:11.5px; }
   .rail { display:flex; flex-direction:column; gap:6px; position:sticky; top:10px; }
   .railb { display:flex; align-items:center; justify-content:center; padding:8px 4px; background:#16303c; border:2px solid var(--line); color:var(--text); cursor:pointer; }
   .railb:hover { border-color:var(--warm); }
@@ -64,7 +85,7 @@
   .tileline { padding:6px 12px; max-height:84px; overflow:auto; }
   .tileline h3 { margin:0 0 2px; } .tileline p { margin:2px 0; }
   .bsel { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-  @media (max-width:860px) { .jogo, .jogo.compainel { grid-template-columns:minmax(0,1fr); } .rail { flex-direction:row; flex-wrap:wrap; position:static; } .railb { flex:1 1 44px; } .lado { position:static; max-height:none; } }
+  @media (max-width:860px) { .jogo, .jogo.compainel, .jogo.construindo { grid-template-columns:minmax(0,1fr); } .obras { flex-direction:row; flex-wrap:wrap; position:static; max-height:none; } .obras .sep { width:2px; height:auto; } .rail { flex-direction:row; flex-wrap:wrap; position:static; } .railb { flex:1 1 44px; } .lado { position:static; max-height:none; } }
   @media (max-width:1100px) { .layout { grid-template-columns:minmax(0, 1fr); } }
   .mapwrap { border-radius:14px; overflow:hidden; border:1px solid var(--line); }
   /* o mapa cabe na altura da janela; o resto abre em janelas pelos ícones */
@@ -1615,8 +1636,9 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
   }
   function renderGame() {
     renderHUD();
-    $('#main').innerHTML = `<div class="jogo ${painel ? 'compainel' : ''}">
+    $('#main').innerHTML = `<div class="jogo ${painel ? 'compainel' : ''} ${painel === 'construir' ? 'construindo' : ''}">
       <div class="rail">${RAIL.map(([k, e, n]) => `<button class="railb ${painel === k ? 'on' : ''}" data-act="painel" data-v="${k}" title="${n}"><span class="rai">${e}</span><span class="ran">${n}</span></button>`).join('')}</div>
+      ${painel === 'construir' ? `<div class="obras" id="obras">${buildIcons()}</div>` : ''}
       <div class="mapcol">
         <div class="mapwrap">${mapSVG()}</div>
         <div class="advbar"><button class="btn primary big" data-act="adv" data-v="1" title="passa um ano: as pessoas trabalham, casam, têm filhos e envelhecem" ${busy ? 'disabled' : ''}>Avançar 1 ano</button><button class="btn big" data-act="adv" data-v="5" title="passa cinco anos de uma vez" ${busy ? 'disabled' : ''}>5 anos</button><button class="btn" data-act="adv" data-v="10" title="passa dez anos de uma vez" ${busy ? 'disabled' : ''}>10</button>
@@ -1630,7 +1652,7 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
   // painel lateral: mostra só o que foi escolhido na barra de ícones
   function ladoHTML() {
     const r = RAIL.find(x => x[0] === painel); if (!r) return '';
-    const corpo = painel === 'construir' ? `<div id="buildBar">${buildBar()}</div>` : `<div class="panel" id="tabBox">${tabHTML()}</div>`;
+    const corpo = painel === 'construir' ? `<div id="buildBar">${buildInfo()}</div>` : `<div class="panel" id="tabBox">${tabHTML()}</div>`;
     return `<div class="lado"><div class="ladoh"><b>${r[1]} ${r[2]}</b><button class="ghost" data-act="painel" data-v="${painel}" title="Fechar (Esc)">✕</button></div><div class="ladob">${corpo}</div></div>`;
   }
   // barra lateral de ícones: cada um abre o seu painel numa janela
@@ -1713,26 +1735,43 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
     if (t.find) s += ' · ' + FINDS[t.find].n;
     return s;
   }
-  function buildBar() {
+  // coluna estreita de ícones, à esquerda do mapa: só o desenho da obra
+  function buildIcons() {
     const cnt = k => S.T.filter(t => t.b === k).length;
-    const rows = Object.entries(CATS).map(([c, cn]) => `<div class="bcat"><span class="bcn">${cn}</span>${Object.entries(BUILD).filter(([, B]) => B.cat === c).map(([k, B]) => {
-      const done = B.once && hasB(k), n = cnt(k);
-      return `<button class="bb ${bmode === k ? 'on' : ''} ${done ? 'done' : ''} ${S.wood < B.cost && !done ? 'poor' : ''}" data-act="bmode" data-v="${k}" ${done || busy ? 'disabled' : ''} title="${esc(B.d)}"><span class="bi">${B.i}</span><span class="bn">${B.n}${n && !B.once ? ` <b>×${n}</b>` : ''}</span><span class="bc">${done ? '✓ feito' : '🪵 ' + B.cost}</span></button>`;
-    }).join('')}</div>`).join('');
+    let h = '';
+    for (const [c, cn] of Object.entries(CATS)) {
+      if (h) h += '<div class="sep"></div>';
+      h += Object.entries(BUILD).filter(([, B]) => B.cat === c).map(([k, B]) => {
+        const done = B.once && hasB(k), n = cnt(k), pobre = S.wood < B.cost && !done;
+        const dica = `${B.n} · 🪵 ${B.cost}${B.slots ? ` · ${B.slots} vagas` : ''}${done ? ' · já construída' : pobre ? ' · falta madeira' : ''}\n${B.d}`;
+        return `<button class="ob ${bmode === k ? 'on' : ''} ${done ? 'done' : ''} ${pobre ? 'poor' : ''}" data-act="bmode" data-v="${k}" ${done || busy ? 'disabled' : ''} title="${esc(dica)}"><span class="obi">${B.i}</span>${n && !B.once ? `<span class="meta" style="font-size:10px">${n}</span>` : ''}</button>`;
+      }).join('');
+    }
     const nUp = S.T.filter(canUp).length;
-    const upRow = `<div class="bcat"><span class="bcn">⬆ Melhorias</span><button class="bb up ${bmode === 'up' ? 'on' : ''}" data-act="bmode" data-v="up" ${busy || !nUp ? 'disabled' : ''}><span class="bi">⬆</span><span class="bn">Melhorar construção</span><span class="bc">${nUp ? nUp + ' possíveis' : 'nada ainda'}</span></button><span class="meta upm">O espaço é limitado: em vez de ocupar outro hexágono, melhore o que já existe (até o nível 3).</span></div>`;
-    let st = '';
+    h += `<div class="sep"></div><button class="ob ${bmode === 'up' ? 'on' : ''}" data-act="bmode" data-v="up" ${busy || !nUp ? 'disabled' : ''} title="Melhorar uma construção que já existe${nUp ? ` · ${nUp} possíveis` : ' · nada ainda'}"><span class="obi">⬆</span></button>`;
+    return h;
+  }
+
+  // painel da direita: a ficha da obra escolhida ao lado
+  function buildInfo() {
+    const guia = `<div class="btns" style="margin-top:10px"><button class="ghost" data-act="guide">📖 Como funcionam as construções</button></div>`;
     if (bmode === 'up') {
-      st = `<div class="bstat"><div><b>⬆ Melhorar</b> · nível 2 custa 1,5× o preço da obra; nível 3 custa 2,5× e exige 🏫 Escola.</div>
-        <div>👉 Clique numa das <b>${nUp}</b> construções destacadas no mapa (contorno vermelho: falta madeira ou escola).</div>
-        <button class="btn" data-act="bmode" data-v="">✕ Cancelar (Esc)</button></div>`;
-    } else if (bmode) {
-      const B = BUILD[bmode], valid = S.T.filter(t => canBuild(bmode, t)).length;
-      st = `<div class="bstat"><div><b>${B.i} ${B.n}</b> · 🪵 ${B.cost}${B.slots ? ` · ${B.slots} vagas de trabalho` : ''} · vai em: ${B.on.map(o => TER[o].n.toLowerCase()).join(', ')}${B.once ? ' · só uma na ilha' : ''}</div><div class="meta">${B.d}</div>
-        <div>${S.wood < B.cost ? `<span class="neg">Falta madeira: você tem ${fmt(S.wood)}. Ponha mais gente cortando lenha.</span>` : valid ? `👉 Clique num dos <b>${valid}</b> hexágonos destacados no mapa.` : `<span class="neg">Nenhum lugar disponível. Explore a ilha para achar ${B.on.map(o => TER[o].n.toLowerCase()).join(' ou ')}.</span>`} ${bmsg ? `<span class="pos">${bmsg}</span>` : ''}</div>
-        <button class="btn" data-act="bmode" data-v="">✕ Cancelar (Esc)</button></div>`;
-    } else st = `<p class="meta">Escolha uma construção e depois clique no mapa, nos hexágonos destacados. Tudo custa madeira (🪵 ${fmt(S.wood)} agora).</p>`;
-    return `<div class="bbh"><button class="ghost" data-act="guide">📖 Como funcionam</button></div>${rows}${upRow}${st}`;
+      const nUp = S.T.filter(canUp).length;
+      return `<div class="infob"><div class="big">⬆</div><h3>Melhorar construção</h3><div class="sub">nível 2 custa 1,5× a obra · nível 3 custa 2,5× e pede 🏫 Escola</div></div>
+        <p class="meta">O espaço da ilha é limitado: em vez de ocupar outro hexágono, melhore o que já existe, até o nível 3.</p>
+        <p>${nUp ? `👉 Clique numa das <b>${nUp}</b> construções destacadas no mapa. Contorno vermelho quer dizer que falta madeira ou escola.` : '<span class="neg">Nada para melhorar ainda.</span>'}</p>
+        <div class="btns"><button class="btn" data-act="bmode" data-v="">✕ Cancelar (Esc)</button></div>${guia}`;
+    }
+    if (!bmode) {
+      return `<p class="meta">Escolha uma construção na coluna de ícones, à esquerda do mapa. A ficha dela aparece aqui, e os hexágonos onde ela cabe ficam destacados.</p>
+        <p class="meta">Tudo custa madeira: você tem 🪵 <b>${fmt(S.wood)}</b>. Quem corta lenha é quem você põe na serraria ou na floresta, na aba 🧑‍🤝‍🧑 Pessoas.</p>${guia}`;
+    }
+    const B = BUILD[bmode], valid = S.T.filter(t => canBuild(bmode, t)).length, n = S.T.filter(t => t.b === bmode).length;
+    return `<div class="infob"><div class="big">${B.i}</div><h3>${B.n}</h3><div class="sub">🪵 ${B.cost}${n && !B.once ? ` · ${n} na ilha` : ''}</div></div>
+      <div class="ficha"><span>vai em: ${B.on.map(o => TER[o].n.toLowerCase()).join(', ')}</span>${B.slots ? `<span>${B.slots} vagas de trabalho</span>` : ''}${B.once ? '<span>só uma na ilha</span>' : ''}</div>
+      <p>${B.d}</p>
+      <p>${S.wood < B.cost ? `<span class="neg">Falta madeira: você tem ${fmt(S.wood)} de ${B.cost}.</span>` : valid ? `👉 Clique num dos <b>${valid}</b> hexágonos destacados no mapa.` : `<span class="neg">Nenhum lugar disponível. Explore a ilha para achar ${B.on.map(o => TER[o].n.toLowerCase()).join(' ou ')}.</span>`} ${bmsg ? `<span class="pos">${bmsg}</span>` : ''}</p>
+      <div class="btns"><button class="btn" data-act="bmode" data-v="">✕ Cancelar (Esc)</button></div>${guia}`;
   }
   function doBuild(k, t) {
     const B = BUILD[k];
@@ -1861,7 +1900,7 @@ window.VALE_AUDIO = window.VALE_AUDIO || (function () {
     const sr = $('[data-search]'); if (sr) sr.addEventListener('input', e => { filt = sr.value; const pos = sr.selectionStart; refreshTab(); const n = $('[data-search]'); n.focus(); n.setSelectionRange(pos, pos); });
   }
   function refreshTab() { const b = $('#tabBox'); if (b) { b.innerHTML = tabHTML(); afterTab(); } }
-  function refresh() { renderHUD(); const m = $('.mapwrap'); if (m) m.innerHTML = mapSVG(); const tb = $('#tileBox'); if (tb) { tb.innerHTML = tileBox(); if (bmode) dicaConstrucao(); } const bb = $('#buildBar'); if (bb) bb.innerHTML = buildBar(); refreshTab(); document.querySelectorAll('[data-act=adv]').forEach(b => b.disabled = busy); }
+  function refresh() { renderHUD(); const m = $('.mapwrap'); if (m) m.innerHTML = mapSVG(); const tb = $('#tileBox'); if (tb) { tb.innerHTML = tileBox(); if (bmode) dicaConstrucao(); } const ob = $('#obras'); if (ob) ob.innerHTML = buildIcons(); const bb = $('#buildBar'); if (bb) bb.innerHTML = buildInfo(); refreshTab(); document.querySelectorAll('[data-act=adv]').forEach(b => b.disabled = busy); }
 
   // ---------- gráficos ----------
   function lineChart(cv, series, o) {
