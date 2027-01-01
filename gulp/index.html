@@ -326,6 +326,9 @@
       const ch = nome + ':' + z + (trocas ? ':' + JSON.stringify(trocas) : '');
       if (cache[ch]) return cache[ch];
       const c = document.createElement('canvas'); c.width = c.height = 16 * z;
+      // sob pressão de memória o navegador pode descartar o conteúdo de um canvas.
+      // Sem isto, o cache guarda a casca vazia e os ícones somem para sempre.
+      c.addEventListener('contextlost', () => { delete cache[ch]; });
       const x = c.getContext('2d');
       if (g) for (let y = 0; y < g.length; y++) { const lin = g[y];
         for (let i = 0; i < lin.length; i++) { const k = lin[i]; if (k === '.') continue;
@@ -334,6 +337,7 @@
       cache[ch] = c; return c;
     }
     const urls = {};
+    function esquece() { for (const k in cache) delete cache[k]; }
     function url(nome, px, trocas) {
       const k = nome + ':' + px + (trocas ? ':' + JSON.stringify(trocas) : '');
       return urls[k] || (urls[k] = canvas(nome, px, trocas).toDataURL());
@@ -363,7 +367,7 @@
     const estrelas = (n, de, px) => { px = px || 16; const z = 16 * Math.max(1, Math.round(px / 16)); let h = '';
       for (let i = 0; i < de; i++) h += `<img class="pxi" src="${url('estrela', px, i < n ? null : { Y: '#3c3446', y: '#2b2535', K: '#241f2e' })}" width="${z}" height="${z}" alt="">`;
       return h; };
-    return { canvas, url, img, draw, mundo, gota, estrelas, PALETA, MAPA };
+    return { canvas, url, img, draw, mundo, gota, estrelas, esquece, PALETA, MAPA };
   })();
 
 (() => {
@@ -751,6 +755,9 @@
   // O jogador cresce somando (+15% de dano por mutação) e a infecção cresce multiplicando:
   // é essa diferença que faz a partida acabar. Para afrouxar, baixe para 1.3; para apertar, 1.7.
   const INF_ONDA = 1.5, INF_CALMA = 2;
+  // E também por nível seu: quem sobe de nível é quem está ficando forte, então a
+  // infecção acompanha quem ela tem pela frente. Por nível, no infinito:
+  const INF_NIV_VIDA = .035, INF_NIV_DANO = .02, INF_NIV_QTD = .02;
   const INF = {
     id: 6, inf: true, n: 'Modo infinito', sub: 'Até você cair.', bg: ['#1a1024', '#241533', '#2f1c42'], T: 120, cells: 0,
     bosses: ['staph', 'sepse', 'tbboss', 'mega', 'super', 'tenia'],
@@ -844,8 +851,10 @@
     const infh = G.st.inf ? Math.pow(INF_ONDA, Math.max(0, onda - INF_CALMA)) : 1;
     const infd = G.st.inf ? 1 + .35 * Math.max(0, onda - INF_CALMA) : 1;
     const infs = G.st.inf ? Math.min(1.9, 1 + .055 * Math.max(0, onda - INF_CALMA)) : 1;
-    const hpm = (boss ? (1 + .04 * (G.lvl - 1)) : sc * (o.elite ? 5 : 1)) * infh;
-    const e = { k, x, y, hp: D.hp * hpm * (o.hpf || 1), spd: D.spd * (o.elite ? .85 : 1) * infs * rnd(.9, 1.1), dmg: D.dmg * (o.elite ? 1.6 : 1) * infd, r: D.r * (o.elite ? 1.5 : 1) * (o.rf || 1), xp: D.xp * (o.elite ? 8 : 1), tags: D.tags, boss, elite: !!o.elite,
+    const niv = G.st.inf ? 1 + INF_NIV_VIDA * (G.lvl - 1) : 1;
+    const nivd = G.st.inf ? 1 + INF_NIV_DANO * (G.lvl - 1) : 1;
+    const hpm = (boss ? (1 + .04 * (G.lvl - 1)) : sc * (o.elite ? 5 : 1)) * infh * niv;
+    const e = { k, x, y, hp: D.hp * hpm * (o.hpf || 1), spd: D.spd * (o.elite ? .85 : 1) * infs * rnd(.9, 1.1), dmg: D.dmg * (o.elite ? 1.6 : 1) * infd * nivd, r: D.r * (o.elite ? 1.5 : 1) * (o.rf || 1), xp: D.xp * (o.elite ? 8 : 1), tags: D.tags, boss, elite: !!o.elite,
       op: 0, slow: 0, sf: 1, flash: 0, hitCd: 0, kx: 0, ky: 0, cd: rnd(1, 3), ang: rnd(0, 6.28), cd8: 0, child: !!o.child, split: false, dash: 0 };
     e.maxhp = e.hp;
     G.en.push(e);
@@ -862,7 +871,7 @@
     const onda = inf ? Math.floor(G.t / 120) : 0;
     const f = inf ? Math.min(1.2, (G.t % 120) / 120 + onda * .25) : G.t / G.st.T;
     const rate = (G.bossOn && !inf ? .5 : 1) * (.7 + 3.4 * Math.pow(Math.min(f, 1.2), 1.3)) * (1 + .12 * (G.st.id - 1))
-      * (inf ? 1 + 1.15 * onda : 1);   // cada onda traz muito mais gente
+      * (inf ? (1 + 1.15 * onda) * (1 + INF_NIV_QTD * (G.lvl - 1)) : 1);   // mais gente por onda e por nível seu
     G.spawnAcc += rate * dt;
     while (G.spawnAcc >= 1) {
       G.spawnAcc--;
@@ -1201,6 +1210,7 @@
     // efeitos
     for (const f of G.fx) { f.life -= dt; if (f.vx) { f.x += f.vx * dt; f.y += f.vy * dt; } }
     G.fx = G.fx.filter(f => f.life > 0);
+    if (G.fx.length > 260) G.fx.splice(0, G.fx.length - 260);
     for (const n of G.nums) { n.life -= dt; n.y -= 30 * dt; }
     G.nums = G.nums.filter(n => n.life > 0);
     G.en = G.en.filter(e => e.hp > 0);
@@ -1316,6 +1326,7 @@
   function sprite(k, r) {
     const key = k + ':' + Math.round(r); if (SPR[key]) return SPR[key];
     const D = ENEMIES[k] || BOSSES[k], s = Math.ceil((r * 2.8 + 8) / ESC), c = document.createElement('canvas'); c.width = c.height = s;
+    c.addEventListener('contextlost', () => { delete SPR[key]; });
     const g = c.getContext('2d'); g.translate(s / 2, s / 2); g.scale(1 / ESC, 1 / ESC);  // desenha no tamanho do mundo, grava em baixa resolução
     g.lineWidth = Math.max(1.5, r / 9) * ESC * .6; g.strokeStyle = 'rgba(0,0,0,.55)';
     const col = D.col, base = k.replace(/^(staph)$/, 'coco').replace(/^(sepse|super)$/, 'bacilo').replace(/^tbboss$/, 'tb').replace(/^mega$/, 'biofilme');
@@ -1502,6 +1513,12 @@
   }
   // tela de baixa resolução: tudo o que é mundo é desenhado aqui e depois ampliado
   let BUF = null, BX = null;
+  function esqueceTudo() {
+    PX.esquece();
+    for (const k in SPR) delete SPR[k];
+    for (const k in BGT) delete BGT[k];
+    BUF = null; BX = null;
+  }
   function buffer() {
     const w = Math.ceil(VW / ESC), h = Math.ceil(VH / ESC);
     if (!BUF) { BUF = document.createElement('canvas'); BX = BUF.getContext('2d'); }
@@ -1625,7 +1642,7 @@
     for (const a of G.allies) põe(a.x, a.y, 2.5, '#7fb8ff');
     celulaEm(t, ox, oy, 9, adornoAtual());
     t.fillStyle = '#e8dfc8'; t.font = '14px VP, ui-monospace, monospace'; t.textAlign = 'center';
-    t.fillText('MAPA DO TECIDO · Tab fecha', ox, oy + R + 26);
+    t.fillText('MAPA DO TECIDO · Tab, Q ou o botão fecham', ox, oy + R + 26);
     const vivos = G.en.length, chefes = G.en.filter(e => e.boss).length;
     t.fillText(vivos + ' patógenos no alcance' + (chefes ? ' · ' + chefes + (chefes > 1 ? ' chefes' : ' chefe') : ''), ox, oy - R - 14);
     t.restore();
@@ -1879,7 +1896,7 @@
   }
   function help() {
     openModal(`<h2>Como jogar</h2>
-      <p>${PX.img('joystick', 16)} <b>Mover:</b> WASD ou setas. No celular, toque e arraste em qualquer lugar da tela. <b>Esc</b> ou <b>P</b> pausa, <b>Tab</b> abre o mapa do tecido.</p>
+      <p>${PX.img('joystick', 16)} <b>Mover:</b> WASD ou setas. No celular, toque e arraste em qualquer lugar da tela. <b>Esc</b> ou <b>P</b> pausa, <b>Tab</b> (ou <b>Q</b>, ou o botão <b>Mapa</b> embaixo da tela) abre o mapa do tecido.</p>
       <p>${PX.img('dano', 16)} As armas disparam <b>sozinhas</b>. Você só precisa se mover, desviar e se posicionar.</p>
       <p>${PX.img('antigeno', 16)} Patógenos derrotados deixam <b>antígenos</b>. Colete para subir de nível e escolher um novo mecanismo de defesa ou melhorar um que já tem (até o nível 5). Você pode ter até 6 armas e 6 passivas.</p>
       <p>${PX.img('relogio', 16)} Cada fase dura 4 minutos. Depois chega o <b>chefe</b>: derrote-o para liberar a próxima fase.</p>
@@ -1892,8 +1909,13 @@
   function startStage(id) {
     newRun(id); screen = 'play'; paused = false;
     $('#main').innerHTML = `<div class="gamewrap"><canvas id="cv"></canvas></div>
-      <div class="ctrl"><button class="ghost" data-act="pause">Pausar (Esc)</button><button class="ghost" data-act="quit">Desistir</button><span class="meta">${G.st.n}</span></div>`;
+      <div class="ctrl"><button class="ghost" data-act="pause">Pausar (Esc)</button><button class="ghost" data-act="mapa">Mapa (Tab)</button><button class="ghost" data-act="quit">Desistir</button><span class="meta">${G.st.n}</span></div>`;
     CV = $('#cv'); CX = CV.getContext('2d'); resize(); bindJoy();
+    // Em partidas longas o navegador pode descartar a memória dos canvas. Sem isto,
+    // os ícones em cache viram casca vazia e somem até recarregar a página.
+    CV.addEventListener('contextlost', e => { e.preventDefault(); });
+    CV.addEventListener('contextrestored', () => { esqueceTudo(); resize(); });
+    addEventListener('pagehide', () => esqueceTudo());
     if (document.fonts && document.fonts.load) document.fonts.load('20px VP').catch(() => {});
     const st = G.st;
     openModal(`<h2>Fase ${st.id}: ${st.n}</h2><p class="meta">${st.sub}</p><p>${st.intro}</p>
@@ -2013,7 +2035,7 @@
   const KM = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
   addEventListener('keydown', e => {
     if (KM[e.code]) { keys[KM[e.code]] = true; if (screen === 'play') e.preventDefault(); wake(); }
-    if (screen === 'play' && e.code === 'Tab' && !modalOpen) { e.preventDefault(); mapaAberto = !mapaAberto; }
+    if (screen === 'play' && (e.code === 'Tab' || e.code === 'KeyQ') && !modalOpen) { e.preventDefault(); mapaAberto = !mapaAberto; }
     if (screen === 'play' && (e.code === 'Escape' || e.code === 'KeyP')) { if (curChoices) return; if (paused) { paused = false; closeModal(); } else if (!modalOpen) pauseMenu(); }
     if (curChoices && ['Digit1', 'Digit2', 'Digit3'].includes(e.code)) pickChoice(+e.code.slice(-1) - 1);
   });
@@ -2049,6 +2071,7 @@
       case 'auto': G.auto = true; closeModal(); escolheSozinho(); toast('Escolha automática ligada. Dá para desligar na pausa.'); break;
       case 'autooff': G.auto = !G.auto; pauseMenu(); break;
       case 'pause': if (!modalOpen) pauseMenu(); break;
+      case 'mapa': if (!modalOpen && G) mapaAberto = !mapaAberto; break;
       case 'resume': paused = false; closeModal(); break;
       case 'quit': paused = false; closeModal(); G.ended = true; G.cleared = false; endRun(); break;
     }
