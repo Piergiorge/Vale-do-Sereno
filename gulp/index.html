@@ -78,6 +78,23 @@
   .patg { margin-bottom:2px; }
   .pat .pxi { width:28px; height:28px; }
   .lu.fus { border-color:#ffd166; box-shadow:inset 0 0 0 1px rgba(255,209,102,.35); }
+  .apar { display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap; }
+  .apar #prev { background:radial-gradient(circle at 50% 42%, #2a2035, #171020); border:2px solid var(--line); border-radius:14px; }
+  .skins { flex:1 1 230px; min-width:200px; display:flex; flex-direction:column; gap:4px; }
+  .grid-skin { display:grid; grid-template-columns:repeat(auto-fill, minmax(74px, 1fr)); gap:6px; margin-bottom:4px; }
+  .sk { background:#241829; border:2px solid var(--line); border-radius:10px; padding:5px 3px; cursor:pointer; color:inherit;
+    font:inherit; display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .sk:hover:not([disabled]) { border-color:var(--warm); }
+  .sk.on { border-color:#5fe3a1; box-shadow:inset 0 0 0 1px rgba(95,227,161,.3); }
+  .sk[disabled] { opacity:.45; cursor:default; }
+  .sk .nm { font-size:10px; line-height:1.2; text-align:center; color:var(--muted); }
+  .sk .bolha { width:26px; height:26px; border-radius:50%; border:2px solid; display:grid; place-items:center; }
+  .sk .bolha i { width:10px; height:8px; border-radius:50%; display:block; }
+  .sk canvas.adv { image-rendering:auto; }
+  .lu.mut { border-color:#7bd389; box-shadow:inset 0 0 0 1px rgba(123,211,137,.28); }
+  .lu.raro { border-color:#c3a6ff; box-shadow:inset 0 0 0 1px rgba(195,166,255,.4); }
+  .fustag.mt { background:#7bd389; color:#10250f; }
+  .fustag.ra { background:#c3a6ff; color:#1d1030; }
   .fustag { display:inline-block; align-self:flex-start; font-size:10px; letter-spacing:.1em; color:#2b1d00; background:#ffd166; padding:2px 7px; margin:2px 0; }
   .pat { aspect-ratio:1; display:grid; place-items:center; border-radius:10px; background:#17101b; border:1px solid #33243a; }
   .pat canvas { width:100%; height:100%; }
@@ -584,6 +601,14 @@
     lv = lv || G.wep[k] || 1;
     const L = WEAPONS[k].L(lv), f = fusaoDe(k);
     if (f && G.fus && G.fus[f]) Object.assign(L, FUSOES[f].bonus(L));
+    const M = G.mut;
+    if (M) {                                            // mutações: crescem sem teto
+      const d = M[k + ':dmg'] || 0, a = M[k + ':area'] || 0, c = M[k + ':cd'] || 0, n = M[k + ':cnt'] || 0;
+      if (d && L.dmg) L.dmg *= 1 + .15 * d;
+      if (a) { if (L.r) L.r *= 1 + .10 * a; if (L.arc) L.arc *= 1 + .06 * a; }
+      if (c && L.cd) L.cd /= 1 + .09 * c;                // nunca chega a zero
+      if (n) { if (L.cnt) L.cnt += n; if (L.pierce) L.pierce += n; }
+    }
     return L;
   }
   const temFus = f => !!(G.fus && G.fus[f]);
@@ -599,6 +624,101 @@
     manose: { n: 'Receptor de manose', i: 'alvo', d: 'Reconhece açúcares da superfície de bactérias e fungos: +10% de dano.', max: 5 },
     ifng: { n: 'Ativação por IFN-γ', i: 'raio', d: 'Linfócitos T auxiliares liberam interferon-gama e "ativam" você: a fagocitose passa a matar patógenos que vivem dentro de macrófagos, como o bacilo da tuberculose. +10% de dano da fagocitose.', max: 3 },
     mhc: { n: 'Apresentação de antígeno (MHC II)', i: 'cracha', d: 'Você mostra pedaços dos patógenos a linfócitos T e B: +1 projétil para anticorpos, complemento e neutrófilos.', max: 2 },
+  };
+
+  // ---------------- aparência do macrófago ----------------
+  // Custa memória imunológica, igual às melhorias. Algumas só aparecem no cenário:
+  // vêm numa vesícula que um patógeno às vezes larga.
+  const CORES = {
+    padrao:   { n: 'Macrófago comum', c: '#cfe9ff', b: '#4b7ea8', nu: '#7b5ea7', custo: 0 },
+    musgo:    { n: 'Verde-musgo',     c: '#cfe9c7', b: '#4e7a42', nu: '#3f6b46', custo: 20 },
+    brasa:    { n: 'Brasa',           c: '#ffd2b8', b: '#a8502a', nu: '#7a2f1c', custo: 20 },
+    ametista: { n: 'Ametista',        c: '#e2d2ff', b: '#6b4ba8', nu: '#452f70', custo: 30 },
+    areia:    { n: 'Areia',           c: '#f2e4c2', b: '#9a7a45', nu: '#6b5530', custo: 30 },
+    tinta:    { n: 'Tinta',           c: '#9fb0c8', b: '#26334a', nu: '#141d2e', custo: 45 },
+    neon:     { n: 'Neon',            c: '#b6ffe6', b: '#00c8a0', nu: '#ff3ea5', custo: 70 },
+    ouro:     { n: 'Ouro coloidal',   c: '#ffe9a8', b: '#b58416', nu: '#8a5a0e', custo: 0, achado: true },
+    albino:   { n: 'Albino',          c: '#ffffff', b: '#c8c8d2', nu: '#e0b0c0', custo: 0, achado: true }
+  };
+  const ADORNOS = {
+    nenhum:   { n: 'Nada',               custo: 0 },
+    boina:    { n: 'Boina',              custo: 25 },
+    festa:    { n: 'Chapéu de festa',    custo: 25 },
+    laco:     { n: 'Laço',               custo: 25 },
+    bigode:   { n: 'Bigode',             custo: 30 },
+    oculos:   { n: 'Óculos escuros',     custo: 35 },
+    capacete: { n: 'Capacete de obra',   custo: 40 },
+    cartola:  { n: 'Cartola',            custo: 50 },
+    antenas:  { n: 'Antenas',            custo: 0, achado: true },
+    coroa:    { n: 'Coroa',              custo: 0, achado: true }
+  };
+  // cada adorno se desenha na célula, já transladada para o centro dela
+  const DESENHA_ADORNO = {
+    nenhum: () => {},
+    boina: (g, r) => { g.fillStyle = '#2f4a6b'; g.beginPath(); g.ellipse(0, -r * .82, r * .62, r * .26, -.12, 0, 6.283); g.fill();
+      g.beginPath(); g.ellipse(-r * .08, -r * .95, r * .44, r * .22, -.12, 0, 6.283); g.fill();
+      g.fillStyle = '#16283e'; g.fillRect(r * .3, -r * 1.12, 4, 7); },
+    cartola: (g, r) => { g.fillStyle = '#17141c'; g.beginPath(); g.ellipse(0, -r * .82, r * .78, r * .2, 0, 0, 6.283); g.fill();
+      g.fillRect(-r * .38, -r * 1.62, r * .76, r * .8);
+      g.fillStyle = '#7b2d3a'; g.fillRect(-r * .38, -r * .98, r * .76, r * .16); },
+    coroa: (g, r) => { g.fillStyle = '#ffd166'; g.beginPath();
+      g.moveTo(-r * .6, -r * .78); g.lineTo(-r * .6, -r * 1.18); g.lineTo(-r * .3, -r * .92);
+      g.lineTo(0, -r * 1.34); g.lineTo(r * .3, -r * .92); g.lineTo(r * .6, -r * 1.18); g.lineTo(r * .6, -r * .78);
+      g.closePath(); g.fill(); g.fillStyle = '#b58416'; g.fillRect(-r * .6, -r * .86, r * 1.2, 4);
+      g.fillStyle = '#ff6b81'; g.beginPath(); g.arc(0, -r * 1.0, 3.5, 0, 6.283); g.fill(); },
+    festa: (g, r) => { g.fillStyle = '#ff6b81'; g.beginPath(); g.moveTo(0, -r * 1.55); g.lineTo(-r * .34, -r * .78); g.lineTo(r * .34, -r * .78); g.closePath(); g.fill();
+      g.fillStyle = '#ffd166'; g.fillRect(-r * .3, -r * 1.05, r * .6, 4); g.fillRect(-r * .2, -r * 1.3, r * .4, 4);
+      g.fillStyle = '#7bd389'; g.beginPath(); g.arc(0, -r * 1.6, 5, 0, 6.283); g.fill(); },
+    oculos: (g, r) => { g.fillStyle = '#14141a'; g.fillRect(-r * .62, -r * .3, r * .5, r * .3); g.fillRect(r * .12, -r * .3, r * .5, r * .3);
+      g.fillRect(-r * .14, -r * .22, r * .28, 4); g.fillStyle = '#5fd0ff'; g.fillRect(-r * .56, -r * .26, r * .16, r * .1); g.fillRect(r * .18, -r * .26, r * .16, r * .1); },
+    laco: (g, r) => { g.fillStyle = '#ff6b81'; g.beginPath(); g.moveTo(0, -r * .88); g.lineTo(-r * .5, -r * 1.14); g.lineTo(-r * .5, -r * .62); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(0, -r * .88); g.lineTo(r * .5, -r * 1.14); g.lineTo(r * .5, -r * .62); g.closePath(); g.fill();
+      g.fillStyle = '#c8425a'; g.beginPath(); g.arc(0, -r * .88, 5, 0, 6.283); g.fill(); },
+    capacete: (g, r) => { g.fillStyle = '#e8b62c'; g.beginPath(); g.arc(0, -r * .82, r * .56, Math.PI, 0); g.fill();
+      g.fillRect(-r * .74, -r * .86, r * 1.48, r * .16); g.fillStyle = '#b8881a'; g.fillRect(-r * .08, -r * 1.38, r * .16, r * .56);
+      g.fillStyle = '#cfe9ff'; g.beginPath(); g.arc(0, -r * 1.3, 4, 0, 6.283); g.fill(); },
+    antenas: (g, r) => { g.strokeStyle = '#6b7078'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(-r * .3, -r * .7); g.quadraticCurveTo(-r * .62, -r * 1.3, -r * .38, -r * 1.5); g.stroke();
+      g.beginPath(); g.moveTo(r * .3, -r * .7); g.quadraticCurveTo(r * .62, -r * 1.3, r * .38, -r * 1.5); g.stroke();
+      g.fillStyle = '#5fe3a1'; g.beginPath(); g.arc(-r * .38, -r * 1.52, 5, 0, 6.283); g.fill();
+      g.beginPath(); g.arc(r * .38, -r * 1.52, 5, 0, 6.283); g.fill(); },
+    bigode: (g, r) => { g.strokeStyle = '#3a2a1e'; g.lineWidth = 5; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(0, r * .18); g.quadraticCurveTo(-r * .34, r * .1, -r * .46, r * .3); g.stroke();
+      g.beginPath(); g.moveTo(0, r * .18); g.quadraticCurveTo(r * .34, r * .1, r * .46, r * .3); g.stroke(); g.lineCap = 'butt'; }
+  };
+  // as aparências de achar: quais ainda faltam, e sortear uma
+  function skinsPresas() {
+    const fora = [];
+    for (const [k, C] of Object.entries(CORES)) if (C.achado && !(prog.skins || []).includes(k)) fora.push({ id: k, n: C.n, tipo: 'cor' });
+    for (const [k, A] of Object.entries(ADORNOS)) if (A.achado && !(prog.skins || []).includes(k)) fora.push({ id: k, n: A.n, tipo: 'adorno' });
+    return fora;
+  }
+  const temSkinPresa = () => skinsPresas().length > 0;
+  function soltaSkin() {
+    const fora = skinsPresas();
+    if (!fora.length) return null;
+    const esc = fora[Math.floor(Math.random() * fora.length)];
+    prog.skins = prog.skins || []; prog.skins.push(esc.id); saveProg();
+    return esc;
+  }
+  const corAtual = () => CORES[(prog.visual && prog.visual.cor) || 'padrao'] || CORES.padrao;
+  const adornoAtual = () => (prog.visual && prog.visual.adorno) || 'nenhum';
+  const temSkin = id => (prog.skins || []).includes(id) || ((CORES[id] || ADORNOS[id] || {}).custo === 0 && !(CORES[id] || ADORNOS[id] || {}).achado);
+
+  // ---------------- mutações do modo infinito ----------------
+  // Quando não há mais nada novo para recrutar, a resposta que já existe continua
+  // melhorando: é o que o corpo realmente faz. Os nomes são os mecanismos reais.
+  const MUT = {
+    dmg:  { n: 'Maturação de afinidade', d: '+15% de dano', w: 3 },
+    area: { n: 'Difusão ampliada',       d: '+12% de alcance', w: 2 },
+    cd:   { n: 'Desgranulação rápida',   d: '−8% de recarga', w: 2 },
+    cnt:  { n: 'Expansão clonal',        d: '+1 alvo, projétil ou célula', w: 1, cap: 4 }
+  };
+  const MUTG = {
+    vida:  { n: 'Reparo tecidual',          i: 'lisossomo',  d: '+25 de vida máxima, e cura 25 na hora', w: 2, cap: 10 },
+    veloc: { n: 'Quimiotaxia',              i: 'pseudopode', d: '+5% de velocidade', w: 2, cap: 8 },
+    xp:    { n: 'Memória imunológica',      i: 'ondas',      d: '+12% de antígenos', w: 2, cap: 8 },
+    regen: { n: 'Resolução da inflamação',  i: 'glicose',    d: '+0,4 de vida por segundo', w: 2, cap: 8 }
   };
 
   // ---------------- patógenos ----------------
@@ -626,11 +746,16 @@
   // ---------------- fases ----------------
   // mix: pesos dos patógenos ao longo do tempo (início → fim)
   // fase sem fim: a cada 2 minutos entra uma onda muito maior e um chefe novo
+  // Quanto a vida dos patógenos é multiplicada a cada onda de 2 minutos no infinito,
+  // a partir da onda INF_CALMA (as primeiras ficam como sempre foram).
+  // O jogador cresce somando (+15% de dano por mutação) e a infecção cresce multiplicando:
+  // é essa diferença que faz a partida acabar. Para afrouxar, baixe para 1.3; para apertar, 1.7.
+  const INF_ONDA = 1.5, INF_CALMA = 2;
   const INF = {
     id: 6, inf: true, n: 'Modo infinito', sub: 'Até você cair.', bg: ['#1a1024', '#241533', '#2f1c42'], T: 120, cells: 0,
     bosses: ['staph', 'sepse', 'tbboss', 'mega', 'super', 'tenia'],
     mix: t => ({ coco: 6, bacilo: 5, pneumo: 2 + 3 * t, virus: 3 + 3 * t, candida: 1 + 2 * t, tb: 2 * t, biofilme: 1.5 * t }),
-    intro: 'Sem cronômetro e sem fim: a infecção não para de chegar. A cada <b>2 minutos</b> vem uma <b>onda</b> muito maior e um chefe novo, e os anteriores continuam no mapa. Quanto tempo você aguenta?',
+    intro: 'Sem cronômetro e sem fim: a infecção não para de chegar. A cada <b>2 minutos</b> vem uma <b>onda</b> com um chefe novo, e os patógenos dessa onda são bem mais resistentes que os da anterior. Quando não houver mais nada novo para aprender, a resposta que você já montou continua crescendo em <b>mutações</b> (afinidade, alcance, expansão clonal). Ligue a <b>escolha automática</b> quando os níveis começarem a chover. Quanto tempo você aguenta?',
     outro: 'O corpo não aguentou para sempre, mas cada minuto a mais é tecido salvo.'
   };
   const TODAS = () => [...STAGES, INF];
@@ -676,20 +801,20 @@
   // =====================================================================
   let G = null;
   const SAVE = 'gulp-v2';
-  let prog = { unlocked: 1, mem: 0, meta: {}, codex: [], best: {}, runs: 0 };
+  let prog = { unlocked: 1, mem: 0, meta: {}, codex: [], best: {}, runs: 0, visual: { cor: 'padrao', adorno: 'nenhum' }, skins: [] };
   try { const p = JSON.parse(localStorage.getItem(SAVE)); if (p) prog = Object.assign(prog, p); } catch (e) {}
   const saveProg = () => { try { localStorage.setItem(SAVE, JSON.stringify(prog)); } catch (e) {} };
   const metaLv = k => prog.meta[k] || 0;
 
   function stats() {
-    const P = G.pas, m = metaLv;
+    const P = G.pas, m = metaLv, M = (G && G.mut) || {};
     return {
       might: (1 + .1 * (P.manose || 0)) * (1 + .06 * m('dano')),
       cd: Math.pow(.93, P.integrina || 0),
-      spd: 170 * (1 + .08 * (P.pseudo || 0)) * (1 + .05 * m('veloc')),
-      maxhp: (100 + 20 * (P.lisossomo || 0)) * (1 + .1 * m('vida')),
-      regen: .5 * (P.glicolise || 0),
-      xpm: (1 + .15 * (P.tlr || 0)) * (1 + .1 * m('xp')),
+      spd: 170 * (1 + .08 * (P.pseudo || 0)) * (1 + .05 * m('veloc')) * (1 + .05 * (M['global:veloc'] || 0)),
+      maxhp: (100 + 20 * (P.lisossomo || 0) + 25 * (M['global:vida'] || 0)) * (1 + .1 * m('vida')),
+      regen: .5 * (P.glicolise || 0) + .4 * (M['global:regen'] || 0),
+      xpm: (1 + .15 * (P.tlr || 0)) * (1 + .1 * m('xp')) * (1 + .12 * (M['global:xp'] || 0)),
       pick: 90 * (1 + .2 * (P.tlr || 0)),
       amount: P.mhc || 0,
       ifng: P.ifng || 0,
@@ -699,7 +824,8 @@
     const st = stageId === 6 ? INF : STAGES[stageId - 1];
     G = { st, t: 0, p: { x: 0, y: 0, hp: 100, r: 22, inv: 0, fx: 1, fy: 0, hurt: 0, wob: 0 }, en: [], pr: [], gems: [], picks: [], allies: [], nets: [], clouds: [], cells: [], fx: [], nums: [],
       wep: { fago: 1 }, pas: {}, wt: {}, lvl: 1, xp: 0, kills: 0, dmgBy: {}, spawnAcc: 0, boss: null, bossOn: false, ended: false, pending: 0,
-      rerolls: metaLv('reroll'), revived: false, orbA: 0, cleared: false, seen: {}, bossWin: [], resist: {}, adaptT: 0, fus: {}, bossesVindos: 0 };
+      rerolls: metaLv('reroll'), revived: false, orbA: 0, cleared: false, seen: {}, bossWin: [], resist: {}, adaptT: 0, fus: {}, bossesVindos: 0,
+      mut: {}, auto: false };
     vistoNaImuno('w:fago');
     const S = stats(); G.p.hp = S.maxhp;
     for (let i = 0; i < st.cells; i++) G.cells.push(newCell(rnd(150, 900)));
@@ -712,8 +838,14 @@
   function spawnEnemy(k, x, y, o = {}) {
     const D = ENEMIES[k] || BOSSES[k], sc = (1 + .55 * (G.t / G.st.T)) * (1 + .35 * (G.st.id - 1));
     const boss = !!BOSSES[k];
-    const hpm = boss ? (1 + .04 * (G.lvl - 1)) : sc * (o.elite ? 5 : 1);
-    const e = { k, x, y, hp: D.hp * hpm * (o.hpf || 1), spd: D.spd * (o.elite ? .85 : 1) * rnd(.9, 1.1), dmg: D.dmg * (o.elite ? 1.6 : 1), r: D.r * (o.elite ? 1.5 : 1) * (o.rf || 1), xp: D.xp * (o.elite ? 8 : 1), tags: D.tags, boss, elite: !!o.elite,
+    // no infinito a infecção também evolui, e mais rápido do que linearmente:
+    // sem isso, a partir da hora em que o jogador para de aprender ele só engorda
+    const onda = G.st.inf ? Math.floor(G.t / 120) : 0;
+    const infh = G.st.inf ? Math.pow(INF_ONDA, Math.max(0, onda - INF_CALMA)) : 1;
+    const infd = G.st.inf ? 1 + .35 * Math.max(0, onda - INF_CALMA) : 1;
+    const infs = G.st.inf ? Math.min(1.9, 1 + .055 * Math.max(0, onda - INF_CALMA)) : 1;
+    const hpm = (boss ? (1 + .04 * (G.lvl - 1)) : sc * (o.elite ? 5 : 1)) * infh;
+    const e = { k, x, y, hp: D.hp * hpm * (o.hpf || 1), spd: D.spd * (o.elite ? .85 : 1) * infs * rnd(.9, 1.1), dmg: D.dmg * (o.elite ? 1.6 : 1) * infd, r: D.r * (o.elite ? 1.5 : 1) * (o.rf || 1), xp: D.xp * (o.elite ? 8 : 1), tags: D.tags, boss, elite: !!o.elite,
       op: 0, slow: 0, sf: 1, flash: 0, hitCd: 0, kx: 0, ky: 0, cd: rnd(1, 3), ang: rnd(0, 6.28), cd8: 0, child: !!o.child, split: false, dash: 0 };
     e.maxhp = e.hp;
     G.en.push(e);
@@ -738,7 +870,7 @@
       const mix = G.st.mix(Math.min(f, 1)); let tot = 0; for (const v of Object.values(mix)) tot += v;
       let r = Math.random() * tot, k = 'coco';
       for (const [kk, v] of Object.entries(mix)) { r -= v; if (r <= 0) { k = kk; break; } }
-      const elite = Math.random() < .012 + .01 * f && k !== 'biofilme';
+      const elite = Math.random() < Math.min(.18, .012 + .01 * f + (inf ? .012 * Math.max(0, onda - INF_CALMA) : 0)) && k !== 'biofilme';
       if (k === 'coco' && Math.random() < .3) { const a = rnd(0, 6.283), R = viewR() + 60, x = G.p.x + Math.cos(a) * R, y = G.p.y + Math.sin(a) * R; for (let i = 0; i < 3; i++) spawnEnemy('coco', x + rnd(-25, 25), y + rnd(-25, 25)); }
       else spawnRing(k, { elite });
     }
@@ -855,6 +987,8 @@
     else for (let i = 0; i < 5; i++) G.fx.push({ k: 'pt', x: e.x, y: e.y, vx: rnd(-80, 80), vy: rnd(-80, 80), life: .4, c: D.col });
     G.gems.push({ x: e.x, y: e.y, v: e.xp, m: false });
     if (Math.random() < (e.elite ? 1 : .012)) G.picks.push({ k: e.elite ? 'bau' : Math.random() < .7 ? 'glicose' : 'quimio', x: e.x, y: e.y });
+    // raríssimo: uma vesícula com material de outra célula. Dentro vem uma aparência.
+    if (temSkinPresa() && Math.random() < (e.boss ? .34 : .0014)) G.picks.push({ k: 'vesicula', x: e.x, y: e.y });
     if (D.lps) G.clouds.push({ x: e.x, y: e.y, r: e.boss ? 90 : 38, life: e.boss ? 3 : 1.4 });
     if (D.split && !e.child) for (let i = 0; i < 2; i++) spawnEnemy(D.split, e.x + rnd(-10, 10), e.y + rnd(-10, 10), { child: true });
     if (e.segs) for (const s of e.segs) { if (s.hp > 0) { s.hp = 0; for (let i = 0; i < 3; i++) G.fx.push({ k: 'pt', x: s.x, y: s.y, vx: rnd(-120, 120), vy: rnd(-120, 120), life: .9, c: '#efe3c2' }); G.gems.push({ x: s.x, y: s.y, v: 4, m: false }); } }
@@ -1055,6 +1189,13 @@
       if (k.k === 'glicose') { p.hp = Math.min(S.maxhp, p.hp + 30); sfx.heal(); }
       if (k.k === 'quimio') { for (const g of G.gems) g.m = true; sfx.magnet(); }
       if (k.k === 'bau') { G.pending++; sfx.chest(); }
+      if (k.k === 'vesicula') {
+        const nova = soltaSkin();
+        sfx.chest();
+        G.banner = nova
+          ? { ic: 'frasco', t: 'Vesícula estranha', s: nova.n + ' — já está no menu, em Aparência', life: 5 }
+          : { ic: 'frasco', t: 'Vesícula estranha', s: 'Material de outra célula. Você já tem tudo.', life: 4 };
+      }
     }
     G.picks = G.picks.filter(k => !k.got);
     // efeitos
@@ -1097,14 +1238,43 @@
     }
     return out;
   }
+  // mutações possíveis agora: uma por arma e eixo, mais as globais
+  function mutacoes() {
+    const out = [];
+    for (const k of Object.keys(G.wep)) {
+      const L = wL(k);
+      out.push({ t: 'm', alvo: k, tipo: 'dmg', w: MUT.dmg.w });
+      if (L.r) out.push({ t: 'm', alvo: k, tipo: 'area', w: MUT.area.w });
+      if (L.cd) out.push({ t: 'm', alvo: k, tipo: 'cd', w: MUT.cd.w });
+      if ((L.cnt || L.pierce) && (G.mut[k + ':cnt'] || 0) < MUT.cnt.cap) out.push({ t: 'm', alvo: k, tipo: 'cnt', w: MUT.cnt.w });
+    }
+    for (const [g, M] of Object.entries(MUTG))
+      if (!M.cap || (G.mut['global:' + g] || 0) < M.cap) out.push({ t: 'm', alvo: 'global', tipo: g, w: M.w });
+    return out;
+  }
+  function sorteia(pool, res) {
+    let tot = pool.reduce((a, c) => a + c.w, 0), r = Math.random() * tot;
+    for (let i = 0; i < pool.length; i++) { r -= pool[i].w; if (r <= 0) { res.push(pool.splice(i, 1)[0]); return true; } }
+    return false;
+  }
   function choices() {
+    const inf = !!G.st.inf;
     const out = [], nW = Object.keys(G.wep).length, nP = Object.keys(G.pas).length;
     const fus = fusoesProntas();
-    for (const [k, W] of Object.entries(WEAPONS)) { const lv = G.wep[k] || 0; if (lv >= 5) continue; if (W.only && W.only !== G.st.id) continue; if (!lv && nW >= 6 && !W.only) continue; out.push({ t: 'w', k, lv, w: W.only ? 4 : lv ? 3 : 2 }); }
+    for (const [k, W] of Object.entries(WEAPONS)) { const lv = G.wep[k] || 0; if (lv >= 5) continue; if (W.only && W.only !== G.st.id && !inf) continue; if (!lv && nW >= 6 && !W.only) continue; out.push({ t: 'w', k, lv, w: W.only ? 4 : lv ? 3 : 2 }); }
     for (const [k, P] of Object.entries(PASSIVES)) { const lv = G.pas[k] || 0; if (lv >= P.max) continue; if (!lv && nP >= 6) continue; out.push({ t: 'p', k, lv, w: (k === 'ifng' && (G.st.id === 3 || G.st.id === 4) ? 5 : 2) }); }
     const res = [];
     if (fus.length) res.push(fus[Math.floor(Math.random() * fus.length)]);   // a fusão vem sempre na frente
-    while (res.length < 3 && out.length) { let tot = out.reduce((a, c) => a + c.w, 0), r = Math.random() * tot; for (let i = 0; i < out.length; i++) { r -= out[i].w; if (r <= 0) { res.push(out.splice(i, 1)[0]); break; } } }
+    // no infinito, de vez em quando o acaso oferece o que ficou fora dos seis espaços
+    if (inf && Math.random() < .025) {
+      const fora = [];
+      for (const [k, W] of Object.entries(WEAPONS)) if (!G.wep[k] && !out.some(c => c.t === 'w' && c.k === k)) fora.push({ t: 'w', k, lv: 0, w: 1, raro: true });
+      for (const [k, P] of Object.entries(PASSIVES)) if (!G.pas[k] && !out.some(c => c.t === 'p' && c.k === k)) fora.push({ t: 'p', k, lv: 0, w: 1, raro: true });
+      if (fora.length) res.push(fora[Math.floor(Math.random() * fora.length)]);
+    }
+    while (res.length < 3 && out.length) sorteia(out, res);
+    // acabou o que aprender: a resposta que já existe continua crescendo
+    if (inf && res.length < 3) { const mp = mutacoes(); while (res.length < 3 && mp.length) sorteia(mp, res); }
     if (!res.length) res.push({ t: 'heal' });
     return res;
   }
@@ -1112,6 +1282,11 @@
     if (c.t === 'f') { G.fus[c.k] = true; vistoNaImuno('f:' + c.k); G.banner = { ic: FUSOES[c.k].i, t: FUSOES[c.k].n, s: FUSOES[c.k].ef, life: 5 }; sfx.win && sfx.win(); }
     else if (c.t === 'w') { G.wep[c.k] = (G.wep[c.k] || 0) + 1; vistoNaImuno('w:' + c.k); }
     else if (c.t === 'p') { G.pas[c.k] = (G.pas[c.k] || 0) + 1; vistoNaImuno('p:' + c.k); if (c.k === 'lisossomo') G.p.hp += 20; }
+    else if (c.t === 'm') {
+      const id = c.alvo + ':' + c.tipo;
+      G.mut[id] = (G.mut[id] || 0) + 1;
+      if (c.tipo === 'vida') G.p.hp = Math.min(stats().maxhp, G.p.hp + 25);
+    }
     else G.p.hp = Math.min(stats().maxhp, G.p.hp + 40);
     G.pending--;
   }
@@ -1283,10 +1458,12 @@
       i ? g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : g.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
     }
     g.closePath();
-    g.fillStyle = p.hurt > 0 ? '#ffb3b3' : '#cfe9ff'; g.globalAlpha = .9; g.fill(); g.globalAlpha = 1;
-    g.lineWidth = 3; g.strokeStyle = '#4b7ea8'; g.stroke();
-    g.beginPath(); g.ellipse(-r * .15, -r * .05, r * .42, r * .32, .4, 0, 6.283); g.fillStyle = '#7b5ea7'; g.fill();
+    const C = corAtual();
+    g.fillStyle = p.hurt > 0 ? '#ffb3b3' : C.c; g.globalAlpha = .9; g.fill(); g.globalAlpha = 1;
+    g.lineWidth = 3; g.strokeStyle = C.b; g.stroke();
+    g.beginPath(); g.ellipse(-r * .15, -r * .05, r * .42, r * .32, .4, 0, 6.283); g.fillStyle = C.nu; g.fill();
     for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(Math.cos(i * 1.6 + t * .3) * r * .55, Math.sin(i * 1.6 + t * .3) * r * .5, 3.5, 0, 6.283); g.fillStyle = '#e8c547'; g.fill(); }
+    (DESENHA_ADORNO[adornoAtual()] || DESENHA_ADORNO.nenhum)(g, r);
     g.restore();
     // barra de vida
     g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(p.x - 24, p.y + r + 10, 48, 6);
@@ -1420,6 +1597,38 @@
       if (Math.abs(dx) * Z > VW / 2 || Math.abs(dy) * Z > VH / 2) { const a = Math.atan2(dy, dx), rr = Math.min(VW, VH) / 2 - 28; t.save(); t.translate(VW / 2 + Math.cos(a) * rr, VH / 2 + Math.sin(a) * rr); t.rotate(a); t.fillStyle = '#ff6b81'; t.beginPath(); t.moveTo(14, 0); t.lineTo(-8, -9); t.lineTo(-8, 9); t.closePath(); t.fill(); t.restore(); }
     }
     hud(t);
+    if (mapaAberto) radar(t, cx, cy);
+  }
+
+  // mapa do cenário: um raio de 2.200 px em volta de você, porque a arena não tem parede
+  let mapaAberto = false;
+  function radar(t, cx, cy) {
+    const R = Math.min(VW, VH) * .38, ALC = 1400, k = R / ALC;
+    const ox = VW / 2, oy = VH / 2;
+    t.save();
+    t.fillStyle = 'rgba(8,5,12,.72)'; t.fillRect(0, 0, VW, VH);
+    t.beginPath(); t.arc(ox, oy, R, 0, 6.283);
+    t.fillStyle = 'rgba(18,12,26,.92)'; t.fill();
+    t.lineWidth = 2; t.strokeStyle = '#5a3a7a'; t.stroke();
+    for (let i = 1; i <= 3; i++) { t.beginPath(); t.arc(ox, oy, R * i / 3, 0, 6.283); t.strokeStyle = 'rgba(123,94,167,.28)'; t.stroke(); }
+    t.beginPath(); t.moveTo(ox - R, oy); t.lineTo(ox + R, oy); t.moveTo(ox, oy - R); t.lineTo(ox, oy + R);
+    t.strokeStyle = 'rgba(123,94,167,.22)'; t.stroke();
+    const põe = (x, y, r, cor) => {
+      const dx = (x - cx) * k, dy = (y - cy) * k;
+      if (dx * dx + dy * dy > R * R) return;
+      t.beginPath(); t.arc(ox + dx, oy + dy, r, 0, 6.283); t.fillStyle = cor; t.fill();
+    };
+    for (const g2 of G.gems) põe(g2.x, g2.y, 1.4, 'rgba(95,227,161,.5)');
+    for (const c of G.cells) if (c.hp > 0) põe(c.x, c.y, 2.5, c.inf ? '#ff6b81' : 'rgba(180,200,230,.55)');
+    for (const e of G.en) põe(e.x, e.y, e.boss ? 9 : e.elite ? 5 : 2.6, e.boss ? '#ff4757' : e.elite ? '#ffd166' : (ENEMIES[e.k] || {}).col || '#e67e22');
+    for (const k2 of G.picks) põe(k2.x, k2.y, 4, k2.k === 'vesicula' ? '#c3a6ff' : k2.k === 'bau' ? '#ffd166' : '#7bd389');
+    for (const a of G.allies) põe(a.x, a.y, 2.5, '#7fb8ff');
+    celulaEm(t, ox, oy, 9, adornoAtual());
+    t.fillStyle = '#e8dfc8'; t.font = '14px VP, ui-monospace, monospace'; t.textAlign = 'center';
+    t.fillText('MAPA DO TECIDO · Tab fecha', ox, oy + R + 26);
+    const vivos = G.en.length, chefes = G.en.filter(e => e.boss).length;
+    t.fillText(vivos + ' patógenos no alcance' + (chefes ? ' · ' + chefes + (chefes > 1 ? ' chefes' : ' chefe') : ''), ox, oy - R - 14);
+    t.restore();
   }
   function hud(g) {
     const pill = (x, y, w, h, r, f) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = f; g.fill(); };
@@ -1544,7 +1753,8 @@
   const setMusic = s => { Sound.ensure(); musicOn = true; Sound.music(s); };
 
   // ---------------- modais ----------------
-  function openModal(html, wide) { modalOpen = true; $('#modalRoot').innerHTML = `<div class="modalbg"><div class="modal ${wide ? 'wide' : ''}">${html}</div></div>`; }
+  function openModal(html, wide) {
+    mapaAberto = false; modalOpen = true; $('#modalRoot').innerHTML = `<div class="modalbg"><div class="modal ${wide ? 'wide' : ''}">${html}</div></div>`; }
   function closeModal() { modalOpen = false; $('#modalRoot').innerHTML = ''; }
   const lessonBox = (t, h) => `<div class="lesson"><b class="t">📘 ${t}</b><br>${h}</div>`;
 
@@ -1565,8 +1775,25 @@
                         : `<div class="pat" title="${esc(it.n)}">${PX.img(it.ic, 32)}</div>`)
               : `<div class="pat vazio" title="ainda não descoberto"><span>?</span></div>`).join('')}</div></div>`).join('')}
           <div class="btns"><button class="btn" data-act="codex">Abrir a Imunopédia</button><button class="btn" data-act="help">Como jogar</button></div></div>
+        <div class="panel"><h3>${PX.img('pseudopode', 16)} Aparência <span class="mem">${prog.mem} pontos</span></h3>
+          <p class="meta">A mesma memória imunológica compra enfeite. Algumas aparências não estão à venda: vêm numa <b>vesícula</b> que um patógeno larga no cenário, de vez em quando.</p>
+          <div class="apar"><canvas id="prev" width="132" height="132"></canvas>
+            <div class="skins">
+              <span class="meta">Cor</span>
+              <div class="grid-skin">${Object.entries(CORES).map(([k, C]) => {
+                const tem = temSkin(k), usa = (prog.visual.cor || 'padrao') === k;
+                return `<button class="sk ${usa ? 'on' : ''} ${tem ? '' : 'preso'}" data-act="skin" data-v="cor:${k}" title="${esc(C.n)}" ${!tem && (C.achado || prog.mem < C.custo) ? 'disabled' : ''}>
+                  <span class="bolha" style="background:${C.c};border-color:${C.b}"><i style="background:${C.nu}"></i></span>
+                  <span class="nm">${tem ? C.n : C.achado ? '? no cenário' : C.custo + ' 🧠'}</span></button>`; }).join('')}</div>
+              <span class="meta">Adorno</span>
+              <div class="grid-skin">${Object.entries(ADORNOS).map(([k, A]) => {
+                const tem = temSkin(k), usa = adornoAtual() === k;
+                return `<button class="sk ${usa ? 'on' : ''} ${tem ? '' : 'preso'}" data-act="skin" data-v="adorno:${k}" title="${esc(A.n)}" ${!tem && (A.achado || prog.mem < A.custo) ? 'disabled' : ''}>
+                  <canvas class="adv" data-adorno="${k}" width="44" height="44"></canvas>
+                  <span class="nm">${tem ? A.n : A.achado ? '? no cenário' : A.custo + ' 🧠'}</span></button>`; }).join('')}</div>
+            </div></div></div>
       </div>`;
-    pintaSprites();
+    pintaSprites(); pintaAparencia();
   }
   // a tênia é desenhada no mundo por drawWorm, segmento a segmento, e não tem sprite
   // próprio: a Imunopédia precisa de um, senão o quadro dela fica vazio
@@ -1593,6 +1820,28 @@
     return c;
   }
   // preenche qualquer <canvas data-spr> já presente na tela
+  // prévia da célula e miniaturas dos adornos, desenhadas com o mesmo código do jogo
+  function celulaEm(g, cx, cy, r, adorno) {
+    const C = corAtual();
+    g.save(); g.translate(cx, cy);
+    g.beginPath();
+    for (let i = 0; i <= 24; i++) {
+      const a = i / 24 * 6.283, rr = r * (1 + .07 * Math.sin(i * 1.7) + .05 * Math.sin(i * .9));
+      i ? g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : g.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    g.closePath(); g.fillStyle = C.c; g.fill(); g.lineWidth = 3; g.strokeStyle = C.b; g.stroke();
+    g.beginPath(); g.ellipse(-r * .15, -r * .05, r * .42, r * .32, .4, 0, 6.283); g.fillStyle = C.nu; g.fill();
+    for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(Math.cos(i * 1.6) * r * .55, Math.sin(i * 1.6) * r * .5, 3, 0, 6.283); g.fillStyle = '#e8c547'; g.fill(); }
+    (DESENHA_ADORNO[adorno] || DESENHA_ADORNO.nenhum)(g, r);
+    g.restore();
+  }
+  function pintaAparencia() {
+    const pv = document.getElementById('prev');
+    if (pv) { const g = pv.getContext('2d'); g.clearRect(0, 0, 132, 132); celulaEm(g, 66, 74, 34, adornoAtual()); }
+    document.querySelectorAll('canvas.adv').forEach(cv => {
+      const g = cv.getContext('2d'); g.clearRect(0, 0, 44, 44); celulaEm(g, 22, 27, 11, cv.dataset.adorno);
+    });
+  }
   function pintaSprites() {
     document.querySelectorAll('canvas[data-spr]').forEach(cv => {
       const k = cv.dataset.spr, D = ENEMIES[k] || BOSSES[k]; if (!D) return;
@@ -1630,7 +1879,7 @@
   }
   function help() {
     openModal(`<h2>Como jogar</h2>
-      <p>${PX.img('joystick', 16)} <b>Mover:</b> WASD ou setas. No celular, toque e arraste em qualquer lugar da tela. <b>Esc</b> ou <b>P</b> pausa.</p>
+      <p>${PX.img('joystick', 16)} <b>Mover:</b> WASD ou setas. No celular, toque e arraste em qualquer lugar da tela. <b>Esc</b> ou <b>P</b> pausa, <b>Tab</b> abre o mapa do tecido.</p>
       <p>${PX.img('dano', 16)} As armas disparam <b>sozinhas</b>. Você só precisa se mover, desviar e se posicionar.</p>
       <p>${PX.img('antigeno', 16)} Patógenos derrotados deixam <b>antígenos</b>. Colete para subir de nível e escolher um novo mecanismo de defesa ou melhorar um que já tem (até o nível 5). Você pode ter até 6 armas e 6 passivas.</p>
       <p>${PX.img('relogio', 16)} Cada fase dura 4 minutos. Depois chega o <b>chefe</b>: derrote-o para liberar a próxima fase.</p>
@@ -1650,22 +1899,54 @@
     openModal(`<h2>Fase ${st.id}: ${st.n}</h2><p class="meta">${st.sub}</p><p>${st.intro}</p>
       <div class="btns"><button class="btn primary big" data-act="go">Começar</button></div>`);
   }
+  // com dezenas de mutações por partida, parar o jogo a cada nível vira trabalho
+  function valorCarta(c) {
+    const vida = G.p.hp / stats().maxhp;
+    if (c.t === 'f') return 100;
+    if (c.raro) return 95;
+    if (c.t === 'w') return c.lv ? 62 + c.lv : 82;
+    if (c.t === 'p') return c.lv ? 52 + c.lv : 72;
+    if (c.t === 'heal') return vida < .5 ? 90 : 8;
+    if (c.alvo === 'global') return ({ vida: vida < .5 ? 88 : 30, regen: vida < .6 ? 56 : 34, veloc: 33, xp: 31 })[c.tipo] || 30;
+    return ({ cnt: 48, dmg: 45, cd: 40, area: 37 })[c.tipo] || 35;
+  }
+  function escolheSozinho() {
+    const c = curChoices.slice().sort((a, b) => valorCarta(b) - valorCarta(a))[0];
+    const nome = c.t === 'f' ? FUSOES[c.k].n : c.t === 'm'
+      ? (c.alvo === 'global' ? MUTG[c.tipo].n : MUT[c.tipo].n + ' · ' + wNome(c.alvo))
+      : c.t === 'heal' ? 'Glicose' : (c.t === 'w' ? WEAPONS[c.k].n : PASSIVES[c.k].n);
+    const ic = c.t === 'f' ? FUSOES[c.k].i : c.t === 'm'
+      ? (c.alvo === 'global' ? MUTG[c.tipo].i : wIcone(c.alvo))
+      : c.t === 'heal' ? 'glicose' : (c.t === 'w' ? WEAPONS[c.k].i : PASSIVES[c.k].i);
+    applyChoice(c); curChoices = null;
+    G.banner = { ic, t: 'Nível ' + G.lvl, s: nome, life: 1.6 };
+  }
   function levelUp() {
-    curChoices = choices(); sfx.lvl();
+    curChoices = choices();
+    if (G.auto) { escolheSozinho(); return; }
+    sfx.lvl();
     const card = c => {
       if (c.t === 'heal') return `<button class="lu" data-act="choose" data-v="0"><span class="li">${PX.img('glicose', 32)}</span><b>Glicose</b><span class="meta">Recupera 40 de vida.</span></button>`;
       const i = curChoices.indexOf(c);
+      if (c.t === 'm') {
+        const glob = c.alvo === 'global', M = glob ? MUTG[c.tipo] : MUT[c.tipo];
+        const n = (G.mut[c.alvo + ':' + c.tipo] || 0) + 1;
+        return `<button class="lu mut" data-act="choose" data-v="${i}"><span class="li">${PX.img(glob ? M.i : wIcone(c.alvo), 32)}</span><span class="fustag mt">MUTAÇÃO</span><b>${M.n}</b>
+          <span class="lvl">${glob ? 'o macrófago inteiro' : wNome(c.alvo)}${n > 1 ? ` · ${n}ª vez` : ''}</span>
+          <span class="meta">${M.d}.</span><span class="key">${i + 1}</span></button>`;
+      }
       if (c.t === 'f') { const F = FUSOES[c.k];
         return `<button class="lu fus" data-act="choose" data-v="${i}"><span class="li">${PX.img(F.i, 32)}</span><span class="fustag">FUSÃO</span><b>${F.n}</b>
           <span class="lvl">${WEAPONS[F.de].n} + ${F.p ? PASSIVES[F.p].n : WEAPONS[F.w].n}</span>
           <span class="meta">${F.ef}.</span><span class="key">${i + 1}</span></button>`; }
       const W = c.t === 'w' ? WEAPONS[c.k] : PASSIVES[c.k];
       const nl = c.lv + 1;
-      return `<button class="lu ${c.lv ? '' : 'new'}" data-act="choose" data-v="${i}"><span class="li">${PX.img(W.i, 32)}</span><b>${W.n}</b><span class="lvl">${c.lv ? `nível ${c.lv} → ${nl}` : c.t === 'w' ? 'NOVA ARMA' : 'NOVA PASSIVA'}</span>
+      return `<button class="lu ${c.lv ? '' : 'new'} ${c.raro ? 'raro' : ''}" data-act="choose" data-v="${i}"><span class="li">${PX.img(W.i, 32)}</span>${c.raro ? '<span class="fustag ra">RARA</span>' : ''}<b>${W.n}</b><span class="lvl">${c.lv ? `nível ${c.lv} → ${nl}` : c.t === 'w' ? 'NOVA ARMA' : 'NOVA PASSIVA'}</span>
         <span class="meta">${c.lv && c.t === 'w' ? W.up[c.lv] + '. ' : ''}${c.lv ? '' : W.d}</span><span class="key">${i + 1}</span></button>`;
     };
     openModal(`<h2>${PX.img('nivel', 32)} Nível ${G.lvl}!</h2><p class="meta">Escolha uma melhoria (teclas 1, 2, 3).</p><div class="lus">${curChoices.map(card).join('')}</div>
-      ${G.rerolls ? `<div class="btns"><button class="btn" data-act="reroll">${PX.img('reroll', 16)} Trocar opções (${G.rerolls})</button></div>` : ''}`, true);
+      <div class="btns">${G.rerolls ? `<button class="btn" data-act="reroll">${PX.img('reroll', 16)} Trocar opções (${G.rerolls})</button>` : ''}
+      <button class="btn" data-act="auto">${PX.img('raio', 16)} Escolher sozinho daqui em diante</button></div>`, true);
   }
   function pickChoice(i) {
     if (!curChoices || !curChoices[i]) return;
@@ -1698,7 +1979,11 @@
     openModal(`<h2>${PX.img('pause', 16)} Pausa</h2>
       <h3>Armas</h3>${Object.entries(G.wep).map(([k, lv]) => `<p>${PX.img(WEAPONS[k].i, 16)} <b>${WEAPONS[k].n}</b> (nível ${lv}): <span class="meta">${WEAPONS[k].d}</span></p>`).join('')}
       ${Object.keys(G.pas).length ? `<h3>Passivas</h3>${Object.entries(G.pas).map(([k, lv]) => `<p>${PX.img(PASSIVES[k].i, 16)} <b>${PASSIVES[k].n}</b> (nível ${lv}): <span class="meta">${PASSIVES[k].d}</span></p>`).join('')}` : ''}
-      <div class="btns"><button class="btn primary" data-act="resume">Continuar</button><button class="btn" data-act="quit">Desistir</button></div>`, true);
+      ${Object.keys(G.mut).length ? `<h3>Mutações</h3>${Object.entries(G.mut).map(([id, n]) => { const [alvo, tipo] = id.split(':'), glob = alvo === 'global', M = glob ? MUTG[tipo] : MUT[tipo];
+        return `<p>${PX.img(glob ? M.i : wIcone(alvo), 16)} <b>${M.n}</b> ×${n}: <span class="meta">${glob ? 'o macrófago inteiro' : wNome(alvo)} — ${M.d}</span></p>`; }).join('')}` : ''}
+      <div class="btns"><button class="btn primary" data-act="resume">Continuar</button>
+      <button class="btn" data-act="autooff">${PX.img('raio', 16)} Escolha automática: ${G.auto ? 'ligada' : 'desligada'}</button>
+      <button class="btn" data-act="quit">Desistir</button></div>`, true);
   }
 
   // ---------------- laço ----------------
@@ -1728,6 +2013,7 @@
   const KM = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
   addEventListener('keydown', e => {
     if (KM[e.code]) { keys[KM[e.code]] = true; if (screen === 'play') e.preventDefault(); wake(); }
+    if (screen === 'play' && e.code === 'Tab' && !modalOpen) { e.preventDefault(); mapaAberto = !mapaAberto; }
     if (screen === 'play' && (e.code === 'Escape' || e.code === 'KeyP')) { if (curChoices) return; if (paused) { paused = false; closeModal(); } else if (!modalOpen) pauseMenu(); }
     if (curChoices && ['Digit1', 'Digit2', 'Digit3'].includes(e.code)) pickChoice(+e.code.slice(-1) - 1);
   });
@@ -1745,15 +2031,29 @@
       case 'close': closeModal(); break;
       case 'help': help(); break;
       case 'codex': codex(); break;
+      case 'skin': {
+        const [tipo, id] = v.split(':'), T = tipo === 'cor' ? CORES[id] : ADORNOS[id];
+        if (!T) break;
+        if (!temSkin(id)) {
+          if (T.achado || prog.mem < T.custo) break;     // achado só vem do cenário
+          prog.mem -= T.custo; prog.skins = prog.skins || []; prog.skins.push(id);
+        }
+        prog.visual = prog.visual || {};
+        prog.visual[tipo === 'cor' ? 'cor' : 'adorno'] = id;
+        saveProg(); sfx.pick(); renderMenu();
+        break;
+      }
       case 'buy': { const M = META[v], l = metaLv(v), c = M.cost(l); if (l < M.max && prog.mem >= c) { prog.mem -= c; prog.meta[v] = l + 1; saveProg(); sfx.pick(); renderMenu(); } break; }
       case 'choose': pickChoice(+v); break;
       case 'reroll': if (G.rerolls > 0) { G.rerolls--; closeModal(); curChoices = null; levelUp(); } break;
+      case 'auto': G.auto = true; closeModal(); escolheSozinho(); toast('Escolha automática ligada. Dá para desligar na pausa.'); break;
+      case 'autooff': G.auto = !G.auto; pauseMenu(); break;
       case 'pause': if (!modalOpen) pauseMenu(); break;
       case 'resume': paused = false; closeModal(); break;
       case 'quit': paused = false; closeModal(); G.ended = true; G.cleared = false; endRun(); break;
     }
   });
-  window.__G = { get G() { return G; }, FUSOES, WEAPONS, PASSIVES, cartas: () => choices(), applyChoice, fusoesProntas, wL,
+  window.__G = { get G() { return G; }, FUSOES, WEAPONS, PASSIVES, CORES, ADORNOS, cartas: () => choices(), applyChoice, fusoesProntas, wL, renderMenu, soltaSkin,
     sim(sec, pickRandom) { for (let i = 0; i < sec * 30 && !G.ended; i++) { const p = G.p; let vx = 0, vy = 0, near = null, nd = 1e9; for (const e of G.en) { const dx = p.x - e.x, dy = p.y - e.y, d2 = dx * dx + dy * dy; if (d2 < nd) { nd = d2; near = e; } const R = 55 + e.r; if (d2 < R * R) { const w = 1 / Math.max(Math.sqrt(d2), 5); vx += dx * w; vy += dy * w; } } let ix = vx * 3, iy = vy * 3; if (near && Math.hypot(ix, iy) < .3) { const d = Math.sqrt(nd), dx = near.x - p.x, dy = near.y - p.y; if (d > 85) { ix += dx / d; iy += dy / d; } } else if (!near) { let gx = 0, gy = 0, gb = 1e9; for (const g of G.gems) { const d2 = dist2(g, p); if (d2 < gb) { gb = d2; gx = g.x - p.x; gy = g.y - p.y; } } const gl = Math.hypot(gx, gy) || 1; ix += gx / gl; iy += gy / gl; } step(1 / 30, { x: ix, y: iy }); while (G.pending > 0) { const c = choices(); applyChoice(pickRandom ? pick(c) : c[0]); } } return { t: G.t, lvl: G.lvl, kills: G.kills, hp: G.p.hp, en: G.en.length, ended: G.ended, cleared: G.cleared, wep: G.wep, pas: G.pas, boss: G.boss && Math.round(G.boss.hp) }; }, get G() { return G; }, startStage, get prog() { return prog; }, pickChoice, get choices() { return curChoices; } };
   renderMenu();
   requestAnimationFrame(frame);
