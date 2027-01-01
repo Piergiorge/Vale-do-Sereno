@@ -794,11 +794,12 @@
 
   // ---------------- memória imunológica (melhorias permanentes) ----------------
   const META = {
-    vida: { n: 'Vida', i: 'vida', d: '+10% de vida máxima', max: 5, cost: l => 20 + 15 * l },
-    dano: { n: 'Dano', i: 'dano', d: '+6% de dano', max: 5, cost: l => 25 + 20 * l },
-    veloc: { n: 'Velocidade', i: 'veloc', d: '+5% de velocidade', max: 3, cost: l => 20 + 20 * l },
-    xp: { n: 'Aprendizado', i: 'xp', d: '+10% de experiência', max: 3, cost: l => 25 + 25 * l },
-    reroll: { n: 'Rerrolar', i: 'reroll', d: '+1 troca das opções ao subir de nível', max: 3, cost: l => 30 + 30 * l },
+    vida: { n: 'Vida', i: 'vida', d: '+10% de vida máxima', max: 6, cost: l => 20 + 15 * l },
+    dano: { n: 'Dano', i: 'dano', d: '+6% de dano', max: 6, cost: l => 25 + 20 * l },
+    veloc: { n: 'Velocidade', i: 'veloc', d: '+5% de velocidade', max: 6, cost: l => 20 + 20 * l },
+    recarga: { n: 'Recarga', i: 'relogio', d: '−4% no tempo de recarga de todas as armas', max: 6, cost: l => 30 + 25 * l },
+    xp: { n: 'Aprendizado', i: 'xp', d: '+10% de experiência', max: 6, cost: l => 25 + 25 * l },
+    reroll: { n: 'Rerrolar', i: 'reroll', d: '+1 troca das opções ao subir de nível', max: 6, cost: l => 30 + 30 * l },
     vacina: { n: 'Vacina', i: 'vacina', d: 'Uma vez por partida, você volta à vida com metade da vida máxima', max: 1, cost: () => 120 },
   };
 
@@ -820,7 +821,7 @@
     const P = G.pas, m = metaLv, M = (G && G.mut) || {};
     return {
       might: (1 + .1 * (P.manose || 0)) * (1 + .06 * m('dano')),
-      cd: Math.pow(.93, P.integrina || 0),
+      cd: Math.pow(.93, P.integrina || 0) * Math.pow(.96, m('recarga')),
       spd: 170 * (1 + .08 * (P.pseudo || 0)) * (1 + .05 * m('veloc')) * (1 + .05 * (M['global:veloc'] || 0)),
       maxhp: (100 + 20 * (P.lisossomo || 0) + 25 * (M['global:vida'] || 0)) * (1 + .1 * m('vida')),
       regen: .5 * (P.glicolise || 0) + .4 * (M['global:regen'] || 0),
@@ -1275,17 +1276,10 @@
     const inf = !!G.st.inf;
     const out = [], nW = Object.keys(G.wep).length, nP = Object.keys(G.pas).length;
     const fus = fusoesProntas();
-    for (const [k, W] of Object.entries(WEAPONS)) { const lv = G.wep[k] || 0; if (lv >= 5) continue; if (W.only && W.only !== G.st.id && !inf) continue; if (!lv && nW >= MAX_ARMAS && !W.only) continue; out.push({ t: 'w', k, lv, w: W.only ? 4 : lv ? 3 : 2 }); }
+    for (const [k, W] of Object.entries(WEAPONS)) { const lv = G.wep[k] || 0; if (lv >= 5) continue; if (W.only && W.only !== G.st.id && !inf) continue; if (!lv && nW >= MAX_ARMAS && !(W.only && W.only === G.st.id)) continue; out.push({ t: 'w', k, lv, w: W.only ? 4 : lv ? 3 : 2 }); }
     for (const [k, P] of Object.entries(PASSIVES)) { const lv = G.pas[k] || 0; if (lv >= P.max) continue; if (!lv && nP >= MAX_PASSIVAS) continue; out.push({ t: 'p', k, lv, w: (k === 'ifng' && (G.st.id === 3 || G.st.id === 4) ? 5 : 2) }); }
     const res = [];
     if (fus.length) res.push(fus[Math.floor(Math.random() * fus.length)]);   // a fusão vem sempre na frente
-    // no infinito, de vez em quando o acaso oferece o que ficou fora dos seis espaços
-    if (inf && Math.random() < .025) {
-      const fora = [];
-      for (const [k, W] of Object.entries(WEAPONS)) if (!G.wep[k] && !out.some(c => c.t === 'w' && c.k === k)) fora.push({ t: 'w', k, lv: 0, w: 1, raro: true });
-      for (const [k, P] of Object.entries(PASSIVES)) if (!G.pas[k] && !out.some(c => c.t === 'p' && c.k === k)) fora.push({ t: 'p', k, lv: 0, w: 1, raro: true });
-      if (fora.length) res.push(fora[Math.floor(Math.random() * fora.length)]);
-    }
     while (res.length < 3 && out.length) sorteia(out, res);
     // acabou o que aprender: a resposta que já existe continua crescendo
     if (inf && res.length < 3) { const mp = mutacoes(); while (res.length < 3 && mp.length) sorteia(mp, res); }
@@ -2129,7 +2123,7 @@
       case 'quit': paused = false; closeModal(); G.ended = true; G.cleared = false; endRun(); break;
     }
   });
-  window.__G = { get G() { return G; }, FUSOES, WEAPONS, PASSIVES, CORES, ADORNOS, cartas: () => choices(), applyChoice, fusoesProntas, wL, renderMenu, soltaSkin,
+  window.__G = { get G() { return G; }, FUSOES, WEAPONS, PASSIVES, CORES, ADORNOS, cartas: () => choices(), applyChoice, fusoesProntas, wL, stats, renderMenu, soltaSkin,
     sim(sec, pickRandom) { for (let i = 0; i < sec * 30 && !G.ended; i++) { const p = G.p; let vx = 0, vy = 0, near = null, nd = 1e9; for (const e of G.en) { const dx = p.x - e.x, dy = p.y - e.y, d2 = dx * dx + dy * dy; if (d2 < nd) { nd = d2; near = e; } const R = 55 + e.r; if (d2 < R * R) { const w = 1 / Math.max(Math.sqrt(d2), 5); vx += dx * w; vy += dy * w; } } let ix = vx * 3, iy = vy * 3; if (near && Math.hypot(ix, iy) < .3) { const d = Math.sqrt(nd), dx = near.x - p.x, dy = near.y - p.y; if (d > 85) { ix += dx / d; iy += dy / d; } } else if (!near) { let gx = 0, gy = 0, gb = 1e9; for (const g of G.gems) { const d2 = dist2(g, p); if (d2 < gb) { gb = d2; gx = g.x - p.x; gy = g.y - p.y; } } const gl = Math.hypot(gx, gy) || 1; ix += gx / gl; iy += gy / gl; } step(1 / 30, { x: ix, y: iy }); while (G.pending > 0) { const c = choices(); applyChoice(pickRandom ? pick(c) : c[0]); } } return { t: G.t, lvl: G.lvl, kills: G.kills, hp: G.p.hp, en: G.en.length, ended: G.ended, cleared: G.cleared, wep: G.wep, pas: G.pas, boss: G.boss && Math.round(G.boss.hp) }; }, get G() { return G; }, startStage, get prog() { return prog; }, pickChoice, get choices() { return curChoices; } };
   renderMenu();
   requestAnimationFrame(frame);
