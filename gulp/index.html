@@ -594,8 +594,8 @@
       d: 'A MBL reconhece o açúcar da superfície do micróbio e ativa a via das lectinas. O jato deixa de ser só enzima: vira marcação.',
       ef: 'leque maior, dano dobrado contra qualquer bactéria e opsoniza',
       bonus: L => ({ dmg: L.dmg * 1.8, arc: L.arc * 1.4, r: L.r * 1.2 }) },
-    memoria: { de: 'cd8', p: 'mhc', lv: 3, n: 'CD8 de memória', i: 'cracha', col: '#5fe3a1',
-      d: 'Depois do primeiro encontro, parte dos linfócitos T vira célula de memória: responde mais rápido e mais forte na segunda vez.',
+    memoria: { de: 'cd8', p: 'mhc', lv: 3, n: 'Apresentação cruzada', i: 'cracha', col: '#5fe3a1',
+      d: 'O CD8 só reconhece antígeno em MHC de classe I, que mostra o que está sendo produzido dentro da própria célula. O que você engole deveria ir para o MHC II e falar com o CD4. A apresentação cruzada é a exceção: o macrófago e a célula dendrítica desviam parte do material fagocitado para a via do MHC I e, com isso, conseguem ativar linfócitos T CD8 contra uma coisa que veio de fora. É assim que a resposta citotóxica começa sem que a célula apresentadora esteja infectada.',
       ef: 'mais linfócitos em órbita, mais rápidos e com muito mais dano',
       bonus: L => ({ dmg: L.dmg * 1.9, cnt: L.cnt + 1, spd: L.spd * 1.25 }) }
   };
@@ -627,7 +627,7 @@
     integrina: { n: 'Integrinas', i: 'ima', d: 'Adesão e ativação mais rápidas: −7% no tempo de recarga de todas as armas.', max: 5 },
     manose: { n: 'Receptor de manose', i: 'alvo', d: 'Reconhece açúcares da superfície de bactérias e fungos: +10% de dano.', max: 5 },
     ifng: { n: 'Ativação por IFN-γ', i: 'raio', d: 'Linfócitos T auxiliares liberam interferon-gama e "ativam" você: a fagocitose passa a matar patógenos que vivem dentro de macrófagos, como o bacilo da tuberculose. +10% de dano da fagocitose.', max: 3 },
-    mhc: { n: 'Apresentação de antígeno (MHC II)', i: 'cracha', d: 'Você mostra pedaços dos patógenos a linfócitos T e B: +1 projétil para anticorpos, complemento e neutrófilos.', max: 2 },
+    mhc: { n: 'Apresentação de antígeno (MHC II)', i: 'cracha', d: 'Macrófago é célula apresentadora: você mostra pedaços do que engoliu em MHC II para linfócitos T CD4, que por sua vez ajudam os linfócitos B. +1 projétil para anticorpos, complemento e neutrófilos.', max: 2 },
   };
 
   // ---------------- aparência do macrófago ----------------
@@ -749,11 +749,14 @@
 
   // ---------------- fases ----------------
   // mix: pesos dos patógenos ao longo do tempo (início → fim)
-  // fase sem fim: a cada 2 minutos entra uma onda muito maior e um chefe novo
+  // modo resistência: dez minutos, cinco ondas, cada uma com um chefe novo
   // Quanto a vida dos patógenos é multiplicada a cada onda de 2 minutos no infinito,
   // a partir da onda INF_CALMA (as primeiras ficam como sempre foram).
   // O jogador cresce somando (+15% de dano por mutação) e a infecção cresce multiplicando:
   // é essa diferença que faz a partida acabar. Para afrouxar, baixe para 1.3; para apertar, 1.7.
+  // Quantos espaços a célula tem. Com poucos, a escolha pesa e a fusão vira decisão;
+  // com muitos, o jogador acaba pegando tudo e as builds ficam iguais.
+  const MAX_ARMAS = 4, MAX_PASSIVAS = 4;
   const INF_ONDA = 1.6, INF_CALMA = 1;
   // E também por nível seu: quem sobe de nível é quem está ficando forte, então a
   // infecção acompanha quem ela tem pela frente. Por nível, no infinito:
@@ -1272,8 +1275,8 @@
     const inf = !!G.st.inf;
     const out = [], nW = Object.keys(G.wep).length, nP = Object.keys(G.pas).length;
     const fus = fusoesProntas();
-    for (const [k, W] of Object.entries(WEAPONS)) { const lv = G.wep[k] || 0; if (lv >= 5) continue; if (W.only && W.only !== G.st.id && !inf) continue; if (!lv && nW >= 6 && !W.only) continue; out.push({ t: 'w', k, lv, w: W.only ? 4 : lv ? 3 : 2 }); }
-    for (const [k, P] of Object.entries(PASSIVES)) { const lv = G.pas[k] || 0; if (lv >= P.max) continue; if (!lv && nP >= 6) continue; out.push({ t: 'p', k, lv, w: (k === 'ifng' && (G.st.id === 3 || G.st.id === 4) ? 5 : 2) }); }
+    for (const [k, W] of Object.entries(WEAPONS)) { const lv = G.wep[k] || 0; if (lv >= 5) continue; if (W.only && W.only !== G.st.id && !inf) continue; if (!lv && nW >= MAX_ARMAS && !W.only) continue; out.push({ t: 'w', k, lv, w: W.only ? 4 : lv ? 3 : 2 }); }
+    for (const [k, P] of Object.entries(PASSIVES)) { const lv = G.pas[k] || 0; if (lv >= P.max) continue; if (!lv && nP >= MAX_PASSIVAS) continue; out.push({ t: 'p', k, lv, w: (k === 'ifng' && (G.st.id === 3 || G.st.id === 4) ? 5 : 2) }); }
     const res = [];
     if (fus.length) res.push(fus[Math.floor(Math.random() * fus.length)]);   // a fusão vem sempre na frente
     // no infinito, de vez em quando o acaso oferece o que ficou fora dos seis espaços
@@ -1621,33 +1624,82 @@
   // mapa do cenário: um raio de 2.200 px em volta de você, porque a arena não tem parede
   let mapaAberto = false;
   function radar(t, cx, cy) {
-    const R = Math.min(VW, VH) * .38, ALC = 1400, k = R / ALC;
+    const R = Math.min(VW, VH) * .36, ALC = 1400, k = R / ALC;
     const ox = VW / 2, oy = VH / 2;
     t.save();
-    t.fillStyle = 'rgba(8,5,12,.72)'; t.fillRect(0, 0, VW, VH);
+    t.fillStyle = 'rgba(8,5,12,.8)'; t.fillRect(0, 0, VW, VH);
     t.beginPath(); t.arc(ox, oy, R, 0, 6.283);
-    t.fillStyle = 'rgba(18,12,26,.92)'; t.fill();
-    t.lineWidth = 2; t.strokeStyle = '#5a3a7a'; t.stroke();
-    for (let i = 1; i <= 3; i++) { t.beginPath(); t.arc(ox, oy, R * i / 3, 0, 6.283); t.strokeStyle = 'rgba(123,94,167,.28)'; t.stroke(); }
+    t.fillStyle = 'rgba(16,10,24,.95)'; t.fill();
+    t.lineWidth = 2; t.strokeStyle = '#6b4a92'; t.stroke();
+    for (let i = 1; i <= 3; i++) { t.beginPath(); t.arc(ox, oy, R * i / 3, 0, 6.283); t.strokeStyle = 'rgba(123,94,167,.22)'; t.lineWidth = 1; t.stroke(); }
     t.beginPath(); t.moveTo(ox - R, oy); t.lineTo(ox + R, oy); t.moveTo(ox, oy - R); t.lineTo(ox, oy + R);
-    t.strokeStyle = 'rgba(123,94,167,.22)'; t.stroke();
-    const põe = (x, y, r, cor) => {
-      const dx = (x - cx) * k, dy = (y - cy) * k;
-      if (dx * dx + dy * dy > R * R) return;
-      t.beginPath(); t.arc(ox + dx, oy + dy, r, 0, 6.283); t.fillStyle = cor; t.fill();
-    };
-    for (const g2 of G.gems) põe(g2.x, g2.y, 1.4, 'rgba(95,227,161,.5)');
-    for (const c of G.cells) if (c.hp > 0) põe(c.x, c.y, 2.5, c.inf ? '#ff6b81' : 'rgba(180,200,230,.55)');
-    for (const e of G.en) põe(e.x, e.y, e.boss ? 9 : e.elite ? 5 : 2.6, e.boss ? '#ff4757' : e.elite ? '#ffd166' : (ENEMIES[e.k] || {}).col || '#e67e22');
-    for (const k2 of G.picks) põe(k2.x, k2.y, 4, k2.k === 'vesicula' ? '#c3a6ff' : k2.k === 'bau' ? '#ffd166' : '#7bd389');
-    for (const a of G.allies) põe(a.x, a.y, 2.5, '#7fb8ff');
+    t.strokeStyle = 'rgba(123,94,167,.16)'; t.stroke();
+
+    // cada coisa tem uma forma, senão vira um punhado de bolinhas coloridas
+    const dentro = (x, y) => { const dx = (x - cx) * k, dy = (y - cy) * k; return dx * dx + dy * dy <= R * R ? [ox + dx, oy + dy] : null; };
+    const disco = (x, y, r, cor, anel) => { const q = dentro(x, y); if (!q) return;
+      t.beginPath(); t.arc(q[0], q[1], r, 0, 6.283); t.fillStyle = cor; t.fill();
+      if (anel) { t.beginPath(); t.arc(q[0], q[1], r + 2.5, 0, 6.283); t.strokeStyle = anel; t.lineWidth = 1.6; t.stroke(); } };
+    const losango = (x, y, r, cor, anel) => { const q = dentro(x, y); if (!q) return;
+      t.beginPath(); t.moveTo(q[0], q[1] - r); t.lineTo(q[0] + r, q[1]); t.lineTo(q[0], q[1] + r); t.lineTo(q[0] - r, q[1]);
+      t.closePath(); t.fillStyle = cor; t.fill(); if (anel) { t.strokeStyle = anel; t.lineWidth = 1.6; t.stroke(); } };
+    const anelVazio = (x, y, r, cor) => { const q = dentro(x, y); if (!q) return;
+      t.beginPath(); t.arc(q[0], q[1], r, 0, 6.283); t.strokeStyle = cor; t.lineWidth = 1.6; t.stroke(); };
+    const triangulo = (x, y, r, cor) => { const q = dentro(x, y); if (!q) return;
+      t.beginPath(); t.moveTo(q[0], q[1] - r); t.lineTo(q[0] + r, q[1] + r); t.lineTo(q[0] - r, q[1] + r);
+      t.closePath(); t.fillStyle = cor; t.fill(); };
+
+    for (const g2 of G.gems) { const q = dentro(g2.x, g2.y); if (q) { t.fillStyle = 'rgba(95,227,161,.38)'; t.fillRect(q[0] - 1, q[1] - 1, 2, 2); } }
+    for (const c of G.cells) if (c.hp > 0) anelVazio(c.x, c.y, 3.5, c.inf ? '#ff6b81' : 'rgba(190,210,235,.5)');
+    for (const a of G.allies) triangulo(a.x, a.y, 3, '#7fb8ff');
+    for (const e of G.en) {
+      if (e.boss) disco(e.x, e.y, 8, '#ff3b4d', '#ffd166');
+      else if (e.elite) disco(e.x, e.y, 4.5, (ENEMIES[e.k] || {}).col || '#e67e22', '#ffd166');
+      else disco(e.x, e.y, 2.4, (ENEMIES[e.k] || {}).col || '#e67e22');
+    }
+    for (const k2 of G.picks) {
+      if (k2.k === 'vesicula') losango(k2.x, k2.y, 6, '#c3a6ff', '#fff');
+      else if (k2.k === 'bau') losango(k2.x, k2.y, 5, '#ffd166');
+      else losango(k2.x, k2.y, 3, '#7bd389');
+    }
+    // você, destacado, senão some no meio do aglomerado
+    t.beginPath(); t.arc(ox, oy, 17, 0, 6.283); t.strokeStyle = 'rgba(95,227,161,.9)'; t.lineWidth = 2; t.stroke();
+    t.beginPath(); t.arc(ox, oy, 21, 0, 6.283); t.strokeStyle = 'rgba(95,227,161,.3)'; t.lineWidth = 1; t.stroke();
     celulaEm(t, ox, oy, 9, adornoAtual());
+
+    // legenda, à esquerda do círculo
+    const itens = [
+      ['disco', 2.4, '#e67e22', null, 'patógeno'],
+      ['disco', 4.5, '#e67e22', '#ffd166', 'elite'],
+      ['disco', 8, '#ff3b4d', '#ffd166', 'chefe'],
+      ['anel', 3.5, 'rgba(190,210,235,.6)', null, 'célula do tecido'],
+      ['anel', 3.5, '#ff6b81', null, 'célula infectada'],
+      ['tri', 3, '#7fb8ff', null, 'neutrófilo aliado'],
+      ['quad', 2, 'rgba(95,227,161,.7)', null, 'antígeno'],
+      ['los', 5, '#ffd166', null, 'baú'],
+      ['los', 6, '#c3a6ff', '#fff', 'vesícula de aparência']
+    ];
+    const lx = Math.max(16, ox - R - 172), ly = oy - itens.length * 11;
+    t.textAlign = 'left'; t.font = '12px VP, ui-monospace, monospace';
+    itens.forEach(([tipo, r, cor, anel, nome], i) => {
+      const y = ly + i * 22, x = lx + 10;
+      if (tipo === 'disco') { t.beginPath(); t.arc(x, y, r, 0, 6.283); t.fillStyle = cor; t.fill();
+        if (anel) { t.beginPath(); t.arc(x, y, r + 2.5, 0, 6.283); t.strokeStyle = anel; t.lineWidth = 1.6; t.stroke(); } }
+      if (tipo === 'anel') { t.beginPath(); t.arc(x, y, r, 0, 6.283); t.strokeStyle = cor; t.lineWidth = 1.6; t.stroke(); }
+      if (tipo === 'tri') { t.beginPath(); t.moveTo(x, y - r); t.lineTo(x + r, y + r); t.lineTo(x - r, y + r); t.closePath(); t.fillStyle = cor; t.fill(); }
+      if (tipo === 'quad') { t.fillStyle = cor; t.fillRect(x - r, y - r, r * 2, r * 2); }
+      if (tipo === 'los') { t.beginPath(); t.moveTo(x, y - r); t.lineTo(x + r, y); t.lineTo(x, y + r); t.lineTo(x - r, y);
+        t.closePath(); t.fillStyle = cor; t.fill(); if (anel) { t.strokeStyle = anel; t.lineWidth = 1.6; t.stroke(); } }
+      t.fillStyle = '#cdbfe0'; t.fillText(nome, x + 16, y + 4);
+    });
+
     t.fillStyle = '#e8dfc8'; t.font = '14px VP, ui-monospace, monospace'; t.textAlign = 'center';
     t.fillText('MAPA DO TECIDO · Tab, Q ou o botão fecham', ox, oy + R + 26);
-    const vivos = G.en.length, chefes = G.en.filter(e => e.boss).length;
-    t.fillText(vivos + ' patógenos no alcance' + (chefes ? ' · ' + chefes + (chefes > 1 ? ' chefes' : ' chefe') : ''), ox, oy - R - 14);
+    const chefes = G.en.filter(e => e.boss).length;
+    t.fillText(G.en.length + ' patógenos no alcance' + (chefes ? ' · ' + chefes + (chefes > 1 ? ' chefes' : ' chefe') : ''), ox, oy - R - 14);
     t.restore();
   }
+
   function hud(g) {
     const pill = (x, y, w, h, r, f) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = f; g.fill(); };
     const txt = (t, x, y, f, col, al) => { g.font = f; g.textAlign = al || 'center'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); };
@@ -1781,7 +1833,7 @@
     screen = 'menu'; G = null; setMusic(SONG_MENU);
     $('#main').innerHTML = `<div class="hero"><h2>GULP!</h2><p class="sub">a jornada de um macrófago</p>
       <p>Você é um <b>macrófago</b>, o "grande comedor" do sistema imune. Sobreviva às ondas de bactérias, vírus e fungos, colete antígenos e evolua seus mecanismos de defesa: fagocitose, explosão respiratória, complemento, anticorpos, neutrófilos, interferon, febre e linfócitos T.</p></div>
-      <div class="stages">${TODAS().map(st => { const ok = st.id <= prog.unlocked, b = prog.best[st.id]; return `<button class="stc" data-act="stage" data-v="${st.id}" ${ok ? '' : 'disabled'} style="--a:${st.inf ? '#5a3a7a' : ((PAL[st.id] || {}).c1 || st.bg[2])}"><span class="num">${st.inf ? 'SEM FIM' : 'FASE ' + st.id}</span><b>${st.n}</b><span class="meta">${st.sub}</span><span class="stx">${ok ? (b ? (st.inf || !b.clear ? `melhor: ${Math.floor(b.t / 60)}:${String(Math.floor(b.t % 60)).padStart(2, '0')}` : `${PX.img('check', 16)} vencida`) : 'nova') : PX.img('cadeado', 16)}</span></button>`; }).join('')}</div>
+      <div class="stages">${TODAS().map(st => { const ok = st.id <= prog.unlocked, b = prog.best[st.id]; return `<button class="stc" data-act="stage" data-v="${st.id}" ${ok ? '' : 'disabled'} style="--a:${st.inf ? '#5a3a7a' : ((PAL[st.id] || {}).c1 || st.bg[2])}"><span class="num">${st.inf ? '10 MINUTOS' : 'FASE ' + st.id}</span><b>${st.n}</b><span class="meta">${st.sub}</span><span class="stx">${ok ? (b ? (st.inf && b.clear ? `${PX.img('trofeu', 16)} aguentou os 10` : (st.inf || !b.clear) ? `melhor: ${Math.floor(b.t / 60)}:${String(Math.floor(b.t % 60)).padStart(2, '0')}` : `${PX.img('check', 16)} vencida`) : 'nova') : PX.img('cadeado', 16)}</span></button>`; }).join('')}</div>
       <div class="row2">
         <div class="panel"><h3>${PX.img('cerebro', 16)} Memória imunológica <span class="mem">${prog.mem} pontos</span></h3><p class="meta">Cada partida deixa células de memória. Gaste em melhorias permanentes.</p>
           <div class="shop">${Object.entries(META).map(([k, M]) => { const l = metaLv(k), c = M.cost(l); return `<div class="si"><span class="ic">${PX.img(M.i, 32)}</span><div><b>${M.n}</b> <span class="pips">${'●'.repeat(l)}${'○'.repeat(M.max - l)}</span><br><span class="meta">${M.d}</span></div><button class="btn" data-act="buy" data-v="${k}" ${l >= M.max || prog.mem < c ? 'disabled' : ''}>${l >= M.max ? 'máx.' : c + ' 🧠'}</button></div>`; }).join('')}</div></div>
@@ -1897,7 +1949,7 @@
   }
   function help() {
     openModal(`<h2>Como jogar</h2>
-      <p>${PX.img('joystick', 16)} <b>Mover:</b> WASD ou setas. No celular, toque e arraste em qualquer lugar da tela. <b>Esc</b> ou <b>P</b> pausa, <b>Tab</b> (ou <b>Q</b>, ou o botão <b>Mapa</b> embaixo da tela) abre o mapa do tecido.</p>
+      <p>${PX.img('joystick', 16)} <b>Mover:</b> WASD ou setas. No celular, toque e arraste em qualquer lugar da tela. A célula carrega no máximo <b>4 armas</b> e <b>4 passivas</b>: depois disso, os níveis só melhoram o que você já tem. <b>Esc</b> ou <b>P</b> pausa, <b>Tab</b> (ou <b>Q</b>, ou o botão <b>Mapa</b> embaixo da tela) abre o mapa do tecido.</p>
       <p>${PX.img('dano', 16)} As armas disparam <b>sozinhas</b>. Você só precisa se mover, desviar e se posicionar.</p>
       <p>${PX.img('antigeno', 16)} Patógenos derrotados deixam <b>antígenos</b>. Colete para subir de nível e escolher um novo mecanismo de defesa ou melhorar um que já tem (até o nível 5). Você pode ter até 6 armas e 6 passivas.</p>
       <p>${PX.img('relogio', 16)} Cada fase dura 4 minutos. Depois chega o <b>chefe</b>: derrote-o para liberar a próxima fase.</p>
