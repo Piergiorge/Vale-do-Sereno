@@ -641,6 +641,15 @@
     areia:    { n: 'Areia',           c: '#f2e4c2', b: '#9a7a45', nu: '#6b5530', custo: 30 },
     tinta:    { n: 'Tinta',           c: '#9fb0c8', b: '#26334a', nu: '#141d2e', custo: 45 },
     neon:     { n: 'Neon',            c: '#b6ffe6', b: '#00c8a0', nu: '#ff3ea5', custo: 70 },
+    giemsa:   { n: 'Giemsa',          c: '#d9c2e8', b: '#6a4a86', nu: '#3b2352', custo: 25 },
+    eosina:   { n: 'Eosina',          c: '#ffd6e0', b: '#c8425a', nu: '#8e2438', custo: 25 },
+    metileno: { n: 'Azul de metileno', c: '#c2dcff', b: '#2a5fa8', nu: '#16386b', custo: 30 },
+    malaquita:{ n: 'Verde-malaquita', c: '#b8f0dc', b: '#1d8a6a', nu: '#0f5a45', custo: 35 },
+    sudan:    { n: 'Sudan III',       c: '#ffd9a8', b: '#d2741a', nu: '#8f4708', custo: 35 },
+    safranina:{ n: 'Safranina',       c: '#ffc9c2', b: '#b8392a', nu: '#7a1f14', custo: 45 },
+    prata:    { n: 'Prata metenamina', c: '#d4d8de', b: '#5a6068', nu: '#1c2026', custo: 60 },
+    gfp:      { n: 'GFP',             c: '#ccffd0', b: '#2ad04a', nu: '#0d7a24', custo: 0, achado: true },
+    dapi:     { n: 'DAPI',            c: '#b9c4ff', b: '#3a48a8', nu: '#49e8ff', custo: 0, achado: true },
     ouro:     { n: 'Ouro coloidal',   c: '#ffe9a8', b: '#b58416', nu: '#8a5a0e', custo: 0, achado: true },
     albino:   { n: 'Albino',          c: '#ffffff', b: '#c8c8d2', nu: '#e0b0c0', custo: 0, achado: true }
   };
@@ -649,7 +658,7 @@
     boina:    { n: 'Boina',              custo: 25 },
     festa:    { n: 'Chapéu de festa',    custo: 25 },
     laco:     { n: 'Laço',               custo: 25 },
-    bigode:   { n: 'Bigode',             custo: 30 },
+    chiquinha:{ n: 'Maria-chiquinha',    custo: 30 },
     oculos:   { n: 'Óculos escuros',     custo: 35 },
     capacete: { n: 'Capacete de obra',   custo: 40 },
     cartola:  { n: 'Cartola',            custo: 50 },
@@ -686,9 +695,18 @@
       g.beginPath(); g.moveTo(r * .3, -r * .7); g.quadraticCurveTo(r * .62, -r * 1.3, r * .38, -r * 1.5); g.stroke();
       g.fillStyle = '#5fe3a1'; g.beginPath(); g.arc(-r * .38, -r * 1.52, 5, 0, 6.283); g.fill();
       g.beginPath(); g.arc(r * .38, -r * 1.52, 5, 0, 6.283); g.fill(); },
-    bigode: (g, r) => { g.strokeStyle = '#3a2a1e'; g.lineWidth = 5; g.lineCap = 'round';
-      g.beginPath(); g.moveTo(0, r * .18); g.quadraticCurveTo(-r * .34, r * .1, -r * .46, r * .3); g.stroke();
-      g.beginPath(); g.moveTo(0, r * .18); g.quadraticCurveTo(r * .34, r * .1, r * .46, r * .3); g.stroke(); g.lineCap = 'butt'; }
+    chiquinha: (g, r) => { const cab = '#6b4423', luz = '#8a5a30', fit = '#ff6b81';
+      // cabelo no alto, só para as mechas terem de onde sair
+      g.fillStyle = cab; g.beginPath(); g.ellipse(0, -r * .5, r * .6, r * .4, 0, Math.PI, 2 * Math.PI); g.fill();
+      for (const s of [-1, 1]) {
+        g.fillStyle = cab;
+        // a mecha cai para fora e para baixo, fora da borda da célula
+        g.beginPath(); g.ellipse(s * r * 1.02, -r * .1, r * .23, r * .4, s * .3, 0, 6.283); g.fill();
+        g.beginPath(); g.ellipse(s * r * 1.14, r * .36, r * .2, r * .3, s * .14, 0, 6.283); g.fill();
+        g.beginPath(); g.arc(s * r * 1.18, r * .62, r * .17, 0, 6.283); g.fill();
+        g.fillStyle = luz; g.beginPath(); g.ellipse(s * r * .94, -r * .1, r * .07, r * .2, s * .3, 0, 6.283); g.fill();
+        g.fillStyle = fit; g.fillRect(s * r * .96 - r * .16, -r * .5, r * .32, r * .17);
+      } }
   };
   // as aparências de achar: quais ainda faltam, e sortear uma
   function skinsPresas() {
@@ -814,6 +832,9 @@
   const SAVE = 'gulp-v2';
   let prog = { unlocked: 1, mem: 0, meta: {}, codex: [], best: {}, runs: 0, visual: { cor: 'padrao', adorno: 'nenhum' }, skins: [] };
   try { const p = JSON.parse(localStorage.getItem(SAVE)); if (p) prog = Object.assign(prog, p); } catch (e) {}
+  // o bigode virou maria-chiquinha: quem já tinha um não perde o que comprou
+  if (prog.visual && prog.visual.adorno === 'bigode') prog.visual.adorno = 'chiquinha';
+  if (Array.isArray(prog.skins)) prog.skins = prog.skins.map(k => k === 'bigode' ? 'chiquinha' : k);
   const saveProg = () => { try { localStorage.setItem(SAVE, JSON.stringify(prog)); } catch (e) {} };
   const metaLv = k => prog.meta[k] || 0;
 
